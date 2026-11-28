@@ -52,6 +52,13 @@ jobs:
         if: runner.os == 'Linux'
         run: go run ./scripts/packagegraph
 
+      - name: Upload generated diagram
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-layer-diagram
+          path: docs/project/diagrams/package-layers.svg
+
       - name: Test
         shell: bash
         run: scripts/go-test-verbose.sh "Tests (${{ runner.os }})"
