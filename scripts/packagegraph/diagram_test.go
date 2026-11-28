@@ -17,6 +17,7 @@ func TestDiagramUsesOrthogonalEdges(t *testing.T) {
 	g.add("middle", "source", "call", "")
 	g.add("source", "last", "callback", "")
 	g.add("middle", "target", "interface", "")
+	g.add("target", "last", "call", "")
 
 	svg := string(renderDiagram(g))
 	if strings.Contains(svg, " C") {
