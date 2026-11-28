@@ -35,6 +35,7 @@ Code must be organized into clearly named, cohesive, maintainable units. Each fi
 ## No Speculative Production Code
 
 - Production interfaces, capabilities, and endpoints must have a production implementation and a production caller in the same change, or an approved decision ID that records the planned implementation.
+- The decision-ID exception covers only the production code's existence. It never permits a test double to be the only implementation of that interface, capability, or endpoint, or a test to count as covering it; the [Testing Standard](testing.md#test-doubles-and-test-only-code) governs tests and wins where the two differ. Until the planned implementation lands, the capability is recorded as not built.
 - Code used only by tests is test code and lives in test files. A production type or method must not exist only so that a test can exercise it.
 
 ## Naming

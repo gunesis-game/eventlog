@@ -39,6 +39,11 @@ jobs:
             exit 1
           fi
 
+      - name: Test traceability
+        if: runner.os == 'Linux'
+        shell: bash
+        run: bash scripts/check-test-ids.sh
+
       - name: Test
         shell: bash
         run: scripts/go-test-verbose.sh "Tests (${{ runner.os }})"

@@ -29,7 +29,7 @@ Component responsibilities are defined in [architecture.md](architecture.md). Th
 |---|---|---|---|---|
 | Fast feedback | Tests of the changed package and its direct dependants | Every meaningful implementation iteration | `go test -count=1 ./internal/<package>/...` or `go test -count=1 -run <Test> .` | Yes |
 | Integration feedback | Cross-boundary tests: transaction/recovery, replay-to-live continuity, notification delivery, consumer API contracts | Any change crossing a component boundary or affecting a public contract | `go test -count=1 ./...` | Yes when the affected contract is in scope |
-| Full verification | Every package, race detector, vet, build, gofmt, Linux and Windows | Before a change is considered complete; CI on every push to `main` | The full command set in [commands.md](commands.md) | Yes |
+| Full verification | Every package, race detector, vet, build, gofmt, test traceability, Linux and Windows | Before a change is considered complete; CI on every push to `main` | The full command set in [commands.md](commands.md) | Yes |
 
 Package dependencies point one way (see [architecture.md](architecture.md#package-layout)), so a change to a lower package also runs the tests of every package above it.
 
@@ -45,12 +45,22 @@ Package dependencies point one way (see [architecture.md](architecture.md#packag
 - Web-storage code runs against the in-process Google services emulator (`internal/googletest`); no automated test calls real Google services (D-081).
 - Avoid timing-only assertions where synchronization or observable state can establish the condition more reliably.
 - No coverage percentage or other numeric quality threshold is approved; do not invent or enforce one.
+- Every test also meets the per-test [obligations of the Testing Standard](../standards/testing.md#obligations-for-every-test), and every change that touches tests completes the [README's "What must change with the code"](../../README.md#what-must-change-with-the-code).
+
+## Test traceability
+
+This section is the project format that the Testing Standard's [traceability rule](../standards/testing.md#traceability) requires.
+
+- **Format.** The first line of the comment directly above each `func TestXxx(t *testing.T)` starts with a comma-separated list of IDs and a colon, then says what the test verifies: `// MD-07, R-02: changes made on two devices converge.` At least one ID must be an acceptance ID that exists in [acceptance.md](acceptance.md) (requirements.md has no IDs of its own, so the acceptance ID stands for the requirement). `API-03/04/06` is shorthand for `API-03, API-04, API-06`. Decision IDs (`D-050`) may follow but do not satisfy the rule.
+- **Both directions.** The test names the ID in its comment, and acceptance.md names the test in the scenario's row. Neither replaces the other.
+- **Check.** `bash scripts/check-test-ids.sh` enforces the format against acceptance.md and is a blocking CI step ([commands.md](commands.md#ci)). `--list` prints every test that does not comply.
+- **Backlog.** Tests written before the rule that do not yet comply are listed in [test-traceability-backlog.md](test-traceability-backlog.md), with each one's classification and the list's end condition. The check fails if the backlog grows or keeps an entry that no longer applies, so it can only shrink.
 
 ## Suite locations
 
 | Acceptance layer | Test files |
 |---|---|
-| Disk and storage (D-*) | `internal/filesystem/contract_test.go` (client, server, and OS backend: create, append, read, truncate, sync, replace, rename, remove, list, lock, reopen, missing folder, path and token rejection, HTTP/2-only with all concurrent requests on one connection), `internal/filesystem/permission_test.go`, `internal/storage/store_test.go` (lock exclusivity, missing directory, cleanup) |
+| Disk and storage (D-*) | `internal/filesystem/contract_test.go` (client, server, and OS backend: create, append, read, truncate, sync, replace, rename, remove, list, lock, reopen, missing folder, path and token rejection, HTTP/2-only with all concurrent requests on one connection, and the `/events` change-event stream against a test double, which is not coverage of a built capability; see the [backlog](test-traceability-backlog.md)), `internal/filesystem/permission_test.go`, `internal/storage/store_test.go` (lock exclusivity, missing directory, cleanup) |
 | Persistence format and transactions (F-*, T-*) | `internal/record/*_test.go`, `internal/storage/store_test.go` |
 | Metadata and recovery (M-*) | `internal/storage/store_test.go` (index rebuild, manifest recovery, corruption, compaction) |
 | Core Event/Channel behavior (L-*) | `internal/identity/*_test.go`, `internal/fieldschema/*_test.go`, `internal/storage/store_test.go`, `runtime_test.go`, `declaredschema_test.go` |

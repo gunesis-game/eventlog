@@ -66,14 +66,38 @@ The project strategy must address, where applicable:
 
 Flaky tests must be investigated and corrected; repeated retries must not conceal instability. Any temporary quarantine needs an owner, rationale, and removal condition.
 
-## Test doubles and test-only code
+## Obligations for every test
+
+The rest of this standard tells the project strategy what to define. This section applies directly to every individual test and to every change that adds or alters one. Authors check their tests against it, and reviewers check every test in a change against it. Each rule is a "must": breaking one is a blocking finding, never a nit, and an approved decision cannot waive it unless the decision names the rule and says why.
+
+These rules apply to existing tests as well as new ones. When a rule is introduced or tightened, the project strategy must record the existing tests that do not yet comply as a tracked backlog with an end condition, and must enforce that the backlog does not grow. A test on the backlog is a known violation, not a compliant test.
+
+### Traceability
+
+- Every test names the requirement or acceptance ID it verifies, in the format the project strategy defines. A decision ID alone does not satisfy this rule.
+- A test with no ID either reveals missing coverage in the acceptance matrix or is out of scope, and the author must say which. Missing coverage is closed by adding the scenario; an out-of-scope test is removed.
+- The project strategy must make this rule machine-checkable and run the check as a blocking gate.
+
+### Coverage of each behavior
+
+A test suite for a behavior covers more than its success path. For each behavior a change adds or alters, the tests must cover, where they apply: invalid input, every distinct failure and error result, the end of a stream or resource, cancellation, concurrency, and security-sensitive paths such as missing or wrong credentials. A path left untested must be named in the change's report with the reason.
+
+### Test doubles and test-only code
 
 Tests verify the product. They must not supply the product behavior they claim to verify.
 
-- A test double replaces a collaborator that exists in production code or is specified by an approved decision. Tests must not be the only implementation of a production interface, capability, or endpoint.
+- A test double may replace a collaborator only when that collaborator has a production implementation. An approved decision that plans a collaborator does not make a test double acceptable on its own: until the production implementation exists, the capability is not built, and a test whose subject would otherwise be only the double must not be counted as covering it.
+- Tests must never be the only implementation of a production interface, capability, or endpoint. Where the rule above and any other text disagree, this sentence wins.
 - A test double contains only the control needed to drive the test: canned responses, recorded calls, injected faults, or a controlled clock. Behavior that a product component should own belongs in that component.
 - When a test needs behavior the product lacks, implement it in production code or stop and report the gap. Never satisfy a test by adding that behavior to test code.
-- Every test names the requirement or acceptance ID it verifies. A test with no ID either reveals missing coverage in the acceptance matrix or is out of scope, and the author must say which.
+
+### Evidence in commits
+
+A commit whose message claims a test or verification ("Test …", "Verify …") must contain that test or the recorded result. A commit that changes no files is not evidence of anything.
+
+### Changes made with the code
+
+Tests, acceptance scenarios, suite locations, and benchmarks change in the same commit as the code. The project's list of what must change is in the [README's "What must change with the code"](../../README.md#what-must-change-with-the-code); a test change is incomplete until every item there that applies is done.
 
 ## Evidence and reporting
 

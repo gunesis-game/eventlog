@@ -34,7 +34,7 @@ What is built, and what is approved but not built, is recorded in [architecture.
 
 ## Where truth lives
 
-Read only the documents your task needs. When two documents disagree, the owner listed here wins.
+Read only the documents your task needs. A review of code, commits, or the project's state always needs the documents listed in [Reviewing changes](#reviewing-changes). When two documents disagree, the owner listed here wins.
 
 | Question | Owner |
 |---|---|
@@ -51,7 +51,7 @@ Read only the documents your task needs. When two documents disagree, the owner 
 
 ## Making changes
 
-This section is the complete list of what applies to a change. It covers deciding on the change, making it, finishing it, and recovering when something goes wrong. Nothing about changes is stated elsewhere in this README.
+This section is the complete list of what applies to a change. It covers deciding on the change, making it, finishing it, reviewing it, and recovering when something goes wrong. Nothing about changes is stated elsewhere in this README.
 
 ### Before you start
 
@@ -92,6 +92,18 @@ A change is incomplete if new behavior has no acceptance scenario or a performan
   - When a feature moves from planned to built, update the build status in [architecture.md](docs/project/architecture.md#multi-device-operation).
   - When a decision replaces or refines an earlier one, update the earlier decision's State in [decisions.md](docs/project/decisions.md).
 
+### Reviewing changes
+
+This applies to any review: of a commit, a range of commits, the current state, or your own change before finishing it. A review checks the change against this repository's rules, not only whether it builds and its tests pass.
+
+1. **Pin the snapshot** as in [Source freshness](#source-freshness), and name the range under review (for example `HEAD~20..HEAD`).
+2. **Read the rules in full, every time:** the [coding standard](docs/standards/coding.md), the [testing standard](docs/standards/testing.md) (in particular [Obligations for every test](docs/standards/testing.md#obligations-for-every-test)), [testing-strategy.md](docs/project/testing-strategy.md), and [What must change with the code](#what-must-change-with-the-code). Also read the specification and decisions for the components the change touches. Do not rely on an earlier reading or a summary.
+3. **Check every rule, not a sample.** For each "must" in those documents that applies to the change, decide whether the change meets it. Check every test the change adds or alters against each per-test obligation.
+4. **Run the commands** under [Commands](#commands), including `bash scripts/check-test-ids.sh`, and check the CI run for the exact commit.
+5. **Check that commits do what they say.** A commit whose message claims a test, fix, or verification must contain it.
+6. **Grade findings by the rule they break.** Breaking a "must" in a standard, the strategy, or this README is a **blocking** finding, never a nit, even when the code works, the violation is old, or similar code elsewhere breaks the same rule. A decision ID excuses a violation only when the decision names that rule and says why. Reserve "nit" for matters no rule governs.
+7. **Report the checklist.** List each rule checked with its result (met, broken, or not applicable), with file and line for each broken rule, and the commit and commands the result rests on. A rule left unchecked is reported as not checked, not as met.
+
 ### If something goes wrong
 
 This applies when you find that you acted outside the approved scope (for example an unapproved design or public API change, or edits to the wrong files), that your work conflicts with a newer commit, or that you cannot tell whether an operation such as a write, commit, or push succeeded.
@@ -117,13 +129,14 @@ Goal: keep both the user's reading and the session's context small. Give the lea
 ```sh
 go build ./...
 go vet ./...
-gofmt -l .                                        # must print nothing
+gofmt -l .                                        # must print nothing (see commands.md on Windows CRLF)
+bash scripts/check-test-ids.sh                    # every test names an acceptance ID, or is on the backlog
 go test -count=1 ./...                            # full suite
 go test -race -count=1 ./...                      # race detector (needs cgo)
 go test -run '^$' -bench . -benchtime=3x ./...    # benchmark smoke suite
 ```
 
-CI ([Go verification](.github/workflows/go.yml)) runs gofmt, tests, race tests, build, and vet on Linux and Windows for every push to `main`. Details are in [commands.md](docs/project/commands.md).
+CI ([Go verification](.github/workflows/go.yml)) runs gofmt, the test traceability check, tests, race tests, build, and vet on Linux and Windows for every push to `main`. Details are in [commands.md](docs/project/commands.md).
 
 ## Repository layout
 
