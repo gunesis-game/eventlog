@@ -11,7 +11,7 @@ import (
 func TestDiagramUsesOrthogonalEdges(t *testing.T) {
 	g := &graph{
 		packages: map[string]bool{"source": true, "middle": true, "target": true, "last": true},
-		edges: map[edgeKey]map[string]bool{},
+		edges:    map[edgeKey]map[string]bool{},
 	}
 	g.add("source", "middle", "call", "")
 	g.add("middle", "source", "call", "")

@@ -87,12 +87,12 @@ func compareDiagram(computedNodes map[string]bool, computed map[string][]string,
 }
 
 type routedEdge struct {
-	pair       string
-	from, to   string
-	fromPoint  graphPoint
-	toPoint    graphPoint
-	track      int
-	long       bool
+	pair      string
+	from, to  string
+	fromPoint graphPoint
+	toPoint   graphPoint
+	track     int
+	long      bool
 }
 
 func edgeRank(point graphPoint, layout graphLayout) int {
@@ -213,10 +213,13 @@ func routeEdges(g *graph, layout graphLayout, pairs map[string][]string) []route
 		sx := a.x + portOffset(sourceIndex, len(longOut[from]), layout.nodeWidth)
 		tx := b.x + portOffset(targetIndex, len(longIn[to]), layout.nodeWidth)
 		routed = append(routed, routedEdge{
-			pair: pair, from: from, to: to,
+			pair:      pair,
+			from:      from,
+			to:        to,
 			fromPoint: graphPoint{sx, a.y},
-			toPoint: graphPoint{tx, b.y},
-			track: 64 + lane*10, long: true,
+			toPoint:   graphPoint{tx, b.y},
+			track:     64 + lane*10,
+			long:      true,
 		})
 	}
 	sort.Slice(routed, func(i, j int) bool { return routed[i].pair < routed[j].pair })

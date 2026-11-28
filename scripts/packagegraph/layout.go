@@ -15,10 +15,10 @@ type graphPoint struct {
 type graphLayout struct {
 	positions map[string]graphPoint
 	cyclic    map[string]bool
-	width     int
-	height    int
-	gapX      int
-	nodeWidth int
+	width      int
+	height     int
+	gapX       int
+	nodeWidth  int
 	nodeHeight int
 }
 
@@ -164,11 +164,13 @@ func layoutGraph(g *graph) graphLayout {
 		}
 	}
 	return graphLayout{
-		positions: positions,
-		cyclic: cyclic,
-		width: 58 + (maxRank+1)*(nodeWidth+gapX) + margin,
-		height: maxHeight + margin*2 + routeTop,
-		gapX: gapX, nodeWidth: nodeWidth, nodeHeight: nodeHeight,
+		positions:  positions,
+		cyclic:     cyclic,
+		width:      58 + (maxRank+1)*(nodeWidth+gapX) + margin,
+		height:     maxHeight + margin*2 + routeTop,
+		gapX:       gapX,
+		nodeWidth:  nodeWidth,
+		nodeHeight: nodeHeight,
 	}
 }
 
