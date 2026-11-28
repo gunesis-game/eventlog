@@ -8,9 +8,9 @@ import "testing"
 func TestLayoutDerivesDepthAndCyclesFromEdges(t *testing.T) {
 	g := &graph{
 		packages: map[string]bool{
-			"source": true,
-			"alpha": true,
-			"beta": true,
+			"source":   true,
+			"alpha":    true,
+			"beta":     true,
 			"terminal": true,
 			"isolated": true,
 		},
@@ -28,13 +28,13 @@ func TestLayoutDerivesDepthAndCyclesFromEdges(t *testing.T) {
 	beta := layout.positions["beta"]
 	terminal := layout.positions["terminal"]
 	isolated := layout.positions["isolated"]
-	if source.y >= alpha.y || alpha.y != beta.y || beta.y >= terminal.y {
-		t.Fatalf("derived vertical positions do not follow the graph: source=%v alpha=%v beta=%v terminal=%v", source, alpha, beta, terminal)
+	if source.x >= alpha.x || alpha.x != beta.x || beta.x >= terminal.x {
+		t.Fatalf("derived horizontal positions do not follow the graph: source=%v alpha=%v beta=%v terminal=%v", source, alpha, beta, terminal)
 	}
 	if !layout.cyclic["alpha"] || !layout.cyclic["beta"] || layout.cyclic["source"] || layout.cyclic["terminal"] {
 		t.Fatalf("cycle membership was not derived from strongly connected components: %v", layout.cyclic)
 	}
-	if isolated.y != source.y {
+	if isolated.x != source.x {
 		t.Fatalf("an unconnected node should remain in the source depth: isolated=%v source=%v", isolated, source)
 	}
 }

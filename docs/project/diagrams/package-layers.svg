@@ -1,80 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2292" height="634" viewBox="0 0 2292 634">
+<svg xmlns="http://www.w3.org/2000/svg" width="1506" height="542" viewBox="0 0 1506 542">
 <title>Package dependency graph generated from source</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#777"/></marker></defs>
 <style>text{font-family:system-ui,sans-serif;fill:#242424}.node{fill:#f3f1ec;stroke:#777;stroke-width:1.2}.node.cyclic{stroke:#c65b48;stroke-width:2.4}.edge{fill:none;stroke:#777;stroke-width:1.15;opacity:.62;marker-end:url(#arrow)}.rank{font-size:11px;fill:#888}.name{font-size:13px;font-weight:600}@media(prefers-color-scheme:dark){text{fill:#eee}.node{fill:#353432;stroke:#aaa}.node.cyclic{stroke:#ff927d}.edge{stroke:#aaa}.rank{fill:#aaa}}</style>
 <text x="20" y="28" font-size="18" font-weight="bold">Package dependency hierarchy</text>
-<path class="edge" data-edge="eventlog&gt;internal/causal" data-kinds="call" d="M180 100 C180 280 1951 280 1951 460"><title>call</title></path>
-<path class="edge" data-edge="eventlog&gt;internal/fieldschema" data-kinds="call" d="M180 100 C180 213 824 213 824 326"><title>call</title></path>
-<path class="edge" data-edge="eventlog&gt;internal/identity" data-kinds="call" d="M180 100 C180 280 341 280 341 460"><title>call</title></path>
-<path class="edge" data-edge="eventlog&gt;internal/record" data-kinds="import" d="M180 100 C180 213 1468 213 1468 326"><title>import</title></path>
-<path class="edge" data-edge="eventlog&gt;internal/storage" data-kinds="call,interface" d="M180 100 C180 146 824 146 824 192"><title>call, interface</title></path>
-<path class="edge" data-edge="eventlog&gt;outside" data-kinds="callback,interface" d="M180 100 C180 280 663 280 663 460"><title>callback, interface</title></path>
-<path class="edge" data-edge="internal/changeboard&gt;internal/filesystem" data-kinds="call" d="M502 100 C502 213 1146 213 1146 326"><title>call</title></path>
-<path class="edge" data-edge="internal/changeboard&gt;internal/firebase" data-kinds="call" d="M502 100 C502 146 1146 146 1146 192"><title>call</title></path>
-<path class="edge" data-edge="internal/changeboard&gt;outside" data-kinds="callback" d="M502 100 C502 280 663 280 663 460"><title>callback</title></path>
-<path class="edge" data-edge="internal/drive&gt;network" data-kinds="network" d="M1468 234 C1468 347 1307 347 1307 460"><title>network</title></path>
-<path class="edge" data-edge="internal/drive&gt;outside" data-kinds="callback" d="M1468 234 C1468 347 663 347 663 460"><title>callback</title></path>
-<path class="edge" data-edge="internal/drivebackend&gt;disk" data-kinds="disk" d="M824 100 C824 280 985 280 985 460"><title>disk</title></path>
-<path class="edge" data-edge="internal/drivebackend&gt;internal/drive" data-kinds="call" d="M824 100 C824 146 1468 146 1468 192"><title>call</title></path>
-<path class="edge" data-edge="internal/drivebackend&gt;internal/filesystem" data-kinds="import" d="M824 100 C824 213 1146 213 1146 326"><title>import</title></path>
-<path class="edge" data-edge="internal/fieldschema&gt;internal/identity" data-kinds="call" d="M824 368 C824 414 341 414 341 460"><title>call</title></path>
-<path class="edge" data-edge="internal/fieldschema&gt;outside" data-kinds="callback" d="M824 368 C824 414 663 414 663 460"><title>callback</title></path>
-<path class="edge" data-edge="internal/filesystem&gt;disk" data-kinds="disk" d="M1146 368 C1146 414 985 414 985 460"><title>disk</title></path>
-<path class="edge" data-edge="internal/filesystem&gt;network" data-kinds="network" d="M1146 368 C1146 414 1307 414 1307 460"><title>network</title></path>
-<path class="edge" data-edge="internal/filesystem&gt;outside" data-kinds="interface" d="M1146 368 C1146 414 663 414 663 460"><title>interface</title></path>
-<path class="edge" data-edge="internal/firebase&gt;network" data-kinds="network" d="M1146 234 C1146 347 1307 347 1307 460"><title>network</title></path>
-<path class="edge" data-edge="internal/googleauth&gt;disk" data-kinds="disk" d="M1146 100 C1146 280 985 280 985 460"><title>disk</title></path>
-<path class="edge" data-edge="internal/googleauth&gt;network" data-kinds="network" d="M1146 100 C1146 280 1307 280 1307 460"><title>network</title></path>
-<path class="edge" data-edge="internal/googletest&gt;disk" data-kinds="disk" d="M1468 100 C1468 280 985 280 985 460"><title>disk</title></path>
-<path class="edge" data-edge="internal/googletest&gt;network" data-kinds="network" d="M1468 100 C1468 280 1307 280 1307 460"><title>network</title></path>
-<path class="edge" data-edge="internal/record&gt;github.com/santhosh-tekuri/jsonschema/v6" data-kinds="call" d="M1468 368 C1468 414 1629 414 1629 460"><title>call</title></path>
-<path class="edge" data-edge="internal/record&gt;internal/causal" data-kinds="import" d="M1468 368 C1468 414 1951 414 1951 460"><title>import</title></path>
-<path class="edge" data-edge="internal/storage&gt;internal/causal" data-kinds="call" d="M824 234 C824 347 1951 347 1951 460"><title>call</title></path>
-<path class="edge" data-edge="internal/storage&gt;internal/fieldschema" data-kinds="call" d="M824 234 C824 280 824 280 824 326"><title>call</title></path>
-<path class="edge" data-edge="internal/storage&gt;internal/filesystem" data-kinds="call" d="M824 234 C824 280 1146 280 1146 326"><title>call</title></path>
-<path class="edge" data-edge="internal/storage&gt;internal/identity" data-kinds="call" d="M824 234 C824 347 341 347 341 460"><title>call</title></path>
-<path class="edge" data-edge="internal/storage&gt;internal/record" data-kinds="call" d="M824 234 C824 280 1468 280 1468 326"><title>call</title></path>
-<path class="edge" data-edge="scripts/checkcomments&gt;disk" data-kinds="disk,program" d="M1790 100 C1790 280 985 280 985 460"><title>disk, program</title></path>
-<path class="edge" data-edge="scripts/packagegraph&gt;disk" data-kinds="disk,program" d="M2112 100 C2112 280 985 280 985 460"><title>disk, program</title></path>
-<text class="rank" x="20" y="48">DEPTH 0</text>
-<text class="rank" x="20" y="182">DEPTH 1</text>
-<text class="rank" x="20" y="316">DEPTH 2</text>
-<text class="rank" x="20" y="450">DEPTH 3</text>
-<rect class="node" data-package="disk" x="845" y="460" width="280" height="42" rx="7"><title>disk</title></rect>
-<text class="name" x="857" y="486">disk</text>
-<rect class="node" data-package="eventlog" x="40" y="58" width="280" height="42" rx="7"><title>eventlog</title></rect>
-<text class="name" x="52" y="84">eventlog</text>
-<rect class="node" data-package="github.com/santhosh-tekuri/jsonschema/v6" x="1489" y="460" width="280" height="42" rx="7"><title>github.com/santhosh-tekuri/jsonschema/v6</title></rect>
-<text class="name" x="1501" y="486">github.com/santhosh-tekuri/jsonschema/v6</text>
-<rect class="node" data-package="internal/causal" x="1811" y="460" width="280" height="42" rx="7"><title>internal/causal</title></rect>
-<text class="name" x="1823" y="486">internal/causal</text>
-<rect class="node" data-package="internal/changeboard" x="362" y="58" width="280" height="42" rx="7"><title>internal/changeboard</title></rect>
-<text class="name" x="374" y="84">internal/changeboard</text>
-<rect class="node" data-package="internal/drive" x="1328" y="192" width="280" height="42" rx="7"><title>internal/drive</title></rect>
-<text class="name" x="1340" y="218">internal/drive</text>
-<rect class="node" data-package="internal/drivebackend" x="684" y="58" width="280" height="42" rx="7"><title>internal/drivebackend</title></rect>
-<text class="name" x="696" y="84">internal/drivebackend</text>
-<rect class="node" data-package="internal/fieldschema" x="684" y="326" width="280" height="42" rx="7"><title>internal/fieldschema</title></rect>
-<text class="name" x="696" y="352">internal/fieldschema</text>
-<rect class="node" data-package="internal/filesystem" x="1006" y="326" width="280" height="42" rx="7"><title>internal/filesystem</title></rect>
-<text class="name" x="1018" y="352">internal/filesystem</text>
-<rect class="node" data-package="internal/firebase" x="1006" y="192" width="280" height="42" rx="7"><title>internal/firebase</title></rect>
-<text class="name" x="1018" y="218">internal/firebase</text>
-<rect class="node" data-package="internal/googleauth" x="1006" y="58" width="280" height="42" rx="7"><title>internal/googleauth</title></rect>
-<text class="name" x="1018" y="84">internal/googleauth</text>
-<rect class="node" data-package="internal/googletest" x="1328" y="58" width="280" height="42" rx="7"><title>internal/googletest</title></rect>
-<text class="name" x="1340" y="84">internal/googletest</text>
-<rect class="node" data-package="internal/identity" x="201" y="460" width="280" height="42" rx="7"><title>internal/identity</title></rect>
-<text class="name" x="213" y="486">internal/identity</text>
-<rect class="node" data-package="internal/record" x="1328" y="326" width="280" height="42" rx="7"><title>internal/record</title></rect>
-<text class="name" x="1340" y="352">internal/record</text>
-<rect class="node" data-package="internal/storage" x="684" y="192" width="280" height="42" rx="7"><title>internal/storage</title></rect>
-<text class="name" x="696" y="218">internal/storage</text>
-<rect class="node" data-package="network" x="1167" y="460" width="280" height="42" rx="7"><title>network</title></rect>
-<text class="name" x="1179" y="486">network</text>
-<rect class="node" data-package="outside" x="523" y="460" width="280" height="42" rx="7"><title>outside</title></rect>
-<text class="name" x="535" y="486">outside</text>
-<rect class="node" data-package="scripts/checkcomments" x="1650" y="58" width="280" height="42" rx="7"><title>scripts/checkcomments</title></rect>
-<text class="name" x="1662" y="84">scripts/checkcomments</text>
-<rect class="node" data-package="scripts/packagegraph" x="1972" y="58" width="280" height="42" rx="7"><title>scripts/packagegraph</title></rect>
-<text class="name" x="1984" y="84">scripts/packagegraph</text>
+<path class="edge" data-edge="eventlog&gt;internal/causal" data-kinds="call" d="M338 61 C726 61 726 446 1114 446"><title>call</title></path>
+<path class="edge" data-edge="eventlog&gt;internal/fieldschema" data-kinds="call" d="M338 61 C550 61 550 201 762 201"><title>call</title></path>
+<path class="edge" data-edge="eventlog&gt;internal/identity" data-kinds="call" d="M338 61 C726 61 726 96 1114 96"><title>call</title></path>
+<path class="edge" data-edge="eventlog&gt;internal/record" data-kinds="import" d="M338 61 C550 61 550 341 762 341"><title>import</title></path>
+<path class="edge" data-edge="eventlog&gt;internal/storage" data-kinds="call,interface" d="M338 61 C374 61 374 201 410 201"><title>call, interface</title></path>
+<path class="edge" data-edge="eventlog&gt;outside" data-kinds="callback,interface" d="M338 61 C726 61 726 166 1114 166"><title>callback, interface</title></path>
+<path class="edge" data-edge="internal/changeboard&gt;internal/filesystem" data-kinds="call" d="M338 131 C550 131 550 271 762 271"><title>call</title></path>
+<path class="edge" data-edge="internal/changeboard&gt;internal/firebase" data-kinds="call" d="M338 131 C374 131 374 271 410 271"><title>call</title></path>
+<path class="edge" data-edge="internal/changeboard&gt;outside" data-kinds="callback" d="M338 131 C726 131 726 166 1114 166"><title>callback</title></path>
+<path class="edge" data-edge="internal/drive&gt;network" data-kinds="network" d="M690 341 C902 341 902 306 1114 306"><title>network</title></path>
+<path class="edge" data-edge="internal/drive&gt;outside" data-kinds="callback" d="M690 341 C902 341 902 166 1114 166"><title>callback</title></path>
+<path class="edge" data-edge="internal/drivebackend&gt;disk" data-kinds="disk" d="M338 201 C726 201 726 236 1114 236"><title>disk</title></path>
+<path class="edge" data-edge="internal/drivebackend&gt;internal/drive" data-kinds="call" d="M338 201 C374 201 374 341 410 341"><title>call</title></path>
+<path class="edge" data-edge="internal/drivebackend&gt;internal/filesystem" data-kinds="import" d="M338 201 C550 201 550 271 762 271"><title>import</title></path>
+<path class="edge" data-edge="internal/fieldschema&gt;internal/identity" data-kinds="call" d="M1042 201 C1078 201 1078 96 1114 96"><title>call</title></path>
+<path class="edge" data-edge="internal/fieldschema&gt;outside" data-kinds="callback" d="M1042 201 C1078 201 1078 166 1114 166"><title>callback</title></path>
+<path class="edge" data-edge="internal/filesystem&gt;disk" data-kinds="disk" d="M1042 271 C1078 271 1078 236 1114 236"><title>disk</title></path>
+<path class="edge" data-edge="internal/filesystem&gt;network" data-kinds="network" d="M1042 271 C1078 271 1078 306 1114 306"><title>network</title></path>
+<path class="edge" data-edge="internal/filesystem&gt;outside" data-kinds="interface" d="M1042 271 C1078 271 1078 166 1114 166"><title>interface</title></path>
+<path class="edge" data-edge="internal/firebase&gt;network" data-kinds="network" d="M690 271 C902 271 902 306 1114 306"><title>network</title></path>
+<path class="edge" data-edge="internal/googleauth&gt;disk" data-kinds="disk" d="M338 271 C726 271 726 236 1114 236"><title>disk</title></path>
+<path class="edge" data-edge="internal/googleauth&gt;network" data-kinds="network" d="M338 271 C726 271 726 306 1114 306"><title>network</title></path>
+<path class="edge" data-edge="internal/googletest&gt;disk" data-kinds="disk" d="M338 341 C726 341 726 236 1114 236"><title>disk</title></path>
+<path class="edge" data-edge="internal/googletest&gt;network" data-kinds="network" d="M338 341 C726 341 726 306 1114 306"><title>network</title></path>
+<path class="edge" data-edge="internal/record&gt;github.com/santhosh-tekuri/jsonschema/v6" data-kinds="call" d="M1042 341 C1078 341 1078 376 1114 376"><title>call</title></path>
+<path class="edge" data-edge="internal/record&gt;internal/causal" data-kinds="import" d="M1042 341 C1078 341 1078 446 1114 446"><title>import</title></path>
+<path class="edge" data-edge="internal/storage&gt;internal/causal" data-kinds="call" d="M690 201 C902 201 902 446 1114 446"><title>call</title></path>
+<path class="edge" data-edge="internal/storage&gt;internal/fieldschema" data-kinds="call" d="M690 201 C726 201 726 201 762 201"><title>call</title></path>
+<path class="edge" data-edge="internal/storage&gt;internal/filesystem" data-kinds="call" d="M690 201 C726 201 726 271 762 271"><title>call</title></path>
+<path class="edge" data-edge="internal/storage&gt;internal/identity" data-kinds="call" d="M690 201 C902 201 902 96 1114 96"><title>call</title></path>
+<path class="edge" data-edge="internal/storage&gt;internal/record" data-kinds="call" d="M690 201 C726 201 726 341 762 341"><title>call</title></path>
+<path class="edge" data-edge="scripts/checkcomments&gt;disk" data-kinds="disk,program" d="M338 411 C726 411 726 236 1114 236"><title>disk, program</title></path>
+<path class="edge" data-edge="scripts/packagegraph&gt;disk" data-kinds="disk,program" d="M338 481 C726 481 726 236 1114 236"><title>disk, program</title></path>
+<text class="rank" x="58" y="48">DEPTH 0</text>
+<text class="rank" x="410" y="48">DEPTH 1</text>
+<text class="rank" x="762" y="48">DEPTH 2</text>
+<text class="rank" x="1114" y="48">DEPTH 3</text>
+<rect class="node" data-package="disk" x="1114" y="215" width="280" height="42" rx="7"><title>disk</title></rect>
+<text class="name" x="1126" y="241">disk</text>
+<rect class="node" data-package="eventlog" x="58" y="40" width="280" height="42" rx="7"><title>eventlog</title></rect>
+<text class="name" x="70" y="66">eventlog</text>
+<rect class="node" data-package="github.com/santhosh-tekuri/jsonschema/v6" x="1114" y="355" width="280" height="42" rx="7"><title>github.com/santhosh-tekuri/jsonschema/v6</title></rect>
+<text class="name" x="1126" y="381">github.com/santhosh-tekuri/jsonschema/v6</text>
+<rect class="node" data-package="internal/causal" x="1114" y="425" width="280" height="42" rx="7"><title>internal/causal</title></rect>
+<text class="name" x="1126" y="451">internal/causal</text>
+<rect class="node" data-package="internal/changeboard" x="58" y="110" width="280" height="42" rx="7"><title>internal/changeboard</title></rect>
+<text class="name" x="70" y="136">internal/changeboard</text>
+<rect class="node" data-package="internal/drive" x="410" y="320" width="280" height="42" rx="7"><title>internal/drive</title></rect>
+<text class="name" x="422" y="346">internal/drive</text>
+<rect class="node" data-package="internal/drivebackend" x="58" y="180" width="280" height="42" rx="7"><title>internal/drivebackend</title></rect>
+<text class="name" x="70" y="206">internal/drivebackend</text>
+<rect class="node" data-package="internal/fieldschema" x="762" y="180" width="280" height="42" rx="7"><title>internal/fieldschema</title></rect>
+<text class="name" x="774" y="206">internal/fieldschema</text>
+<rect class="node" data-package="internal/filesystem" x="762" y="250" width="280" height="42" rx="7"><title>internal/filesystem</title></rect>
+<text class="name" x="774" y="276">internal/filesystem</text>
+<rect class="node" data-package="internal/firebase" x="410" y="250" width="280" height="42" rx="7"><title>internal/firebase</title></rect>
+<text class="name" x="422" y="276">internal/firebase</text>
+<rect class="node" data-package="internal/googleauth" x="58" y="250" width="280" height="42" rx="7"><title>internal/googleauth</title></rect>
+<text class="name" x="70" y="276">internal/googleauth</text>
+<rect class="node" data-package="internal/googletest" x="58" y="320" width="280" height="42" rx="7"><title>internal/googletest</title></rect>
+<text class="name" x="70" y="346">internal/googletest</text>
+<rect class="node" data-package="internal/identity" x="1114" y="75" width="280" height="42" rx="7"><title>internal/identity</title></rect>
+<text class="name" x="1126" y="101">internal/identity</text>
+<rect class="node" data-package="internal/record" x="762" y="320" width="280" height="42" rx="7"><title>internal/record</title></rect>
+<text class="name" x="774" y="346">internal/record</text>
+<rect class="node" data-package="internal/storage" x="410" y="180" width="280" height="42" rx="7"><title>internal/storage</title></rect>
+<text class="name" x="422" y="206">internal/storage</text>
+<rect class="node" data-package="network" x="1114" y="285" width="280" height="42" rx="7"><title>network</title></rect>
+<text class="name" x="1126" y="311">network</text>
+<rect class="node" data-package="outside" x="1114" y="145" width="280" height="42" rx="7"><title>outside</title></rect>
+<text class="name" x="1126" y="171">outside</text>
+<rect class="node" data-package="scripts/checkcomments" x="58" y="390" width="280" height="42" rx="7"><title>scripts/checkcomments</title></rect>
+<text class="name" x="70" y="416">scripts/checkcomments</text>
+<rect class="node" data-package="scripts/packagegraph" x="58" y="460" width="280" height="42" rx="7"><title>scripts/packagegraph</title></rect>
+<text class="name" x="70" y="486">scripts/packagegraph</text>
 </svg>

@@ -90,7 +90,7 @@ func renderDiagram(g *graph) []byte {
 	pairs := g.pairs()
 	names := sortedKeys(g.nodes())
 	layout := layoutGraph(g)
-	const nodeWidth, nodeHeight = 280, 42
+	const nodeWidth, nodeHeight, gapX = 280, 42, 72
 	var b strings.Builder
 	fmt.Fprintf(&b, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\">\n", layout.width, layout.height, layout.width, layout.height)
 	b.WriteString("<title>Package dependency graph generated from source</title><defs><marker id=\"arrow\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\"><path d=\"M0 0 L8 4 L0 8 z\" fill=\"#777\"/></marker></defs>\n")
@@ -104,33 +104,29 @@ func renderDiagram(g *graph) []byte {
 	for _, pair := range edgeKeys {
 		from, to, _ := strings.Cut(pair, ">")
 		a, c := layout.positions[from], layout.positions[to]
-		x1, y1 := a.x+nodeWidth/2, a.y+nodeHeight
-		x2, y2 := c.x+nodeWidth/2, c.y
+		x1, y1 := a.x+nodeWidth, a.y+nodeHeight/2
+		x2, y2 := c.x, c.y+nodeHeight/2
 		path := ""
-		if a.y == c.y {
-			x1, y1 = a.x+nodeWidth, a.y+nodeHeight/2
-			x2, y2 = c.x, c.y+nodeHeight/2
-			if x2 < x1 {
-				x1, x2 = a.x, c.x+nodeWidth
-			}
-			lift := y1 - 34
-			path = fmt.Sprintf("M%d %d C%d %d %d %d %d %d", x1, y1, x1, lift, x2, lift, x2, y2)
+		if a.x == c.x {
+			x1, x2 = a.x+nodeWidth, c.x+nodeWidth
+			bend := x1 + 42
+			path = fmt.Sprintf("M%d %d C%d %d %d %d %d %d", x1, y1, bend, y1, bend, y2, x2, y2)
 		} else {
-			midY := (y1 + y2) / 2
-			path = fmt.Sprintf("M%d %d C%d %d %d %d %d %d", x1, y1, x1, midY, x2, midY, x2, y2)
+			midX := (x1 + x2) / 2
+			path = fmt.Sprintf("M%d %d C%d %d %d %d %d %d", x1, y1, midX, y1, midX, y2, x2, y2)
 		}
 		fmt.Fprintf(&b, "<path class=\"edge\" data-edge=\"%s\" data-kinds=\"%s\" d=\"%s\"><title>%s</title></path>\n", html.EscapeString(pair), strings.Join(pairs[pair], ","), path, html.EscapeString(strings.Join(pairs[pair], ", ")))
 	}
 	maxRank := 0
 	for _, p := range layout.positions {
-		rank := (p.y - 58) / (nodeHeight + 92)
+		rank := (p.x - 58) / (nodeWidth + gapX)
 		if rank > maxRank {
 			maxRank = rank
 		}
 	}
 	for rank := 0; rank <= maxRank; rank++ {
-		y := 48 + rank*(nodeHeight+92)
-		fmt.Fprintf(&b, "<text class=\"rank\" x=\"20\" y=\"%d\">DEPTH %d</text>\n", y, rank)
+		x := 58 + rank*(nodeWidth+gapX)
+		fmt.Fprintf(&b, "<text class=\"rank\" x=\"%d\" y=\"48\">DEPTH %d</text>\n", x, rank)
 	}
 	for _, name := range names {
 		p := layout.positions[name]

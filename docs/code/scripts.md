@@ -139,4 +139,4 @@ Reports missing or extra package nodes, a dependency the diagram lacks or draws 
 
 ### `renderDiagram`
 
-Draws packages in computed topological depths, uses barycentric ordering to reduce edge crossings, and routes dependencies as curves between depth bands. Edge kinds are exposed in SVG metadata and tooltips instead of repeated labels. Cyclic packages are highlighted without collapsing or hiding any package or dependency.
+Draws packages in computed topological depths, uses barycentric ordering to reduce edge crossings, and routes dependencies as curves between depth columns. Edge kinds are exposed in SVG metadata and tooltips instead of repeated labels. Cyclic packages are highlighted without collapsing or hiding any package or dependency.

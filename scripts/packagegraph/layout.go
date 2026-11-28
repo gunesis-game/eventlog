@@ -110,49 +110,37 @@ func layoutGraph(g *graph) graphLayout {
 			reorderLayer(orders[rank], nodes, orders, rank, false)
 		}
 	}
-	const nodeWidth, nodeHeight, gapX, gapY, margin = 280, 42, 42, 92, 40
+	const nodeWidth, nodeHeight, gapX, gapY, margin = 280, 42, 72, 28, 40
+	maxHeight := 0
+	for rank := 0; rank <= maxRank; rank++ {
+		layer := orders[rank]
+		total := len(layer)*nodeHeight + max(0, len(layer)-1)*gapY
+		if total > maxHeight {
+			maxHeight = total
+		}
+	}
+	if maxHeight == 0 {
+		maxHeight = nodeHeight
+	}
 	positions := map[string]graphPoint{}
-	maxWidth := 0
 	for rank := 0; rank <= maxRank; rank++ {
 		layer := orders[rank]
-		total := 0
-		for _, component := range layer {
-			total += len(nodes[component].nodes)*nodeWidth + gapX
-		}
-		if len(layer) > 0 {
-			total -= gapX
-		}
-		if total > maxWidth {
-			maxWidth = total
-		}
-	}
-	if maxWidth == 0 {
-		maxWidth = nodeWidth
-	}
-	for rank := 0; rank <= maxRank; rank++ {
-		layer := orders[rank]
-		total := 0
-		for _, component := range layer {
-			total += len(nodes[component].nodes)*nodeWidth + gapX
-		}
-		if len(layer) > 0 {
-			total -= gapX
-		}
-		x := margin + (maxWidth-total)/2
-		y := 58 + rank*(nodeHeight+gapY)
+		total := len(layer)*nodeHeight + max(0, len(layer)-1)*gapY
+		x := 58 + rank*(nodeWidth+gapX)
+		y := margin + (maxHeight-total)/2
 		for _, component := range layer {
 			for _, name := range nodes[component].nodes {
 				positions[name] = graphPoint{x: x, y: y}
-				x += nodeWidth
+				y += nodeHeight
 			}
-			x += gapX
+			y += gapY
 		}
 	}
 	return graphLayout{
 		positions: positions,
 		cyclic:    cyclic,
-		width:     maxWidth + margin*2,
-		height:    58 + (maxRank+1)*(nodeHeight+gapY) + margin,
+		width:     58 + (maxRank+1)*(nodeWidth+gapX) + margin,
+		height:    maxHeight + margin*2,
 	}
 }
 
