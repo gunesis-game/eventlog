@@ -12,10 +12,10 @@ import (
 	"strings"
 )
 
-var edgeAttribute = regexp.MustCompile(`<[^>]*\\bdata-edge="([^"]+)"[^>]*>`)
-var packageAttribute = regexp.MustCompile(`<rect\\b[^>]*\\bdata-package="([^"]+)"[^>]*>`)
-var kindsAttribute = regexp.MustCompile(`\\bdata-kinds="([^"]*)"`)
-var plannedAttribute = regexp.MustCompile(`\\bdata-planned="true"`)
+var edgeAttribute = regexp.MustCompile(`<[^>]*\bdata-edge="([^"]+)"[^>]*>`)
+var packageAttribute = regexp.MustCompile(`<rect\b[^>]*\bdata-package="([^"]+)"[^>]*>`)
+var kindsAttribute = regexp.MustCompile(`\bdata-kinds="([^"]*)"`)
+var plannedAttribute = regexp.MustCompile(`\bdata-planned="true"`)
 
 type drawnEdges struct {
 	nodes   map[string]bool

@@ -161,6 +161,16 @@ compareDiagram reports missing or extra package nodes, a dependency the diagram 
 
 Draws packages in computed topological depths, uses barycentric ordering to reduce edge crossings, and routes adjacent-depth dependencies through dedicated orthogonal lanes in the column gaps. Dependencies that skip one or more depths use reserved orthogonal tracks above the nodes. Source and destination ports are distributed along package boundaries to reduce overlapping connectors. Edge kinds are exposed in SVG metadata and tooltips instead of repeated labels. Cyclic packages are highlighted without collapsing or hiding any package or dependency.
 
+### `routeEdges`, `edgeRank`, `portOffset`
+
+routeEdges gives each adjacent-depth dependency a separate vertical lane in its column gap. Dependencies that skip depths, or stay within a cyclic depth, use distinct tracks in the reserved space above the nodes. Endpoint ports are ordered by the opposite endpoint's position so connectors leave and enter packages in a consistent order.
+
+## diagram_test.go
+
+### `TestDiagramUsesOrthogonalEdges`
+
+RC-06 verifies that direct, skip-depth, and same-depth cycle dependencies are rendered with horizontal and vertical SVG path segments, without curved segments or omitted dependency metadata.
+
 ## layout_test.go
 
 ### `TestLayoutDerivesDepthAndCyclesFromEdges`

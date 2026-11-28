@@ -123,7 +123,7 @@ func layoutGraph(g *graph) graphLayout {
 		a, b := nodes[componentOf[from]].rank, nodes[componentOf[to]].rank
 		if b-a == 1 {
 			adjacentCounts[a]++
-		} else if b-a > 1 {
+		} else {
 			longEdgeCount++
 		}
 	}
