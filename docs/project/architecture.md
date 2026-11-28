@@ -89,10 +89,12 @@ API is defined only in the root package `eventlog`; internal packages never defi
 | `internal/googleauth` | Google sign-in client: loopback OAuth with PKCE, code exchange, token refresh, and the Google ID token (D-080) |
 | `internal/drive` | Drive v3 client (D-079) |
 | `internal/firebase` | Firebase Authentication and Realtime Database client (D-079) |
+| `internal/changeboard` | Reads the change board (D-063) through `internal/firebase` and streams it as the file-system boundary's generic change events (D-083) |
 | `internal/googletest` | Test-only in-process emulator of the Google services above (D-078, D-081) |
 
 Dependencies point one way: `identity` ← `fieldschema` ← `record` ← `storage` ← root, with `storage` →
-`filesystem`; `causal` is used by `record`, `storage`, and the root. The Google service clients are provider packages: only the web backend
+`filesystem`; `causal` is used by `record`, `storage`, and the root. The Google service clients and
+`changeboard` (which uses `firebase` and `filesystem`) are provider packages: only the web backend
 behind the file-system boundary will use them, and no core package imports them. Tests live beside the
 code they test.
 
@@ -545,10 +547,13 @@ response to D-056 to D-059 and applies D-061 to D-081.
 
 - **Built:** storage that refuses writes (D-068, D-072), the device and log layout on local storage,
   causal metadata in Event records (D-064), reading other devices' logs (D-073), causal delivery with
-  `ConcurrentChange` and `HistoryMissing` reporting (D-070, D-074), live state convergence (D-075), the generic file-change SSE transport at the file-system boundary,
-  the Google service clients (D-079 to D-081), and the Google services emulator (D-078).
-- **Not built:** the `Web` storage option and its settings file (D-076), the Drive backend, Firebase
-  change notifications, and the `AuthorizationRequired` and `ChangeEventsUnavailable` errors.
+  `ConcurrentChange` and `HistoryMissing` reporting (D-070, D-074), live state convergence (D-075), the
+  generic file-change SSE transport at the file-system boundary (D-063), the change board source that
+  reads the board into it (D-083), the Google service clients (D-079 to D-081), and the Google services
+  emulator (D-078).
+- **Not built:** the `Web` storage option and its settings file (D-076), the Drive backend, writing this
+  device's board entries, `internal/storage` consuming change events to wake Readers, and the
+  `AuthorizationRequired` and `ChangeEventsUnavailable` errors.
 
 Research:
 [causal ordering and conflicts](../research/causal-ordering-and-conflicts.md) and
@@ -703,6 +708,15 @@ browser).
 - The board holds no data of value. If Firebase is unavailable or switched off for exceeding the free plan,
   devices still commit, and see each other's changes at their next start.
 - The OS backend has no other writers and sends no change events.
+- **Change board source (D-083):** `internal/changeboard` reads the board. Its `Source` implements the
+  file-system boundary's `ChangeEventSource`: each stream fetches a current Firebase ID token, opens the
+  board's SSE stream, and turns every entry the stream's puts and patches write into a `ChangeEvent`,
+  the current board first. Entries are written whole, so a write below an entry yields nothing; deleted
+  and malformed entries (an invalid path or a negative size) are skipped, since the board holds hints
+  only. A database that refuses the stream is reported as `ErrChangeEventsUnavailable`. The stream ends
+  on cancel, a dropped connection, an expired token, or a rules change, and the caller reconnects.
+  `filesystem.WithChangeEvents(backend, source)` gives a backend that capability; the Drive backend
+  will compose its file operations with the board this way.
 
 ### Delivery, conflicts, and remote changes
 

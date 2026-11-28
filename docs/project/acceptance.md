@@ -1,6 +1,6 @@
 # Acceptance test strategy
 
-**Status:** Approved. Executable tests for these scenarios exist; their locations are mapped in [testing-strategy.md](testing-strategy.md#suite-locations), and observed results are recorded in [commands.md](commands.md). This document defines criteria, not evidence. Layers 1 to 9 are built; Layer 10 (web storage) is approved but not built, so its scenarios have no tests yet.
+**Status:** Approved. Executable tests for these scenarios exist; their locations are mapped in [testing-strategy.md](testing-strategy.md#suite-locations), and observed results are recorded in [commands.md](commands.md). This document defines criteria, not evidence. Layers 1 to 9 are built; Layer 10 (web storage) is approved and partly built: only WS-15 and WS-16 (the change board source) are fully covered, and WS-14 partly.
 
 This document defines the bottom-up acceptance-test layers and their observable pass conditions. Tests proceed from the lowest storage boundary upward. Each layer verifies its own contract without depending on higher-level components; higher layers build on the guarantees established below them. A small end-to-end suite verifies integration across layers but does not replace lower-layer tests.
 
@@ -23,6 +23,8 @@ Tests exercise filesystem interaction independently of Events, Channels, transac
 | D-09 | Permission and I/O failures | Errors are surfaced without being mistaken for successful operations. |
 | D-10 | Rename/replace | File replacement behaves correctly, including failure cases. |
 | D-11 | Platform parity | The same storage guarantees hold on Linux and Windows. |
+| D-12 | Change-event stream | The file-system client receives, in order, each change hint the backend's change-event source produces, over the server's `/events` stream; comments and events of other kinds are ignored, and the end of the stream is reported. |
+| D-13 | Change events unavailable or invalid | A backend without change events, or whose source refuses, is reported as `ErrChangeEventsUnavailable`; any other failure, including a wrong token, is an error that is not; a hint with an invalid path, a negative size, or undecodable data is an error, not an event. |
 
 Transaction recovery, incomplete-transaction truncation, and committed-record recovery belong to higher layers.
 
@@ -202,7 +204,7 @@ Tests verify the multi-device requirements (D-056 to D-075) on local storage, wi
 | WP-03 | Writes refused while running | The failing commit reports `CommitFailed` with the permission cause; later changes are refused with `WriteNotPermitted` until the next start. | `TestWriteRefusedWhileRunningSwitchesToWriteNotPermitted`, `TestWriteRefusedWhileRunning` |
 | WP-04 | Permission crosses the file-system boundary | A permission error from the backend reaches `internal/storage` as `fs.ErrPermission`. | `TestPermissionErrorCrossesTheBoundary`, `TestOSBackendReadOnlyFile` |
 
-## Layer 10 — Web storage (approved, not built)
+## Layer 10 — Web storage (approved, partly built)
 
 Tests verify `Web` storage with the Google Drive provider (D-061 to D-081) against the in-process Google services emulator. No automated test calls real Google services. These scenarios are the acceptance criteria for the unbuilt parts listed in [architecture.md](architecture.md#multi-device-operation).
 
@@ -222,8 +224,10 @@ Tests verify `Web` storage with the Google Drive provider (D-061 to D-081) again
 | WS-12 | Compaction on Drive | Replaced segments move to the Drive trash, and reads already in progress on other devices finish. |
 | WS-13 | Provider isolation | The core tests pass unchanged against the local backend, and no core package imports a provider package. |
 | WS-14 | Emulator independence | Service clients are tested against the emulator by changing only service addresses, and the emulator imports only the standard library. |
+| WS-15 | Change board events | A device streaming the change board (`/eventlog/{logID}/devices`) receives first a change event for every current entry, then one for each entry written while the stream is open, whether put whole or patched in; deleted and malformed entries yield no event. |
+| WS-16 | Change board refused or ended | A board stream the database refuses (switched off, over the plan's limits, or not shared with the account) is reported as `ErrChangeEventsUnavailable`; the stream ends, and its end is reported, when the connection drops, the ID token expires, the rules stop allowing the read, or the caller cancels. |
 
-The service clients and emulator already exist, so WS-14 is partly covered now (`TestEmulatorImportsOnlyTheStandardLibrary` and the client tests in `internal/googleauth`, `internal/drive`, and `internal/firebase`).
+The change board source (`internal/changeboard`) covers WS-15 and WS-16 against the emulator through the file-system server and client. The service clients and emulator already exist, so WS-14 is partly covered now (`TestEmulatorImportsOnlyTheStandardLibrary` and the client tests in `internal/googleauth`, `internal/drive`, and `internal/firebase`).
 ## Test execution and evidence
 
 - Implement and run tests from Layer 1 upward. A higher layer must not be used to mask a failure in a lower layer.

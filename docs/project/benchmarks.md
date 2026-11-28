@@ -177,6 +177,14 @@ Measure initialization latency, goroutine count, memory, open file descriptors/h
 
 Use consumer-defined concrete Event and Channel types. Include the complete public workflow from `Config` through `PrepareLog`, append, notification, restart, and recovery. Keep compilation/API compatibility separate from runtime performance. Compare Linux and Windows while documenting hardware and filesystem differences. Verify that the public API remains unchanged: no internal Log handle, consumer callback, public shutdown control, or unapproved lifecycle API.
 
+## Layer 10 — Web storage
+
+Web-storage workloads run against the in-process Google services emulator (`internal/googletest`) and report Google calls and bytes per operation ([performance-strategy.md](performance-strategy.md#environments)).
+
+| ID | Workload | Measurements |
+|---|---|---|
+| B-WS01 | One change board entry reaches another device's file-system client as a change event | Latency, allocations, Google calls and bytes per event |
+
 ## Benchmark execution strategy
 
 The execution strategy fits the resource limits of free GitHub-hosted runners for a public repository. It needs no self-hosted runners, paid performance hardware, scheduled benchmark jobs, or expensive benchmark execution on every push to `main`. There are two execution paths, and no scheduled benchmark runs:
@@ -186,7 +194,7 @@ The execution strategy fits the resource limits of free GitHub-hosted runners fo
 
 ### Smoke suite
 
-The smoke suite contains one representative scenario from each of the eight layers, plus three extra workloads. Every smoke benchmark checks the correctness of its workload and fails rather than hangs when a commit or notification does not arrive.
+The smoke suite contains one representative scenario from each of the eight layers, plus four extra workloads. Every smoke benchmark checks the correctness of its workload and fails rather than hangs when a commit or notification does not arrive.
 
 | Layer | Scenario | Benchmark |
 |---|---|---|
@@ -201,6 +209,7 @@ The smoke suite contains one representative scenario from each of the eight laye
 | Extra | B-D02 Ranged read (200 bytes) | `BenchmarkReadRoundTrip` (`internal/filesystem`) |
 | Extra | B-F01 Encode and validate a 1 KiB Event record | `BenchmarkEncodeEventRecord` (`internal/record`) |
 | Extra | B-T03 / B-M06 Recover 1,000 and 10,000 committed transactions | `BenchmarkRecoverHistory` (`internal/storage`) |
+| Extra | B-WS01 Change board entry to file-system change event | `BenchmarkBoardChangeEvent` (`internal/changeboard`) |
 
 B-T01 measures commits without a per-commit sync; the store's periodic sync is the durability boundary, so durable commit latency is not measured yet. `BenchmarkPublicAppendAndReceive` calls the one-time `Config` once per process and leaves its storage directory in the system temporary directory, because the process-lifetime runtime holds it until exit.
 Constraints for the smoke suite:

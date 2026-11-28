@@ -21,3 +21,13 @@ func cleanPath(p string) (string, error) {
 	}
 	return cleaned, nil
 }
+
+// IsFilePath reports whether p names a file below the storage root: a valid
+// storage path other than the root itself.
+func IsFilePath(p string) bool {
+	if p == "" {
+		return false
+	}
+	_, err := cleanPath(p)
+	return err == nil
+}

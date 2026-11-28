@@ -32,8 +32,6 @@ Tests that do not yet name the acceptance scenario they verify, as the [Testing 
 | `internal/fieldschema/value_test.go` | `TestCaptureRejectsNonFiniteFloatsAndInvalidUTF8` | Unclassified |
 | `internal/fieldschema/value_test.go` | `TestDecodeRejectsTypeAndNullabilityMismatch` | Unclassified |
 | `internal/fieldschema/value_test.go` | `TestPersistedValueValidationEnforcesRanges` | Unclassified |
-| `internal/filesystem/contract_test.go` | `TestChangeEventStream` | Missing coverage: no scenario covers the file-system `/events` transport |
-| `internal/filesystem/contract_test.go` | `TestChangeEventsUnavailableOnLocalBackend` | Missing coverage: no scenario covers the file-system `/events` transport |
 | `internal/filesystem/contract_test.go` | `TestCreateAppendReadTruncateSync` | Unclassified |
 | `internal/filesystem/contract_test.go` | `TestOwnershipLock` | Unclassified |
 | `internal/filesystem/contract_test.go` | `TestParseRange` | Unclassified |

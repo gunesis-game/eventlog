@@ -236,7 +236,7 @@ func (s *ChangeEventStream) Next() (ChangeEvent, error) {
 		if err := json.Unmarshal([]byte(data.String()), &event); err != nil {
 			return ChangeEvent{}, fmt.Errorf("decode file-system change event: %w", err)
 		}
-		if _, err := cleanPath(event.Path); err != nil || event.Path == "" {
+		if !IsFilePath(event.Path) {
 			return ChangeEvent{}, fmt.Errorf("invalid file-system change-event path %q", event.Path)
 		}
 		if event.Size < 0 {
