@@ -66,6 +66,15 @@ The project strategy must address, where applicable:
 
 Flaky tests must be investigated and corrected; repeated retries must not conceal instability. Any temporary quarantine needs an owner, rationale, and removal condition.
 
+## Test doubles and test-only code
+
+Tests verify the product. They must not supply the product behavior they claim to verify.
+
+- A test double replaces a collaborator that exists in production code or is specified by an approved decision. Tests must not be the only implementation of a production interface, capability, or endpoint.
+- A test double contains only the control needed to drive the test: canned responses, recorded calls, injected faults, or a controlled clock. Behavior that a product component should own belongs in that component.
+- When a test needs behavior the product lacks, implement it in production code or stop and report the gap. Never satisfy a test by adding that behavior to test code.
+- Every test names the requirement or acceptance ID it verifies. A test with no ID either reveals missing coverage in the acceptance matrix or is out of scope, and the author must say which.
+
 ## Evidence and reporting
 
 Every reported test result must identify the exact commit SHA, workflow/run or local command, selected suites, environment where material, result, and relevant failure evidence. Distinguish passed, failed, skipped, cancelled, not triggered, inaccessible, and not run. A workflow being triggered or a commit being accepted is not evidence of success.

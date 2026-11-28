@@ -30,6 +30,12 @@ Code must be organized into clearly named, cohesive, maintainable units. Each fi
 6. **Single responsibility.** Each code unit must have a clear responsibility. Independent or unrelated responsibilities must be separated into distinct code units and files.
 7. **Language-aware application.** These rules must be interpreted according to the language and ecosystem. In languages without classes, apply the same principles to the equivalent primary code unit (such as a module, function, script, or named type).
 8. **Explicit exceptions.** Deviations must be justified by language, framework, tooling, or architectural requirements—not convenience alone.
+9. **Test files.** A test file's primary code unit is the test suite for one production unit. The test doubles and fixtures that suite uses may live in the same file, within the limits of the [Testing Standard](testing.md#test-doubles-and-test-only-code).
+
+## No Speculative Production Code
+
+- Production interfaces, capabilities, and endpoints must have a production implementation and a production caller in the same change, or an approved decision ID that records the planned implementation.
+- Code used only by tests is test code and lives in test files. A production type or method must not exist only so that a test can exercise it.
 
 ## Naming
 
