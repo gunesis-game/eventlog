@@ -231,9 +231,9 @@ func renderDiagram(g *graph) []byte {
 	names := sortedKeys(g.nodes())
 	layout := layoutGraph(g)
 	var b strings.Builder
-	fmt.Fprintf(&b, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\">\n", layout.width, layout.height, layout.width, layout.height)
+	fmt.Fprintf(&b, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%%\" height=\"auto\" viewBox=\"0 0 %d %d\">\n", layout.width, layout.height)
 	b.WriteString("<title>Package dependency graph generated from source</title><defs><marker id=\"arrow\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\"><path d=\"M0 0 L8 4 L0 8 z\" fill=\"#777\"/></marker></defs>\n")
-	b.WriteString("<style>text{font-family:system-ui,sans-serif;fill:#242424}.node{fill:#f3f1ec;stroke:#777;stroke-width:1.2}.node.cyclic{stroke:#c65b48;stroke-width:2.4}.edge{fill:none;stroke:#777;stroke-width:1.15;opacity:.62;marker-end:url(#arrow);stroke-linejoin:round}.rank{font-size:11px;fill:#888}.name{font-size:13px;font-weight:600}@media(prefers-color-scheme:dark){text{fill:#eee}.node{fill:#353432;stroke:#aaa}.node.cyclic{stroke:#ff927d}.edge{stroke:#aaa}.rank{fill:#aaa}}</style>\n")
+	b.WriteString("<style>svg{max-width:100%;height:auto}text{font-family:system-ui,sans-serif;fill:#242424}.node{fill:#f3f1ec;stroke:#777;stroke-width:1.2}.node.cyclic{stroke:#c65b48;stroke-width:2.4}.edge{fill:none;stroke:#777;stroke-width:1;opacity:.16;marker-end:url(#arrow);stroke-linejoin:round;transition:opacity .12s,stroke-width .12s}.edge:hover{opacity:.95;stroke-width:2.2}.rank{font-size:11px;fill:#888}.name{font-size:13px;font-weight:600}@media(prefers-color-scheme:dark){text{fill:#eee}.node{fill:#353432;stroke:#aaa}.node.cyclic{stroke:#ff927d}.edge{stroke:#aaa}.rank{fill:#aaa}}</style>\n")
 	b.WriteString("<text x=\"20\" y=\"28\" font-size=\"18\" font-weight=\"bold\">Package dependency hierarchy</text>\n")
 	maxRank := 0
 	for _, p := range layout.positions {
@@ -253,7 +253,9 @@ func renderDiagram(g *graph) []byte {
 		} else {
 			path = fmt.Sprintf("M%d %d H%d V%d H%d", edge.fromPoint.x, edge.fromPoint.y, edge.track, edge.toPoint.y, edge.toPoint.x)
 		}
-		fmt.Fprintf(&b, "<path class=\"edge\" data-edge=\"%s\" data-kinds=\"%s\" d=\"%s\"><title>%s</title></path>\n", html.EscapeString(edge.pair), strings.Join(pairs[edge.pair], ","), path, html.EscapeString(strings.Join(pairs[edge.pair], ", ")))
+		from, to, _ := strings.Cut(edge.pair, ">")
+		description := from + " → " + to + ": " + strings.Join(pairs[edge.pair], ", ")
+		fmt.Fprintf(&b, "<path class=\"edge\" data-edge=\"%s\" data-from=\"%s\" data-to=\"%s\" data-kinds=\"%s\" d=\"%s\"><title>%s</title></path>\n", html.EscapeString(edge.pair), html.EscapeString(from), html.EscapeString(to), strings.Join(pairs[edge.pair], ","), path, html.EscapeString(description))
 	}
 	for _, name := range names {
 		p := layout.positions[name]

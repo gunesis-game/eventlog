@@ -21,6 +21,9 @@ func TestDiagramUsesOrthogonalEdges(t *testing.T) {
 	g.add("target", "last", "call", "")
 
 	svg := string(renderDiagram(g))
+	if !strings.Contains(svg, `width="100%"`) {
+		t.Fatal("diagram does not scale to its display width")
+	}
 	if strings.Contains(svg, " C") {
 		t.Fatal("diagram still contains curved edge segments")
 	}
@@ -33,5 +36,8 @@ func TestDiagramUsesOrthogonalEdges(t *testing.T) {
 		if !strings.Contains(svg, "data-edge=\""+html.EscapeString(pair)+"\"") {
 			t.Errorf("orthogonal rendering omitted dependency %s", pair)
 		}
+	}
+	if !strings.Contains(svg, `data-from="source"`) || !strings.Contains(svg, `data-to="last"`) {
+		t.Fatal("dependency endpoints are not exposed for inspection")
 	}
 }

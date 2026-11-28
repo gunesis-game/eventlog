@@ -134,7 +134,7 @@ func layoutGraph(g *graph) graphLayout {
 	gapX := max(120, (maxAdjacent+1)*12+24)
 	routeTop := 0
 	if longEdgeCount > 0 {
-		routeTop = 80 + longEdgeCount*10
+		routeTop = 48 + longEdgeCount*5
 	}
 	maxHeight := 0
 	for rank := 0; rank <= maxRank; rank++ {
