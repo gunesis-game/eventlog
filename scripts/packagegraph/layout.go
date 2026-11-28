@@ -114,8 +114,6 @@ func layoutGraph(g *graph) graphLayout {
 		}
 	}
 	const nodeWidth, nodeHeight, gapY, margin = 280, 42, 28, 40
-	// Give each edge between adjacent depths its own vertical routing lane.
-	// Longer edges use reserved lanes above the nodes instead.
 	adjacentCounts := map[int]int{}
 	longEdgeCount := 0
 	for pair := range g.pairs() {
