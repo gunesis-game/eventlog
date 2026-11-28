@@ -88,7 +88,7 @@ func renderDiagram(g *graph) []byte {
 	positions := map[string][2]int{}
 	for i, name := range names {
 		col, row := i%columns, i/columns
-		positions[name] = [2]int{20+col*(nodeWidth+gapX), 50+row*(nodeHeight+gapY)}
+		positions[name] = [2]int{20 + col*(nodeWidth+gapX), 50 + row*(nodeHeight+gapY)}
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\">\n", width, height, width, height)
