@@ -67,12 +67,11 @@ Deletes every cancelled or skipped run repository-wide, across all workflows. It
 
 `go run ./scripts/packagegraph` keeps the [package layer diagram](../project/diagrams/package-layers.svg) and the generated [package graph](../project/package-graph.md) true to the code, as [testing-strategy.md](../project/testing-strategy.md#package-graph-check) describes; `-write` first rewrites the report. Each run:
 
-1. installs the pinned call graph tool and verifies it on the probe program for both systems (`verify.go`), and stops if it no longer gives the known answers;
-2. for Linux and for Windows: lists the module's packages with `go list` (imports, files, embedded files),
-3. runs the call graph tool, `golang.org/x/tools/cmd/callgraph` with the VTA algorithm, over every package (`callgraph.go`),
-4. and finds, with Go's type checker, every call through an interface or of a function value (`sites.go`);
-5. combines them into package dependencies and the report (`graph.go`);
-6. compares the report with the committed one and the dependencies with the lines the diagram declares (`diagram.go`).
+1. for Linux and for Windows: lists the module's packages with `go list` (imports, files, embedded files),
+2. runs the call graph tool, `golang.org/x/tools/cmd/callgraph` with the VTA algorithm, over every package (`callgraph.go`),
+3. and finds, with Go's type checker, every call through an interface or of a function value (`sites.go`);
+4. combines them into package dependencies and the report (`graph.go`);
+5. compares the report with the committed one and the dependencies with the lines the diagram declares (`diagram.go`).
 
 It needs the network the first time, to download the pinned tool into the Go module cache; the tool is not a dependency of the module (D-086).
 
@@ -84,6 +83,12 @@ What is left out, and why:
 - Calls within one package.
 - Calls through interfaces the standard library declares, such as `error`, `io.Writer`, and `http.ResponseWriter`: VTA cannot follow values precisely through the standard library, so it places every error type of the program behind each `err.Error()`. Those whose target VTA places in another package of this module are listed in the report for review, without `error.Error`; they are not drawn.
 - Disk, program, and network access are recognized by the standard-library function called directly, from lists in `graph.go`. Calls into `os`, `syscall`, `os/exec`, and `io/fs` that are on none of the lists are reported as unclassified, so a new kind of disk access cannot pass unnoticed: each is reviewed and added to a list.
+
+## verify_test.go
+
+### `TestCallgraphToolRegression`, `verifyTool`, `compareProbe`
+
+The probe program in `testdata/probe` has every kind of call the script relies on, and a decoy: a type implementing an interface that is never passed to it, which a precise analysis must leave out. The RC-04 test installs the pinned tool and runs it against the probe for Linux and Windows; compareProbe requires exactly the known calls between its packages, ignoring calls within a package and initializers. CHA, a coarser algorithm, adds the decoy and every function with a matching signature; the static algorithm misses the dynamic calls; both are refused. The probe's `lib` package holds a function-value call whose value comes from outside, for which VTA reports nothing: the case the type checker covers. The generator itself no longer runs this regression.
 
 ## callgraph.go
 
@@ -157,11 +162,11 @@ readDiagram reads the lines the diagram declares: every element with `data-edge=
 
 compareDiagram reports a dependency the diagram lacks or draws with other kinds, a line for one the code does not have, and a planned line the code now has.
 
-## verify.go
+## verify_test.go
 
-### `probeExpected`, `verifyTool`, `compareProbe`
+### `TestCallgraphToolRegression`, `verifyTool`, `compareProbe`
 
-The probe program in `testdata/probe` has every kind of call the script relies on, and a decoy: a type implementing an interface that is never passed to it, which a precise analysis must leave out. verifyTool runs the tool on it and compareProbe requires exactly the known calls between its packages, ignoring calls within a package and initializers. CHA, a coarser algorithm, adds the decoy and every function with a matching signature; the static algorithm misses the dynamic calls; both are refused. The probe's `lib` package holds a function-value call whose value comes from outside, for which VTA reports nothing: the case the type checker covers.
+The probe program in `testdata/probe` has every kind of call the script relies on, and a decoy: a type implementing an interface that is never passed to it, which a precise analysis must leave out. The RC-04 test installs the pinned tool and runs it against the probe for Linux and Windows; compareProbe requires exactly the known calls between its packages, ignoring calls within a package and initializers. CHA, a coarser algorithm, adds the decoy and every function with a matching signature; the static algorithm misses the dynamic calls; both are refused. The probe's `lib` package holds a function-value call whose value comes from outside, for which VTA reports nothing: the case the type checker covers. The generator itself no longer runs this regression.
 
 ## packagegraph_test.go
 

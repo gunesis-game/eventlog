@@ -20,9 +20,6 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
-	if err := verifyTool(tool, "."); err != nil {
-		fail(err)
-	}
 	var module string
 	var pkgs []modulePackage
 	var calls []call

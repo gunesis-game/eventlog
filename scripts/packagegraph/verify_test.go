@@ -1,4 +1,4 @@
-// docs/code/scripts.md#verifygo
+// docs/code/scripts.md#verify_testgo
 
 package main
 
@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"testing"
 )
 
 var probeExpected = []string{
@@ -22,9 +23,21 @@ var probeExpected = []string{
 	"probe/top.ViaInterface static function call probe/bottom.Run",
 }
 
-func verifyTool(tool, root string) error {
+// RC-04
+func TestCallgraphToolRegression(t *testing.T) {
+	bin := t.TempDir()
+	tool, err := installTool(bin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := verifyTool(tool, filepath.Join("testdata", "probe")); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func verifyTool(tool, probeRoot string) error {
 	for _, goos := range analyzedSystems {
-		calls, err := runCallgraph(tool, filepath.Join(root, "scripts", "packagegraph", "testdata", "probe"), goos)
+		calls, err := runCallgraph(tool, probeRoot, goos)
 		if err != nil {
 			return err
 		}
