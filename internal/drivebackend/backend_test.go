@@ -223,7 +223,7 @@ func TestCreateReconciliationBounded(t *testing.T) {
 	}
 }
 
-// WS-06, D-077
+// WS-06
 func TestRacingFolderCreatesKeepOneFolder(t *testing.T) {
 	f := newFixture(t, googletest.Options{Latency: 5 * time.Millisecond})
 	_, editorBackend, _ := f.sharedLog()
