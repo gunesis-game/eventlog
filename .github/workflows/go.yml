@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: main-go-verification
+  cancel-in-progress: false
+
 jobs:
   verify:
     if: github.ref == 'refs/heads/main'
