@@ -63,7 +63,7 @@ This section is the project format that the Testing Standard's [traceability rul
 
 ## Package graph check
 
-`go run ./scripts/packagegraph` keeps the [package layer diagram](diagrams/package-layers.svg) and the generated [package graph](package-graph.md) true to the code, and is a blocking CI step on Linux ([commands.md](commands.md#ci)). The test suite verifies the pinned call graph tool against the probe program for both systems (RC-04); the generator computes package dependencies from the code (RC-05) and fails when the committed report or the diagram differs (RC-06). A change that adds, removes, or changes a dependency between packages, or a package's disk, network, or program access, regenerates the report with `go run ./scripts/packagegraph -write` and redraws the diagram in the same commit. How it works and what it leaves out are in its [code notes](../code/scripts.md#packagegraph).
+`go run ./scripts/packagegraph` regenerates the [package layer diagram](diagrams/package-layers.svg) from source and is a blocking CI step on Linux ([commands.md](commands.md#ci)). The SVG is the only generated package-graph artefact. The test suite verifies the pinned call graph tool against the probe program for both systems (RC-04); the generator computes package dependencies from source and includes every discovered package as a node, even when it has no dependency edges (RC-05); diagram tests cover package-node and dependency-edge metadata (RC-06). A change that adds or removes a package, changes a dependency, or changes a package's disk, network, or program access regenerates the SVG with `go run ./scripts/packagegraph` in the same commit. How it works and what it leaves out are in its [code notes](../code/scripts.md#packagegraph).
 
 ## Suite locations
 

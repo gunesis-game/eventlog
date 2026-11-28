@@ -18,11 +18,10 @@ import (
 )
 
 type modulePackage struct {
-	ImportPath    string
-	Dir           string
-	GoFiles       []string
-	Imports       []string
-	EmbedPatterns []string
+	ImportPath string
+	Dir        string
+	GoFiles    []string
+	Imports    []string
 }
 
 type dynamicSite struct {

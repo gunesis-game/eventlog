@@ -46,7 +46,7 @@ func main() {
 	if err := os.WriteFile(filepath.FromSlash(diagramPath), renderDiagram(g), 0o644); err != nil {
 		fail(err)
 	}
-	fmt.Printf("Package graph: generated diagram with %d package dependencies at %s.\n", len(g.pairs()), diagramPath)
+	fmt.Printf("Package diagram: generated %d package nodes and %d dependencies at %s.\n", len(g.packages), len(g.pairs()), diagramPath)
 }
 
 func fail(err error) {

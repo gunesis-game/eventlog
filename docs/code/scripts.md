@@ -65,14 +65,14 @@ Deletes every cancelled or skipped run repository-wide, across all workflows. It
 
 ## packagegraph
 
-`go run ./scripts/packagegraph` keeps the [package layer diagram](../project/diagrams/package-layers.svg) and the generated [package graph](../project/package-graph.md) true to the code, as [testing-strategy.md](../project/testing-strategy.md#package-graph-check) describes; `-write` first rewrites the report. Each run:
+`go run ./scripts/packagegraph` generates the [package layer diagram](../project/diagrams/package-layers.svg), the only generated package-graph artefact, as [testing-strategy.md](../project/testing-strategy.md#package-graph-check) describes. It includes every module package discovered by `go list` for Linux or Windows, even when a package has no dependency edges. Each run:
 
 1. installs the pinned call graph tool in a temporary directory;
 2. for Linux and for Windows: lists the module's packages with `go list` (imports, files, embedded files),
 3. runs the call graph tool, `golang.org/x/tools/cmd/callgraph` with the VTA algorithm, over every package (`callgraph.go`),
 4. and finds, with Go's type checker, every call through an interface or of a function value (`sites.go`);
-5. combines them into package dependencies and the report (`graph.go`);
-6. compares the report with the committed one and the dependencies with the lines the diagram declares (`diagram.go`).
+5. combines the discovered package nodes and computed dependencies (`graph.go`); and
+6. renders the SVG with explicit `data-package`, `data-edge`, and `data-kinds` metadata (`diagram.go`).
 
 It needs the network the first time, to download the pinned tool into the Go module cache; the tool is not a dependency of the module (D-086).
 
@@ -82,8 +82,8 @@ What is left out, and why:
 
 - Calls of a package's generated initializer (`init`): Go generates one per import; they mirror imports, and no code calls them.
 - Calls within one package.
-- Calls through interfaces the standard library declares, such as `error`, `io.Writer`, and `http.ResponseWriter`: VTA cannot follow values precisely through the standard library, so it places every error type of the program behind each `err.Error()`. Those whose target VTA places in another package of this module are listed in the report for review, without `error.Error`; they are not drawn.
-- Disk, program, and network access are recognized by the standard-library function called directly, from lists in `graph.go`. Calls into `os`, `syscall`, `os/exec`, and `io/fs` that are on none of the lists are reported as unclassified, so a new kind of disk access cannot pass unnoticed: each is reviewed and added to a list.
+- Calls through interfaces the standard library declares, such as `error`, `io.Writer`, and `http.ResponseWriter`: VTA cannot follow values precisely through the standard library, so it places every error type of the program behind each `err.Error()`. Those whose target VTA places in another package of this module are emitted as review warnings, without `error.Error`; they are not drawn.
+- Disk, program, and network access are recognized by the standard-library function called directly, from lists in `graph.go`. Calls into `os`, `syscall`, `os/exec`, and `io/fs` that are on none of the lists are emitted as unclassified review warnings, so a new kind of disk access cannot pass unnoticed: each is reviewed and added to a list.
 
 ## callgraph.go
 
@@ -93,7 +93,7 @@ The pinned tool. Its version is at least two weeks old when chosen; a new versio
 
 ### `analyzedSystems`, `hostEnvironment`, `installTool`
 
-The code is analyzed as built for Linux and for Windows, and the results are merged, so files that only one system builds (the ownership lock) are covered and the report is the same on every machine. The tool is installed once per run into a temporary directory, built for the machine running it; only its analysis is told the system to analyze.
+The code is analyzed as built for Linux and for Windows, and the results are merged, so files that only one system builds (the ownership lock) are covered and the generated diagram is the same on every machine. The tool is installed once per run into a temporary directory, built for the machine running it; only its analysis is told the system to analyze.
 
 ### `runCallgraph`
 
@@ -141,21 +141,17 @@ The packages whose other calls must be reviewed, and the calls in them known to 
 
 ### `buildGraph`
 
-buildGraph turns calls into package dependencies of these kinds: `call` for a direct call; `interface` for a call through an interface the module declares; `callback` for a function-value call; `import` for an import with no call at all; `disk`, `program`, and `network` for access to them. The pseudo-package `outside` stands for code supplied from outside the module; `disk` and `network` stand for the local disk and the network.
-
-### `(*graph).report`
-
-report writes the package dependencies, every call behind each (by function, without positions, so moving code does not change it), embedded files, the calls through standard-library interfaces that reach the module, and unclassified calls.
+buildGraph retains every discovered module package as a node, including packages with no edges, and turns calls into package dependencies of these kinds: `call` for a direct call; `interface` for a call through an interface the module declares; `callback` for a function-value call; `import` for an import with no call at all; `disk`, `program`, and `network` for access to them. The pseudo-package `outside` stands for code supplied from outside the module; `disk` and `network` stand for the local disk and the network.
 
 ## diagram.go
 
 ### `readDiagram`
 
-readDiagram reads the lines the diagram declares: every element with `data-edge="from>to"` and `data-kinds`, or `data-planned="true"` for a connection the code does not make yet. Lines without `data-edge` (the legend, the emulator's roles) are not dependencies.
+readDiagram reads package nodes from `data-package` and dependency lines from `data-edge="from>to"` with `data-kinds`, or `data-planned="true"` for a connection the code does not make yet. Lines without these attributes are not package nodes or dependencies.
 
 ### `compareDiagram`
 
-compareDiagram reports a dependency the diagram lacks or draws with other kinds, a line for one the code does not have, and a planned line the code now has.
+compareDiagram reports missing or extra package nodes, a dependency the diagram lacks or draws with other kinds, a line for one the code does not have, and a planned line the code now has.
 
 ## verify_test.go
 
@@ -175,7 +171,7 @@ packageOf on plain functions, methods, closures, generic functions with package 
 
 ### `TestBuildGraph`
 
-Synthetic calls and sites cover every kind: a direct call and a call through a module interface between the same packages, an initializer leaving an import-only dependency, a callback, disk, program, and network access, an unclassified `os` call next to `os.Exit`, a call of `error.Error` and one with a standard-library target left out while a standard-library interface call into the module is listed, a site with no target becoming `outside`, and an embedded file in the report.
+Synthetic calls and sites cover every kind: a direct call and a call through a module interface between the same packages, an initializer leaving an import-only dependency, a callback, disk, program, and network access, an unclassified `os` call next to `os.Exit`, a call of `error.Error` and one with a standard-library target left out while a standard-library interface call into the module is listed, and a site with no target becoming `outside`.
 
 ### `TestDynamicSites`
 
@@ -183,4 +179,4 @@ On real source: calls through a module interface and through `io.Writer`, of a p
 
 ### `TestDiagramComparison`
 
-An exact drawing passes, with two lines for one dependency's kinds; a missing line, a line not in the code, wrong kinds, and a planned line the code has are each reported; a line without `data-kinds` is refused.
+An exact drawing passes, with two lines for one dependency's kinds; missing or extra package nodes, a missing line, a line not in the code, wrong kinds, and a planned line the code has are each reported; a line without `data-kinds` is refused.

@@ -75,8 +75,9 @@ func TestFunctionNames(t *testing.T) {
 func TestBuildGraph(t *testing.T) {
 	pkgs := []modulePackage{
 		{ImportPath: module, Imports: []string{module + "/internal/a", module + "/internal/types", "fmt"}},
-		{ImportPath: module + "/internal/a", Imports: []string{"os"}, EmbedPatterns: []string{"x/*.json"}},
+		{ImportPath: module + "/internal/a", Imports: []string{"os"}},
 		{ImportPath: module + "/internal/types"},
+		{ImportPath: module + "/internal/isolated"},
 	}
 	calls := []call{
 		{caller: module + ".F", description: "static function call", callee: module + "/internal/a.G", position: at(1)},
@@ -118,11 +119,9 @@ func TestBuildGraph(t *testing.T) {
 	if len(g.stdInterface) != 1 || !strings.Contains(strings.Join(sortedKeys(g.stdInterface), ""), "writer).Flush (through net/http.Flush)") {
 		t.Fatalf("standard-library interface calls = %v, want only the Flush into the module (not error.Error, not a standard-library target)", g.stdInterface)
 	}
-	report := g.report()
-	for _, part := range []string{"| `eventlog` | `internal/types` | import |", "`internal/a` embeds `x/*.json`", "internal/a.Use calls hook"} {
-		if !strings.Contains(report, part) {
-			t.Errorf("report lacks %q", part)
-		}
+	wantPackages := []string{"eventlog", "internal/a", "internal/isolated", "internal/types"}
+	if got := sortedKeys(g.packages); !slices.Equal(got, wantPackages) {
+		t.Fatalf("package nodes = %v, want %v", got, wantPackages)
 	}
 }
 
@@ -185,13 +184,38 @@ func F(s Store, w io.Writer, hook func(), get func() func()) {
 	}
 }
 
+
+// RC-06
+func TestDiagramIncludesUnconnectedPackages(t *testing.T) {
+	g := buildGraph(module, []modulePackage{{ImportPath: module}, {ImportPath: module + "/internal/isolated"}}, nil, nil)
+	path := filepath.Join(t.TempDir(), "diagram.svg")
+	if err := os.WriteFile(path, renderDiagram(g), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	drawn, err := readDiagram(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"eventlog", "internal/isolated"} {
+		if !drawn.nodes[name] {
+			t.Errorf("package %q is missing from the rendered diagram", name)
+		}
+	}
+	if len(drawn.kinds) != 0 {
+		t.Fatalf("an edge-free package graph rendered dependencies: %v", drawn.kinds)
+	}
+}
+
 // RC-06
 func TestDiagramComparison(t *testing.T) {
 	svg := `<svg>
-<path class="dep" data-edge="a>b" data-kinds="call" d="M0 0"/>
-<path class="cbk" data-edge="a>outside" data-kinds="callback" d="M0 0"/>
-<path class="cbk" data-edge="a>outside" data-kinds="interface" d="M0 0"/>
-<path class="plan" data-edge="c>d" data-planned="true" d="M0 0"/>
+<rect class="node" data-package="a"/>
+<rect class="node" data-package="b"/>
+<rect class="node" data-package="outside"/>
+<path class="dep" data-edge="a&gt;b" data-kinds="call" d="M0 0"/>
+<path class="cbk" data-edge="a&gt;outside" data-kinds="callback" d="M0 0"/>
+<path class="cbk" data-edge="a&gt;outside" data-kinds="interface" d="M0 0"/>
+<path class="plan" data-edge="c&gt;d" data-planned="true" d="M0 0"/>
 <path class="emu" d="M0 0"/>
 </svg>`
 	path := filepath.Join(t.TempDir(), "d.svg")
@@ -203,7 +227,8 @@ func TestDiagramComparison(t *testing.T) {
 		t.Fatal(err)
 	}
 	exact := map[string][]string{"a>b": {"call"}, "a>outside": {"callback", "interface"}}
-	if problems := compareDiagram(exact, drawn); len(problems) != 0 {
+	nodes := map[string]bool{"a": true, "b": true, "outside": true}
+	if problems := compareDiagram(nodes, exact, drawn); len(problems) != 0 {
 		t.Fatalf("an exact drawing reported %q", problems)
 	}
 	for name, computed := range map[string]map[string][]string{
@@ -212,9 +237,15 @@ func TestDiagramComparison(t *testing.T) {
 		"wrong kinds":         {"a>b": {"import"}, "a>outside": {"callback", "interface"}},
 		"planned but in code": {"a>b": {"call"}, "a>outside": {"callback", "interface"}, "c>d": {"call"}},
 	} {
-		if problems := compareDiagram(computed, drawn); len(problems) == 0 {
+		if problems := compareDiagram(nodes, computed, drawn); len(problems) == 0 {
 			t.Errorf("%s: no problem reported", name)
 		}
+	}
+	if problems := compareDiagram(map[string]bool{"a": true, "b": true, "outside": true, "missing": true}, exact, drawn); len(problems) == 0 {
+		t.Error("a missing package node was not reported")
+	}
+	if problems := compareDiagram(map[string]bool{"a": true}, exact, drawn); len(problems) == 0 {
+		t.Error("an extra package node was not reported")
 	}
 	bad := filepath.Join(t.TempDir(), "bad.svg")
 	if err := os.WriteFile(bad, []byte(`<path data-edge="a>b" d="M0 0"/>`), 0o644); err != nil {

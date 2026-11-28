@@ -53,7 +53,7 @@ Read only the documents your task needs. A review of code, commits, or the proje
 | Commands, CI workflows, last observed results | [commands.md](docs/project/commands.md) |
 | Coding, testing, performance, and Git standards | [docs/standards/](docs/standards/README.md) |
 | How a particular code file works, and why (what comments would have said) | [docs/code/](docs/code/), one document per package; subordinate to architecture.md |
-| Which package depends on which, down to each call between packages | [package-graph.md](docs/project/package-graph.md), generated, and the [package layer diagram](docs/project/diagrams/package-layers.svg) |
+| Which packages depend on which, and how they are connected | The generated [package layer diagram](docs/project/diagrams/package-layers.svg); every discovered package is shown, including packages with no dependency edges |
 | Background research behind a decision | [docs/research/](docs/research/) |
 
 ## Making changes
@@ -89,7 +89,7 @@ Tests, acceptance scenarios, benchmarks, and specifications grow with the code. 
    - Benchmarks are informational. Do not add numeric performance or memory targets or CI performance gates; they need an approved decision.
 4. **Specifications:** update the owning document from [Where truth lives](#where-truth-lives). Update [commands.md](docs/project/commands.md) when commands or CI change. State each fact in one place and link to it from elsewhere.
 5. **Code notes:** update the file's section in [docs/code/](docs/code/) for what changed in how the code works, and keep each file's reference line pointing at its section ([coding standard](docs/standards/coding.md#comments)).
-6. **Package graph:** when the dependencies between packages change, or a package's disk, network, or program access, run `go run ./scripts/packagegraph -write` and redraw the [package layer diagram](docs/project/diagrams/package-layers.svg) ([testing-strategy.md](docs/project/testing-strategy.md#package-graph-check)).
+6. **Package graph:** when packages, dependencies between packages, or a package's disk, network, or program access change, run `go run ./scripts/packagegraph` to regenerate the [package layer diagram](docs/project/diagrams/package-layers.svg) ([testing-strategy.md](docs/project/testing-strategy.md#package-graph-check)). The SVG is the only generated package-graph artefact; there is no generated Markdown report.
 
 A change is incomplete if new behavior has no acceptance scenario or a performance-relevant path has no benchmark.
 

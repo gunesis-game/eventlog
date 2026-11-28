@@ -15,7 +15,7 @@
 | `bash scripts/go-test-verbose.sh <label> [-race]` | The full suite in verbose mode, as CI runs it; reports passed, failed, and skipped counts with the names of skipped and failed tests as a GitHub Actions notice |
 | `go test -race -count=1 ./...` | Full suite under the race detector (requires cgo; CI runs it on Linux) |
 | `go test -run TestPublicAPIIsApproved -update-public-api .` | After an approved public API change only: rewrites `testdata/public-api.golden` from the current exported surface, so the change shows in the diff |
-| `go run ./scripts/packagegraph` | Package graph: fails if `docs/project/package-graph.md` or the package layer diagram differs from the code ([testing-strategy.md](testing-strategy.md#package-graph-check)); `-write` rewrites the report first. Downloads the tool into the module cache on first use. The probe regression is exercised by `go test`. CI checks on Linux |
+| `go run ./scripts/packagegraph` | Regenerates the SVG package layer diagram from source, including every discovered package even when it has no dependency edges. The SVG is the only generated package-graph artefact. Downloads the pinned tool into the module cache on first use; the probe regression is exercised by `go test`. CI runs the generator on Linux |
 | `go vet ./...` | Static analysis |
 | `go build ./...` | Build all packages |
 | `gofmt -l .` | List files needing formatting; must print nothing (CI checks on Linux). On a Windows checkout with `core.autocrlf=true` it lists every file because of CRLF line endings; check committed content instead, for example `git ls-files '*.go' \| while read f; do git cat-file -p HEAD:$f \| gofmt -l \| sed "s#<standard input>#$f#"; done` |

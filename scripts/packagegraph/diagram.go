@@ -13,10 +13,12 @@ import (
 )
 
 var edgeAttribute = regexp.MustCompile(`<[^>]*\bdata-edge="([^"]+)"[^>]*>`)
+var packageAttribute = regexp.MustCompile(`<rect\b[^>]*\bdata-package="([^"]+)"[^>]*>`)
 var kindsAttribute = regexp.MustCompile(`\bdata-kinds="([^"]*)"`)
 var plannedAttribute = regexp.MustCompile(`\bdata-planned="true"`)
 
 type drawnEdges struct {
+	nodes   map[string]bool
 	kinds   map[string][]string
 	planned map[string]bool
 }
@@ -26,9 +28,12 @@ func readDiagram(path string) (drawnEdges, error) {
 	if err != nil {
 		return drawnEdges{}, err
 	}
-	drawn := drawnEdges{kinds: map[string][]string{}, planned: map[string]bool{}}
+	drawn := drawnEdges{nodes: map[string]bool{}, kinds: map[string][]string{}, planned: map[string]bool{}}
+	for _, match := range packageAttribute.FindAllStringSubmatch(string(raw), -1) {
+		drawn.nodes[html.UnescapeString(match[1])] = true
+	}
 	for _, match := range edgeAttribute.FindAllStringSubmatch(string(raw), -1) {
-		pair := match[1]
+		pair := html.UnescapeString(match[1])
 		if plannedAttribute.MatchString(match[0]) {
 			drawn.planned[pair] = true
 			continue
@@ -49,8 +54,18 @@ func readDiagram(path string) (drawnEdges, error) {
 	return drawn, nil
 }
 
-func compareDiagram(computed map[string][]string, drawn drawnEdges) []string {
+func compareDiagram(computedNodes map[string]bool, computed map[string][]string, drawn drawnEdges) []string {
 	var problems []string
+	for _, name := range sortedKeys(computedNodes) {
+		if !drawn.nodes[name] {
+			problems = append(problems, fmt.Sprintf("package not drawn: %s", name))
+		}
+	}
+	for _, name := range sortedKeys(drawn.nodes) {
+		if !computedNodes[name] {
+			problems = append(problems, fmt.Sprintf("package drawn, but not in the code: %s", name))
+		}
+	}
 	for _, pair := range sortedKeys(computed) {
 		got, ok := drawn.kinds[pair]
 		switch {
@@ -73,13 +88,7 @@ func compareDiagram(computed map[string][]string, drawn drawnEdges) []string {
 
 func renderDiagram(g *graph) []byte {
 	pairs := g.pairs()
-	nodes := map[string]bool{}
-	for pair := range pairs {
-		from, to, _ := strings.Cut(pair, ">")
-		nodes[from] = true
-		nodes[to] = true
-	}
-	names := sortedKeys(nodes)
+	names := sortedKeys(g.nodes())
 	const nodeWidth, nodeHeight, gapX, gapY = 240, 42, 80, 68
 	columns := 3
 	rows := (len(names) + columns - 1) / columns
@@ -105,12 +114,12 @@ func renderDiagram(g *graph) []byte {
 		a, c := positions[from], positions[to]
 		x1, y1 := a[0]+nodeWidth/2, a[1]+nodeHeight/2
 		x2, y2 := c[0]+nodeWidth/2, c[1]+nodeHeight/2
-		fmt.Fprintf(&b, "<path class=\"edge\" d=\"M%d %d L%d %d\"/>\n", x1, y1, x2, y2)
+		fmt.Fprintf(&b, "<path class=\"edge\" data-edge=\"%s\" data-kinds=\"%s\" d=\"M%d %d L%d %d\"/>\n", html.EscapeString(pair), strings.Join(pairs[pair], ","), x1, y1, x2, y2)
 		fmt.Fprintf(&b, "<text class=\"label\" x=\"%d\" y=\"%d\" text-anchor=\"middle\">%s</text>\n", (x1+x2)/2, (y1+y2)/2-4, html.EscapeString(strings.Join(pairs[pair], ", ")))
 	}
 	for _, name := range names {
 		p := positions[name]
-		fmt.Fprintf(&b, "<rect class=\"node\" x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" rx=\"6\"/>\n", p[0], p[1], nodeWidth, nodeHeight)
+		fmt.Fprintf(&b, "<rect class=\"node\" data-package=\"%s\" x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" rx=\"6\"/>\n", html.EscapeString(name), p[0], p[1], nodeWidth, nodeHeight)
 		fmt.Fprintf(&b, "<text class=\"name\" x=\"%d\" y=\"%d\">%s</text>\n", p[0]+12, p[1]+26, html.EscapeString(name))
 	}
 	b.WriteString("</svg>\n")
