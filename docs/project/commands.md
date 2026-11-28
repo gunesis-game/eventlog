@@ -14,6 +14,7 @@
 | `go test -count=1 ./internal/<package>/...` | Fast feedback for one internal package; see [testing-strategy.md](testing-strategy.md#suite-locations) for which packages a change affects |
 | `bash scripts/go-test-verbose.sh <label> [-race]` | The full suite in verbose mode, as CI runs it; reports passed, failed, and skipped counts with the names of skipped and failed tests as a GitHub Actions notice |
 | `go test -race -count=1 ./...` | Full suite under the race detector (requires cgo; CI runs it on Linux) |
+| `go test -run TestPublicAPIIsApproved -update-public-api .` | After an approved public API change only: rewrites `testdata/public-api.golden` from the current exported surface, so the change shows in the diff |
 | `go vet ./...` | Static analysis |
 | `go build ./...` | Build all packages |
 | `gofmt -l .` | List files needing formatting; must print nothing (CI checks on Linux). On a Windows checkout with `core.autocrlf=true` it lists every file because of CRLF line endings; check committed content instead, for example `git ls-files '*.go' \| while read f; do git cat-file -p HEAD:$f \| gofmt -l \| sed "s#<standard input>#$f#"; done` |

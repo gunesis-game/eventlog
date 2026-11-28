@@ -187,7 +187,7 @@ func scenarioReplay(dir string, args []int64) error {
 	return nil
 }
 
-// RT-02, RT-03, API-02
+// RT-02, RT-03, API-02, RT-01, API-12
 func TestProcessConfigContract(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "log")
 	if got := runHelper(t, "config", dir); strings.Join(got, ",") != "ok" {
@@ -195,7 +195,7 @@ func TestProcessConfigContract(t *testing.T) {
 	}
 }
 
-// RT-08/09/10/11/12/13, API-08, API-09, API-11, N-11, N-13
+// RT-08/09/10/11/12/13, API-08, API-09, API-11, N-11, N-13, API-12
 func TestProcessTerminationAndRecovery(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "log")
 	if got := strings.Join(runHelper(t, "append", dir, "1", "2"), ","); got != "1,2" {

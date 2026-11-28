@@ -18,7 +18,7 @@ import (
 	"github.com/gunesis-game/eventlog/internal/storage"
 )
 
-// API-03/04/06, N-01, N-02, L-06, R-02
+// API-03/04/06, N-01, N-02, L-06, R-02, R-09
 func TestTransactionsBecomeOrderedNotifications(t *testing.T) {
 	rt := openTestRuntime(t, t.TempDir(), fastStoreOptions(), fastPolicy())
 	event, channel := prepareOrder(t, rt, testUUID(1), testUUID(2))
@@ -739,4 +739,90 @@ func (f *failingStore) AppendTransaction(channel storage.ChannelWrite, occurrenc
 		return *err
 	}
 	return f.occurrenceStore.AppendTransaction(channel, occurrences)
+}
+
+// L-08
+func TestRetrievalByIdentity(t *testing.T) {
+	dir := t.TempDir()
+	rt := openTestRuntime(t, dir, fastStoreOptions(), fastPolicy())
+	first, channel := prepareOrder(t, rt, testUUID(1), testUUID(2))
+	second, _ := prepareOrder(t, rt, testUUID(1), testUUID(3))
+	setAmount(first, 1)
+	expectAmount(t, channel, 1)
+	setAmount(second, 10)
+	expectAmount(t, channel, 10)
+	setAmount(first, 2)
+	expectAmount(t, channel, 2)
+	if err := rt.close(); err != nil {
+		t.Fatal(err)
+	}
+
+	restarted := openTestRuntime(t, dir, fastStoreOptions(), fastPolicy())
+	byThree, channel := prepareOrder(t, restarted, testUUID(1), testUUID(3))
+	byTwo, _ := prepareOrder(t, restarted, testUUID(1), testUUID(2))
+	type occurrence struct {
+		id     OrderID
+		amount int64
+	}
+	var history []occurrence
+	for range 3 {
+		got := receiveEvent(t, channel).(*OrderPlaced)
+		history = append(history, occurrence{got.ID, got.Amount})
+	}
+	want := []occurrence{{OrderID(testUUID(2)), 1}, {OrderID(testUUID(3)), 10}, {OrderID(testUUID(2)), 2}}
+	if fmt.Sprint(history) != fmt.Sprint(want) {
+		t.Fatalf("history = %v, want %v", history, want)
+	}
+	read(byTwo, func() {
+		if byTwo.ID != OrderID(testUUID(2)) || byTwo.Amount != 2 {
+			t.Errorf("Event 2 = %v %d, want its last committed amount 2", byTwo.ID, byTwo.Amount)
+		}
+	})
+	read(byThree, func() {
+		if byThree.ID != OrderID(testUUID(3)) || byThree.Amount != 10 {
+			t.Errorf("Event 3 = %v %d, want its last committed amount 10", byThree.ID, byThree.Amount)
+		}
+	})
+}
+
+// API-10, L-11
+func TestConcurrentConsumers(t *testing.T) {
+	rt := openTestRuntime(t, t.TempDir(), fastStoreOptions(), fastPolicy())
+	const consumers, each = 4, 40
+	var wg sync.WaitGroup
+	failures := make(chan string, consumers)
+	for c := range consumers {
+		event, channel := prepareOrder(t, rt, testUUID(byte(10+c)), testUUID(byte(50+c)))
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			for i := int64(1); i <= each; i++ {
+				setAmount(event, i)
+			}
+		}()
+		go func() {
+			defer wg.Done()
+			for want := int64(1); want <= each; want++ {
+				select {
+				case got := <-channel.Notifications():
+					placed := got.(*OrderPlaced)
+					if placed.Amount != want || placed.ID != OrderID(testUUID(byte(50+c))) {
+						failures <- fmt.Sprintf("consumer %d: got %v %d, want amount %d", c, placed.ID, placed.Amount, want)
+						return
+					}
+				case <-time.After(testWait):
+					failures <- fmt.Sprintf("consumer %d: timed out at %d", c, want)
+					return
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	close(failures)
+	for failure := range failures {
+		t.Error(failure)
+	}
+	if got := committedCount(rt); got != consumers*each {
+		t.Fatalf("committed occurrences = %d, want %d", got, consumers*each)
+	}
 }

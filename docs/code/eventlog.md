@@ -674,6 +674,20 @@ ChannelError messages name the Channel, kind, Event, and cause.
 
 failingStore makes appends fail on demand, to exercise commit failures.
 
+### `TestRetrievalByIdentity`
+
+Two Events of one type on one Channel, committed interleaved (2, then 3, then 2 again), are retrieved by identity after a restart: preparing each identity returns that Event with its own last committed state, whichever is prepared first, and the Channel replays every occurrence with its identity in commit order.
+
+### `TestConcurrentConsumers`
+
+Four consumers, each with its own Event and Channel, send and receive at the same time on separate goroutines; every consumer receives exactly its own occurrences, in order, and every occurrence is committed.
+
+## publicapi_test.go
+
+### `TestPublicAPIIsApproved`
+
+The exported surface of the root package (constants, variables, function and method signatures, and type declarations with their exported fields, as `go/doc` filters them) is printed, sorted, and compared with `testdata/public-api.golden`, the approved surface ([API-13](../project/acceptance.md#layer-8--public-api-and-end-to-end-integration)). Any added, removed, or changed exported identifier fails the test. After a change is approved, `go test -run TestPublicAPIIsApproved -update-public-api .` rewrites the golden file, so the change shows in the commit's diff.
+
 ## testsupport_test.go
 
 ### Before `OrderID`

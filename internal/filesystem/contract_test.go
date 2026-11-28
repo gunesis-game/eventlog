@@ -34,7 +34,7 @@ func openClient(t *testing.T) (*Client, string) {
 	return client, dir
 }
 
-// D-01, D-02, D-03, D-04, D-05, D-06
+// D-01, D-02, D-03, D-04, D-05, D-06, D-11
 func TestCreateAppendReadTruncateSync(t *testing.T) {
 	c, dir := openClient(t)
 	if err := c.MakeDirectory("segments"); err != nil {
@@ -83,7 +83,7 @@ func TestCreateAppendReadTruncateSync(t *testing.T) {
 	}
 }
 
-// D-07, D-10
+// D-07, D-10, D-11
 func TestReplaceRenameRemoveList(t *testing.T) {
 	c, _ := openClient(t)
 	if err := c.Replace("manifest.json", []byte("one")); err != nil {
@@ -129,7 +129,7 @@ func TestReplaceRenameRemoveList(t *testing.T) {
 	}
 }
 
-// D-14
+// D-14, D-11
 func TestOwnershipLock(t *testing.T) {
 	c, dir := openClient(t)
 	if err := c.Lock("lock"); err != nil {

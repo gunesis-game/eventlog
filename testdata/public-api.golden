@@ -1,0 +1,74 @@
+const (
+	TransactionRefused	ErrorKind	= iota + 1
+	TransactionPanicked
+	InvalidState
+	CommitFailed
+	ReaderFailed
+	DeliveryFailed
+	WriteNotPermitted
+	ConcurrentChange
+	HistoryMissing
+)
+
+func (e *ChannelError) Error() string
+
+func (e *ChannelError) Unwrap() error
+
+func (k ErrorKind) String() string
+
+func Config(options ...Option) error
+
+func FieldOfNullable[T any, V primitive](selector func(*T) **V) Field
+
+func FieldOf[T any, V primitive](selector func(*T) *V) Field
+
+func IdentityOf[T any, U ~[16]byte](selector func(*T) *U) Field
+
+func PrepareLog[TEvent Event, TChannel Channel](ctx context.Context, newEvent func(chan<- func() error) TEvent, newChannel func(chan Event, chan *ChannelError) TChannel) (TEvent, TChannel, error)
+
+func WithStorage(storage Storage) Option
+
+type Channel interface {
+	Fields() Fields
+	Notifications() <-chan Event
+	Errors() <-chan *ChannelError
+}
+
+type ChannelError struct {
+	Kind	ErrorKind
+	Cause	error
+	Events	[]Event
+	// contains filtered or unexported fields
+}
+
+type ErrorKind int
+
+type Event interface {
+	Fields() Fields
+	Transaction() chan<- func() error
+}
+
+type Field struct {
+	// contains filtered or unexported fields
+}
+
+type Fields []Field
+
+type Local struct {
+	Directory string
+}
+
+type Option interface {
+	// contains filtered or unexported methods
+}
+
+type Storage interface {
+	// contains filtered or unexported methods
+}
+
+var (
+	ErrConfigAlreadySet	= errors.New("eventlog: configuration already set")
+	ErrConfigNotInitialized	= errors.New("eventlog: configuration not initialized")
+)
+
+var ErrSchemaConflict = errors.New("eventlog: event type schema conflict")

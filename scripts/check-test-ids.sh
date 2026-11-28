@@ -22,7 +22,7 @@ git ls-files --cached --others --exclude-standard '*_test.go' | while read -r fi
 		BEGIN { while ((getline id < known) > 0) ok[id] = 1 }
 		{ sub(/\r$/, "") }
 		/^\/\// { if (first == "") first = $0; next }
-		/^func Test[A-Za-z0-9_]*\(t \*testing\.T\)/ {
+		/^func (Test[A-Za-z0-9_]*\(t \*testing\.T\)|Example[A-Za-z0-9_]*\(\))/ {
 			name = $2; sub(/\(.*/, "", name)
 			if (!complies(first, name)) print "N " file " " name
 			first = ""; next

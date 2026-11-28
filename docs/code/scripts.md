@@ -6,7 +6,7 @@ These notes hold what the scripts' comments used to say. Script files carry no o
 
 Checks that every Go test names the acceptance scenario it verifies, as the [Testing Standard](../standards/testing.md#traceability) requires and [testing-strategy.md](../project/testing-strategy.md#test-traceability) defines.
 
-A test complies when the comment directly above its `func TestXxx(t *testing.T)` is one line holding only a comma-separated list of IDs, for example `// MD-07, R-02` or `// API-03/04/06, D-050`. The list must contain at least one acceptance ID that exists in [acceptance.md](../project/acceptance.md). `API-03/04/06` is shorthand for API-03, API-04 and API-06. Decision IDs (D-NNN) may appear in the list but do not satisfy it.
+A test complies when the comment directly above its `func TestXxx(t *testing.T)`, or an `Example` function's `func ExampleXxx()`, is one line holding only a comma-separated list of IDs, for example `// MD-07, R-02` or `// API-03/04/06, D-050`. The list must contain at least one acceptance ID that exists in [acceptance.md](../project/acceptance.md). `API-03/04/06` is shorthand for API-03, API-04 and API-06. Decision IDs (D-NNN) may appear in the list but do not satisfy it.
 
 Tests that do not comply must be listed in [test-traceability-backlog.md](../project/test-traceability-backlog.md). The check fails when a non-compliant test is missing from the backlog, or when the backlog lists a test that now complies or no longer exists, so the backlog only shrinks.
 

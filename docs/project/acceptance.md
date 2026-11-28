@@ -1,6 +1,6 @@
 # Acceptance test strategy
 
-**Status:** Approved. Executable tests exist for the scenarios whose Tests column names them; their locations are mapped in [testing-strategy.md](testing-strategy.md#suite-locations), and observed results are recorded in [commands.md](commands.md). This document defines criteria, not evidence. Each table's Tests column lists the tests that name each scenario ([testing-strategy.md](testing-strategy.md#test-traceability)); a scenario showing `—` has no test yet, including D-11, L-08, R-09, RT-01, API-01, API-10, API-12, and API-13 in the built layers. Layers 1 to 9 are built; Layer 10 (web storage) is approved and partly built: WS-15 to WS-20 (the change board source, the service clients, and the emulator) are covered, and WS-12 and WS-14 partly.
+**Status:** Approved. Executable tests exist for the scenarios whose Tests column names them; their locations are mapped in [testing-strategy.md](testing-strategy.md#suite-locations), and observed results are recorded in [commands.md](commands.md). This document defines criteria, not evidence. Each table's Tests column lists the tests that name each scenario ([testing-strategy.md](testing-strategy.md#test-traceability)); a scenario showing `—` has no test yet, which is so only for unbuilt web-storage scenarios. Layers 1 to 9 are built; Layer 10 (web storage) is approved and partly built: WS-15 to WS-20 (the change board source, the service clients, and the emulator) are covered, and WS-12 and WS-14 partly.
 
 This document defines the bottom-up acceptance-test layers and their observable pass conditions. Tests proceed from the lowest storage boundary upward. Each layer verifies its own contract without depending on higher-level components; higher layers build on the guarantees established below them. A small end-to-end suite verifies integration across layers but does not replace lower-layer tests.
 
@@ -22,7 +22,7 @@ Tests exercise filesystem interaction independently of Events, Channels, transac
 | D-08 | Missing storage directory | The storage layer handles the missing-directory condition according to its defined contract. | `TestOpenInitializesMissingStorage`, `TestReopenAndMissingFolder` |
 | D-09 | Permission and I/O failures | Errors are surfaced without being mistaken for successful operations. | `TestCommitFailureRollsBackBatch`, `TestOSBackendReadOnlyFile`, `TestReadOnlyDirectory` |
 | D-10 | Rename/replace | File replacement behaves correctly, including failure cases. | `TestReplaceRenameRemoveList` |
-| D-11 | Platform parity | The same storage guarantees hold on Linux and Windows. | — |
+| D-11 | Platform parity | The same storage guarantees hold on Linux and Windows. | `TestCreateAppendReadTruncateSync`, `TestOwnershipLock`, `TestReplaceRenameRemoveList` |
 | D-12 | Change-event stream | The file-system client receives, in order, each change hint the backend's change-event source produces, over the server's `/events` stream; comments and events of other kinds are ignored, and the end of the stream is reported. | `TestChangeEventStreamParsesEvents` |
 | D-13 | Change events unavailable or invalid | A backend without change events, or whose source refuses, is reported as `ErrChangeEventsUnavailable`; any other failure, including a wrong token, is an error that is not; a hint with an invalid path, a negative size, or undecodable data is an error, not an event. | `TestChangeEventStreamRejectsInvalidEvents`, `TestChangeEventStreamStatuses`, `TestChangeEventsOnServer` |
 | D-14 | Ownership lock | An ownership lock has one holder at a time: a held lock is refused until released, and the operating system releases it when the holding process exits. | `TestOwnershipLock`, `TestStorageLockIsExclusive` |
@@ -82,10 +82,10 @@ Tests exercise event-log domain behavior using the persistence and recovery guar
 | L-05 | Event identity | The same Event identity is handled according to the defined identity rules. | `TestCanonicalInputLayout`, `TestCanonicalInputLimits`, `TestDeriveRules`, `TestNewRandom`, `TestSchemaSameShape`, `TestUUIDTextRoundTrip` |
 | L-06 | Event occurrences | Repeated occurrences are represented correctly without losing occurrence history. | `TestEveryTransactionIsAnOccurrence`, `TestMultiOccurrenceTransactionRecovers`, `TestTransactionChangingSeveralEvents`, `TestTransactionsBecomeOrderedNotifications`, `TestValidateTransactionMultipleOccurrences` |
 | L-07 | Global sequence | Every committed occurrence receives the correct position in global sequence order. | `TestQueuedTransactionsAreGroupCommitted`, `TestSegmentRotationKeepsGlobalSequence`, `TestSegmentStoreAppendAndRecover`, `TestValidateRecordStreamRejectsSequenceGap`, `TestValidateStreamRejectsZeroStart` |
-| L-08 | Retrieval by identity | Retrieval returns the correct Event and occurrence history. | — |
+| L-08 | Retrieval by identity | Retrieval returns the correct Event and occurrence history. | `TestRetrievalByIdentity` |
 | L-09 | Typed field validation | Supported field types and nullable values are validated and persisted correctly. | `TestCaptureRejectsNonFiniteFloatsAndInvalidUTF8`, `TestDecodeRejectsTypeAndNullabilityMismatch`, `TestFieldValuesRoundTripPreservingTypesAndNullability`, `TestFloatValidation`, `TestPersistedValueValidationEnforcesRanges`, `TestResolveBindsDirectFieldsSortedByName`, `TestResolveSchemaReadsFieldsDeclaration` |
 | L-10 | Unsupported field types | Unsupported types are rejected without partial persistence. | `TestCaptureRejectsNonFiniteFloatsAndInvalidUTF8`, `TestFloatValidation`, `TestResolveRejectsInvalidSelections`, `TestResolveRejectsNonStructPointers` |
-| L-11 | Concurrent appends | Concurrent operations preserve transaction atomicity and global ordering. | `TestConcurrentAppends`, `TestConcurrentTransactions` |
+| L-11 | Concurrent appends | Concurrent operations preserve transaction atomicity and global ordering. | `TestConcurrentAppends`, `TestConcurrentConsumers`, `TestConcurrentTransactions` |
 | L-12 | Append followed by restart | Committed Events and their identities are recovered correctly. | `TestReplayThenLiveAcrossRestart`, `TestSegmentStoreAppendAndRecover` |
 
 Event identity and an occurrence of that Event are distinct. Tests must cover both without treating repeated occurrences as duplicate Events or losing their history. Exact identity semantics come from the approved requirements and design.
@@ -104,7 +104,7 @@ Tests verify how each Channel Reader consumes committed global event history, fr
 | R-06 | Independent Reader progress | One slow Reader does not change another Reader's ordering or progress. | `TestChannelsAreIndependent`, `TestCompactionRespectsReaderPins` |
 | R-07 | Reader restart | A restarted Reader resumes from the correct pending position. | `TestReplayThenLiveAcrossRestart` |
 | R-08 | Heterogeneous Events | The Reader handles different concrete Event types through the common `Event` interface. | `TestHeterogeneousEventsOnOneChannel` |
-| R-09 | Snapshot consistency | Delivered Event snapshots remain consistent with the committed state at the defined snapshot boundary. | — |
+| R-09 | Snapshot consistency | Delivered Event snapshots remain consistent with the committed state at the defined snapshot boundary. | `TestTransactionsBecomeOrderedNotifications` |
 | R-10 | Required decoder not registered | Reader waits for required registration without silently discarding persisted Events. | `TestReplayWaitsForRequiredDecoders` |
 | R-11 | Decoder registration | Reader resumes correctly when the required decoder becomes available. | `TestReplayWaitsForRequiredDecoders` |
 | R-12 | Unknown persisted Event type | The system does not silently skip an Event it cannot decode. | `TestDecodeRejectsTypeAndNullabilityMismatch`, `TestUndecodableOccurrenceIsFatal` |
@@ -142,7 +142,7 @@ Tests verify process-lifetime runtime ownership, initialization, concurrent use,
 
 | ID | Scenario | Pass condition | Tests |
 |---|---|---|---|
-| RT-01 | Runtime initialization | Runtime initializes successfully and establishes the required resources. | — |
+| RT-01 | Runtime initialization | Runtime initializes successfully and establishes the required resources. | `TestProcessConfigContract` |
 | RT-02 | Configuration validation | Invalid configuration is rejected without leaving partially initialized runtime state. | `TestPreparationRejectsInvalidArguments`, `TestProcessConfigContract` |
 | RT-03 | Repeated configuration | Configuration calls follow the approved configuration contract. | `TestProcessConfigContract` |
 | RT-04 | Concurrent preparation | Concurrent `PrepareLog` calls safely obtain the appropriate runtime instances. | `TestPreparationReusesLiveInstances`, `TestSchemaConflict`, `TestSchemaSameShape` |
@@ -164,7 +164,7 @@ Tests verify that consumers can use the library through its approved public API 
 
 | ID | Scenario | Pass condition | Tests |
 |---|---|---|---|
-| API-01 | Public API compilation | A consumer can compile against the approved public API. | — |
+| API-01 | Public API compilation | A consumer can compile against the approved public API. | `Example`, `TestPublicAPIIsApproved` |
 | API-02 | Configuration | Consumer can configure storage using the approved `Config(options ...Option) error` API. | `TestProcessConfigContract` |
 | API-03 | PrepareLog | Consumer can prepare concrete Event and Channel types using the approved generic API. | `TestPreparationRejectsInvalidArguments`, `TestResolveSchemaReadsFieldsDeclaration`, `TestSchemaConflict`, `TestTransactionsBecomeOrderedNotifications` |
 | API-04 | Channel interface | Consumer can receive notifications through `Notifications() <-chan Event`. | `TestTransactionsBecomeOrderedNotifications` |
@@ -173,10 +173,10 @@ Tests verify that consumers can use the library through its approved public API 
 | API-07 | Multiple Channels | Consumer can use multiple independent Channels in one runtime. | `TestChannelsAreIndependent` |
 | API-08 | Append and replay | Consumer appends Events, restarts the runtime, and receives the committed history. | `TestProcessTerminationAndRecovery`, `TestReplayThenLiveAcrossRestart` |
 | API-09 | Replay and live continuity | Consumer receives historical and newly committed Events in the correct order without gaps or duplicates during normal replay-to-live progression; crash-window duplicates remain permitted by the delivery contract. | `TestProcessTerminationAndRecovery`, `TestReplayThenLiveAcrossRestart` |
-| API-10 | Concurrent consumers | Multiple consumers operate concurrently without violating the approved guarantees. | — |
+| API-10 | Concurrent consumers | Multiple consumers operate concurrently without violating the approved guarantees. | `TestConcurrentConsumers` |
 | API-11 | Recovery after process termination | Consumer can restart after an abrupt process termination and recover committed history. | `TestHelperProcess`, `TestProcessTerminationAndRecovery` |
-| API-12 | Platform integration | The same public workflows work on Linux and Windows. | — |
-| API-13 | Public API stability | No unapproved public API changes, callbacks, handles, or lifecycle controls are introduced. | — |
+| API-12 | Platform integration | The same public workflows work on Linux and Windows. | `TestProcessConfigContract`, `TestProcessTerminationAndRecovery` |
+| API-13 | Public API stability | No unapproved public API changes, callbacks, handles, or lifecycle controls are introduced. | `Example`, `TestPublicAPIIsApproved` |
 
 End-to-end tests use actual consumer-defined Event and Channel types, not only internal test types.
 
