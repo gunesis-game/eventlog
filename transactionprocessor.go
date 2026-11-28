@@ -1,3 +1,5 @@
+// docs/code/eventlog.md#transactionprocessorgo
+
 package eventlog
 
 import (
@@ -12,21 +14,11 @@ import (
 
 var errChannelChangeWithoutEvent = errors.New("a transaction that changes the Channel must also change an Event")
 
-// transactionProcessor applies one Channel's transactions in send order,
-// rolls back rejected ones, and group-commits accepted ones. It is the only
-// writer of the Channel's live instances while a transaction runs.
-//
-// The consumer-facing transaction channel is unbuffered. An intake goroutine
-// receives every send into the bounded pending queue, so a send completes only
-// when intake has taken it. That makes "sent before the error was received"
-// exact: while a failure awaits receipt, intake discards each send it takes.
 type transactionProcessor struct {
-	channel  *channelRuntime
-	pending  chan func() error
-	failures chan *ChannelError
-	resumed  chan struct{}
-	// committed is this device's count of the Channel's occurrences after
-	// the last batch this processor committed.
+	channel   *channelRuntime
+	pending   chan func() error
+	failures  chan *ChannelError
+	resumed   chan struct{}
 	committed uint64
 }
 
@@ -39,8 +31,6 @@ func newTransactionProcessor(channel *channelRuntime) *transactionProcessor {
 	}
 }
 
-// runIntake moves sends into the pending queue. On a failure it discards the
-// queue and every further send until the consumer receives the error.
 func (p *transactionProcessor) runIntake() {
 	c := p.channel
 	var held func() error
@@ -79,9 +69,6 @@ func (p *transactionProcessor) discardPending() {
 	}
 }
 
-// pauseUntilReceived delivers failure, discarding every send taken before the
-// consumer receives it. Once the streams are closed nothing can be received,
-// so it returns at once.
 func (p *transactionProcessor) pauseUntilReceived(failure *ChannelError) {
 	c := p.channel
 	c.streamMu.RLock()
@@ -103,8 +90,6 @@ func (p *transactionProcessor) pauseUntilReceived(failure *ChannelError) {
 	}
 }
 
-// liveState is a captured snapshot of a Channel and a fixed list of its live
-// Events, with their raw identity values.
 type liveState struct {
 	channel    fieldschema.Snapshot
 	channelRaw identity.UUID
@@ -119,9 +104,6 @@ type pendingOccurrence struct {
 	channel  fieldschema.Snapshot
 }
 
-// transactionBatch collects accepted, uncommitted occurrences. original keeps
-// each touched instance's state before the batch, for rollback on a failed
-// commit.
 type transactionBatch struct {
 	occurrences     []pendingOccurrence
 	channelOriginal fieldschema.Snapshot
@@ -129,15 +111,11 @@ type transactionBatch struct {
 	order           []*liveEvent
 }
 
-// run applies batches of transactions and, between them, the converged
-// current state, so every transaction starts from it.
 func (p *transactionProcessor) run() {
 	c := p.channel
 	for {
 		select {
 		case first := <-p.pending:
-			// A current state that changed before this transaction arrived
-			// is applied first.
 			select {
 			case <-c.converged:
 				p.applyConverged()
@@ -152,11 +130,6 @@ func (p *transactionProcessor) run() {
 	}
 }
 
-// applyConverged sets the live instances whose current state changed to it,
-// persisting nothing (D-059, D-075). A current state that is an older
-// occurrence of this device than the last one committed for that instance is
-// skipped: the live instance already holds the later local change, whose
-// delivery will update the current state again.
 func (p *transactionProcessor) applyConverged() {
 	c := p.channel
 	self := c.rt.store.Device()
@@ -177,10 +150,6 @@ func (p *transactionProcessor) applyConverged() {
 	}
 }
 
-// restoreChanged writes the fields of snapshot that differ from instance's
-// current values and leaves the rest untouched. It never writes the identity
-// field: a converged state is always of the same Event or Channel, so its
-// identity is never taken from a snapshot, whatever the snapshot holds.
 func restoreChanged(schema *fieldschema.Schema, instance reflect.Value, snapshot fieldschema.Snapshot) {
 	current, _, err := fieldschema.Capture(schema, instance)
 	for i, binding := range schema.Fields {
@@ -191,9 +160,6 @@ func restoreChanged(schema *fieldschema.Schema, instance reflect.Value, snapshot
 	}
 }
 
-// processBatch applies transactions until the queue is empty or the batch
-// limit is reached, then commits. On a rejection, the accepted prefix is
-// committed and the failure is reported.
 func (p *transactionProcessor) processBatch(first func() error) {
 	c := p.channel
 	batch := &transactionBatch{originals: make(map[*liveEvent]fieldschema.Snapshot)}
@@ -222,8 +188,6 @@ func (p *transactionProcessor) processBatch(first func() error) {
 	}
 }
 
-// apply runs one transaction and validates the result. An accepted change adds
-// one occurrence per changed Event; a rejected one is rolled back.
 func (p *transactionProcessor) apply(batch *transactionBatch, fn func() error) *ChannelError {
 	c := p.channel
 	before, err := p.capture(c.liveEvents())
@@ -254,8 +218,6 @@ func (p *transactionProcessor) apply(batch *transactionBatch, fn func() error) *
 		return p.rollback(before, InvalidState, errChannelChangeWithoutEvent)
 	}
 	if len(changed) > 0 {
-		// Storage that refuses this device's writes still runs transactions,
-		// so live fields can be read safely; only a change is refused.
 		if refusal := c.rt.store.WriteRefusal(); refusal != nil {
 			return p.rollback(before, WriteNotPermitted, refusal)
 		}
@@ -274,7 +236,6 @@ func (p *transactionProcessor) apply(batch *transactionBatch, fn func() error) *
 	return nil
 }
 
-// runTransaction runs fn, converting a returned error or panic into a cause.
 func runTransaction(fn func() error) (kind ErrorKind, cause error) {
 	if fn == nil {
 		return TransactionRefused, errors.New("transaction function is nil")
@@ -305,8 +266,6 @@ func (p *transactionProcessor) capture(events []*liveEvent) (liveState, error) {
 	return state, nil
 }
 
-// rollback restores the state before a rejected transaction and returns its
-// error, carrying copies of the attempted values of each Event it changed.
 func (p *transactionProcessor) rollback(before liveState, kind ErrorKind, cause error) *ChannelError {
 	c := p.channel
 	var attempted []Event
@@ -332,8 +291,6 @@ func copyEvent(event *liveEvent) Event {
 	return fieldschema.CopySelected(event.schema, event.instance).Interface().(Event)
 }
 
-// commit persists the batch atomically. On failure every transaction in the
-// batch is rolled back.
 func (p *transactionProcessor) commit(batch *transactionBatch) *ChannelError {
 	c := p.channel
 	if len(batch.occurrences) == 0 {
@@ -367,8 +324,6 @@ func (p *transactionProcessor) commit(batch *transactionBatch) *ChannelError {
 	return c.newError(CommitFailed, err, attempted)
 }
 
-// reject hands a failure to intake and waits until the consumer has received
-// it. Every transaction sent before then is rejected without being run.
 func (p *transactionProcessor) reject(failure *ChannelError) {
 	c := p.channel
 	select {

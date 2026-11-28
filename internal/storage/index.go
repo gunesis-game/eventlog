@@ -1,3 +1,5 @@
+// docs/code/storage.md#indexgo
+
 package storage
 
 import (
@@ -5,30 +7,22 @@ import (
 	"github.com/gunesis-game/eventlog/internal/identity"
 )
 
-// Occurrence is the derived location of one committed Event occurrence.
 type Occurrence struct {
-	Sequence  uint64
-	EventID   identity.UUID
-	ChannelID identity.UUID
-	Type      fieldschema.TypeKey
-	// ChannelFields is the canonical JSON of the Channel's fields when the
-	// occurrence was written, as in its last Channel record.
+	Sequence      uint64
+	EventID       identity.UUID
+	ChannelID     identity.UUID
+	Type          fieldschema.TypeKey
 	ChannelFields string
 	segment       *segment
 	offset        int64
 	length        int64
 }
 
-// channelSnapshot is the latest persisted state of a logical Channel; fields is
-// the canonical JSON of its field map.
 type channelSnapshot struct {
 	typ    fieldschema.TypeKey
 	fields string
 }
 
-// index is the in-memory derived index: every committed occurrence in global
-// sequence order, per-Channel occurrence lists, and the latest Channel
-// snapshots. It is rebuilt from the segments on every start.
 type index struct {
 	occurrences []*Occurrence
 	byChannel   map[identity.UUID][]*Occurrence
@@ -52,8 +46,6 @@ func (x *index) occurrence(channelID identity.UUID, position int) (*Occurrence, 
 	return list[position], true
 }
 
-// historyTypes returns the distinct Event types in a Channel's committed
-// history, in first-occurrence order.
 func (x *index) historyTypes(channelID identity.UUID) []fieldschema.TypeKey {
 	seen := make(map[fieldschema.TypeKey]bool)
 	var types []fieldschema.TypeKey
@@ -75,8 +67,6 @@ func (x *index) setChannel(id identity.UUID, snapshot channelSnapshot) {
 	x.channels[id] = snapshot
 }
 
-// relocate repoints occurrences in compacted source segments at their place in
-// the replacement segment.
 func (x *index) relocate(bases map[*segment]int64, replacement *segment) {
 	for _, occurrence := range x.occurrences {
 		if base, ok := bases[occurrence.segment]; ok {
@@ -86,7 +76,6 @@ func (x *index) relocate(bases map[*segment]int64, replacement *segment) {
 	}
 }
 
-// persisted returns the generation-bound persisted form of the index.
 func (x *index) persisted(generation, committedSequence uint64) indexFile {
 	file := indexFile{FormatVersion: indexFormatVersion, Generation: generation, CommittedSequence: committedSequence, Entries: make([]indexFileEntry, 0, len(x.occurrences))}
 	for _, occurrence := range x.occurrences {

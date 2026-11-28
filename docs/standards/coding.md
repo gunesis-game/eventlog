@@ -38,6 +38,18 @@ Code must be organized into clearly named, cohesive, maintainable units. Each fi
 - The decision-ID exception covers only the production code's existence. It never permits a test double to be the only implementation of that interface, capability, or endpoint, or a test to count as covering it; the [Testing Standard](testing.md#test-doubles-and-test-only-code) governs tests and wins where the two differ. Until the planned implementation lands, the capability is recorded as not built.
 - Code used only by tests is test code and lives in test files. A production type or method must not exist only so that a test can exercise it.
 
+## Comments
+
+Code files hold code. Explanations live in markdown documentation, where they are reviewed, linked, and kept current with the specification.
+
+- **No explanatory comments.** Code files (Go sources, tests, and scripts) must not contain comments that explain, describe, or annotate the code. This includes doc comments on exported and unexported identifiers, package comments, inline and trailing comments, commented-out code, and Python docstrings.
+- **Allowed: references to markdown documentation.** A comment may consist only of a repository-relative path to a markdown file, optionally with a heading anchor, on a line of its own: `// docs/code/storage.md#storego` in Go, `# docs/code/scripts.md#check-test-idssh` in scripts. The document and the heading must exist.
+- **Allowed: test and benchmark ID lines.** The one-line doc comment of a test or benchmark function holds only the acceptance, benchmark, and decision IDs it verifies, in the format of [testing-strategy.md](../project/testing-strategy.md#test-traceability): `// MD-07, MD-08, D-058`. The IDs refer to the documents that define them.
+- **Allowed: tool directives.** Lines the toolchain reads as instructions, not prose: Go's `//go:` directives (such as `//go:build` and `//go:embed`) and a script's first-line `#!` interpreter line.
+- **Where the explanation goes.** What a comment would have said is written in the documentation instead: design, contracts, and decisions in the owning specification under `docs/project/`; how a particular file or function works, and why, in the code notes under [`docs/code/`](../code/), one document per package with one section per file. Each file with notes carries one reference line to its section, placed above its `package` clause and separated from it by a blank line, so that it is not a package doc comment (Go), or after its `#!` line (scripts).
+- **Keep them in step.** A change to code updates its code notes in the same commit, and a renamed or moved file updates its reference and its section heading.
+- **Enforced.** `go run ./scripts/checkcomments` fails on any other comment; it is a blocking CI step ([testing-strategy.md](../project/testing-strategy.md#comment-check)).
+
 ## Naming
 
 - Names must clearly communicate the responsibility or purpose of the code unit or member.

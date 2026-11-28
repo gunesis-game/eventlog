@@ -1,3 +1,5 @@
+// docs/code/filesystem.md#contract_testgo
+
 package filesystem
 
 import (
@@ -13,7 +15,6 @@ import (
 	"testing"
 )
 
-// openClient starts a server over an OS backend in a temporary directory.
 func openClient(t *testing.T) (*Client, string) {
 	t.Helper()
 	dir := t.TempDir()
@@ -33,7 +34,7 @@ func openClient(t *testing.T) (*Client, string) {
 	return client, dir
 }
 
-// D-01, D-02, D-03, D-04, D-05, D-06: files are created exclusively, appended, read in ranges, truncated, and synced through client, server, and OS backend.
+// D-01, D-02, D-03, D-04, D-05, D-06
 func TestCreateAppendReadTruncateSync(t *testing.T) {
 	c, dir := openClient(t)
 	if err := c.MakeDirectory("segments"); err != nil {
@@ -82,7 +83,7 @@ func TestCreateAppendReadTruncateSync(t *testing.T) {
 	}
 }
 
-// D-07, D-10: files are replaced and renamed atomically, removed, and listed; a missing file is fs.ErrNotExist.
+// D-07, D-10
 func TestReplaceRenameRemoveList(t *testing.T) {
 	c, _ := openClient(t)
 	if err := c.Replace("manifest.json", []byte("one")); err != nil {
@@ -128,7 +129,7 @@ func TestReplaceRenameRemoveList(t *testing.T) {
 	}
 }
 
-// D-14: an ownership lock has one holder at a time; a held lock is refused until released.
+// D-14
 func TestOwnershipLock(t *testing.T) {
 	c, dir := openClient(t)
 	if err := c.Lock("lock"); err != nil {
@@ -153,7 +154,7 @@ func TestOwnershipLock(t *testing.T) {
 	}
 }
 
-// D-15: the server refuses invalid paths, ranges, and operations, and requests without the token.
+// D-15
 func TestServerRejectsBadRequests(t *testing.T) {
 	c, _ := openClient(t)
 	intruder := NewClient(c.base, "wrong")
@@ -177,7 +178,7 @@ func TestServerRejectsBadRequests(t *testing.T) {
 	}
 }
 
-// D-04, D-15: byte ranges parse only in the form the client sends.
+// D-04, D-15
 func TestParseRange(t *testing.T) {
 	cases := map[string][2]int64{"": {0, -1}, "bytes=0-0": {0, 1}, "bytes=5-9": {5, 5}, "bytes=7-": {7, -1}}
 	for header, want := range cases {
@@ -193,8 +194,7 @@ func TestParseRange(t *testing.T) {
 	}
 }
 
-// D-07, D-08: data survives a new server over the same directory, and creating
-// a file in a missing folder fails rather than succeeding silently.
+// D-07, D-08
 func TestReopenAndMissingFolder(t *testing.T) {
 	c, dir := openClient(t)
 	if err := c.CreateExclusive("data"); err != nil {
@@ -228,8 +228,7 @@ func TestReopenAndMissingFolder(t *testing.T) {
 	}
 }
 
-// D-16, D-055: the server speaks only HTTP/2 with prior knowledge, and the client
-// carries every concurrent request on one connection.
+// D-16, D-055
 func TestSingleHTTP2Connection(t *testing.T) {
 	c, _ := openClient(t)
 	if err := c.Replace("f", []byte("data")); err != nil {
@@ -277,8 +276,7 @@ func TestSingleHTTP2Connection(t *testing.T) {
 	}
 }
 
-// D-15: A Sub client works inside its folder: paths and lock names are relative to
-// it, and paths cannot leave it.
+// D-15
 func TestSubClient(t *testing.T) {
 	client, dir := openClient(t)
 	sub := client.Sub("a/b")

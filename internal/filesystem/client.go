@@ -1,3 +1,5 @@
+// docs/code/filesystem.md#clientgo
+
 package filesystem
 
 import (
@@ -15,33 +17,22 @@ import (
 	"strings"
 )
 
-// Client performs file operations on a Server's storage root. Its errors
-// match the Backend contract: fs.ErrNotExist, fs.ErrExist, fs.ErrPermission,
-// and ErrLocked.
 type Client struct {
-	base  string
-	token string
-	http  *http.Client
-	// prefix is the folder every path is relative to; empty for the root.
+	base   string
+	token  string
+	http   *http.Client
 	prefix string
 }
 
-// NewClient returns a client for the server at base, presenting token.
 func NewClient(base, token string) *Client {
-	// Every request is a stream on one long-lived HTTP/2 connection, so
-	// concurrent store goroutines never open or close connections (D-055).
 	transport := &http.Transport{Protocols: unencryptedHTTP2(), MaxConnsPerHost: 1}
 	return &Client{base: base, token: token, http: &http.Client{Transport: transport}}
 }
 
-// Sub returns a client for the folder dir, relative to c's folder, sharing
-// c's connection. Paths given to it, including lock names, are relative to
-// dir.
 func (c *Client) Sub(dir string) *Client {
 	return &Client{base: c.base, token: c.token, http: c.http, prefix: path.Join(c.prefix, dir)}
 }
 
-// do sends one request and returns the response body of a 2xx reply.
 func (c *Client) do(method, route, p string, query url.Values, header http.Header, body []byte) ([]byte, error) {
 	if _, err := cleanPath(p); err != nil {
 		return nil, err
@@ -96,8 +87,6 @@ func (c *Client) CreateExclusive(p string) error {
 	return err
 }
 
-// Read returns length bytes at offset, or the rest of the file when length
-// is negative.
 func (c *Client) Read(p string, offset, length int64) ([]byte, error) {
 	var header http.Header
 	switch {
@@ -175,14 +164,11 @@ func (c *Client) Unlock(name string) error {
 	return err
 }
 
-// ChangeEventStream is a live stream of generic file-change hints.
 type ChangeEventStream struct {
 	body   io.ReadCloser
 	reader *bufio.Reader
 }
 
-// ChangeEvents opens the backend's server-sent change-event stream.
-// The initial events, if any, are supplied by the backend.
 func (c *Client) ChangeEvents(ctx context.Context) (*ChangeEventStream, error) {
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, c.base+"/events", nil)
 	if err != nil {
@@ -205,7 +191,6 @@ func (c *Client) ChangeEvents(ctx context.Context) (*ChangeEventStream, error) {
 	return &ChangeEventStream{body: response.Body, reader: bufio.NewReader(response.Body)}, nil
 }
 
-// Next returns the next change hint, or io.EOF when the stream ends.
 func (s *ChangeEventStream) Next() (ChangeEvent, error) {
 	for {
 		name := ""
@@ -246,13 +231,10 @@ func (s *ChangeEventStream) Next() (ChangeEvent, error) {
 	}
 }
 
-// Close closes the change-event stream.
 func (s *ChangeEventStream) Close() error {
 	return s.body.Close()
 }
 
-// Close releases idle connections, including those of clients sharing them
-// through Sub.
 func (c *Client) Close() {
 	c.http.CloseIdleConnections()
 }

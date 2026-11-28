@@ -1,3 +1,5 @@
+// docs/code/eventlog.md#declaredschema_testgo
+
 package eventlog
 
 import (
@@ -17,7 +19,7 @@ type noFields struct {
 	ID OrderID
 }
 
-// API-03, L-09: a declared Fields() resolves the type's field names; a panicking or missing Fields() is rejected.
+// API-03, L-09
 func TestResolveSchemaReadsFieldsDeclaration(t *testing.T) {
 	schema, err := resolveSchema(&OrderPlaced{})
 	if err != nil {

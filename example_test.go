@@ -1,3 +1,5 @@
+// docs/code/eventlog.md#example_testgo
+
 package eventlog_test
 
 import (
@@ -11,7 +13,6 @@ import (
 type InvoiceID [16]byte
 type LedgerID [16]byte
 
-// InvoiceIssued is a consumer-defined Event.
 type InvoiceIssued struct {
 	ID     InvoiceID
 	Amount int64
@@ -29,7 +30,6 @@ func (i *InvoiceIssued) Fields() eventlog.Fields {
 
 func (i *InvoiceIssued) Transaction() chan<- func() error { return i.tx }
 
-// Ledger is a consumer-defined Channel.
 type Ledger struct {
 	ID            LedgerID
 	Currency      string
@@ -49,8 +49,7 @@ func (l *Ledger) Errors() <-chan *eventlog.ChannelError { return l.errs }
 
 var errOverLimit = errors.New("over credit limit")
 
-// API-01, API-13: a consumer compiles against only the approved public API.
-// The example is compiled but not run, because Config is one-time per process.
+// API-01, API-13
 func Example() {
 	if err := eventlog.Config(eventlog.WithStorage(eventlog.Local{Directory: "./data"})); err != nil {
 		panic(err)

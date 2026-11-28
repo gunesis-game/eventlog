@@ -1,3 +1,5 @@
+// docs/code/eventlog.md#readergo
+
 package eventlog
 
 import (
@@ -15,30 +17,16 @@ import (
 	"github.com/gunesis-game/eventlog/internal/storage"
 )
 
-// channelReader is a Channel's one Reader progression: it reconstructs every
-// committed occurrence of the Channel, from this device's log and every other
-// device's, and delivers each on the Channel's notification stream in causal
-// order (D-057, D-058).
 type channelReader struct {
-	channel *channelRuntime
-	self    identity.UUID
-	// delivered is the Channel's delivered version vector: per device, how
-	// many of its occurrences of the Channel have been delivered.
-	delivered map[string]uint64
-	// pending holds, per device, occurrences read but not yet delivered, in
-	// that device's order, starting just after its delivered count.
-	pending map[identity.UUID][]*occurrence
-	// missing is, per device, where the missing history already reported on
-	// this Channel starts (D-070).
-	missing map[identity.UUID]uint64
-	// channelFields and channelSnapshot are the last Channel fields decoded,
-	// which most consecutive occurrences share.
+	channel         *channelRuntime
+	self            identity.UUID
+	delivered       map[string]uint64
+	pending         map[identity.UUID][]*occurrence
+	missing         map[identity.UUID]uint64
 	channelFields   string
 	channelSnapshot fieldschema.Snapshot
 }
 
-// occurrence is one reconstructed committed occurrence with its causal
-// metadata, and the Event's and the Channel's fields when it was written.
 type occurrence struct {
 	event    Event
 	schema   *fieldschema.Schema
@@ -61,10 +49,6 @@ func newChannelReader(channel *channelRuntime) *channelReader {
 	}
 }
 
-// run is the Channel's one continuous Reader progression. It waits for every
-// decoder its existing history needs, then repeatedly delivers the next ready
-// occurrence, waiting for a commit or a refresh of other devices' logs when
-// none is ready and rechecking after each wake.
 func (r *channelReader) run() {
 	store := r.channel.rt.store
 	for _, key := range store.ChannelHistoryTypes(r.channel.id) {
@@ -102,11 +86,6 @@ func (r *channelReader) run() {
 	}
 }
 
-// next returns the ready occurrence to deliver next, or nil when none is
-// ready. An occurrence is ready when every occurrence its version vector
-// counts has been delivered; among ready ones the earliest clock reading goes
-// first, with device identity breaking ties, so every device replays the same
-// history in the same order.
 func (r *channelReader) next() (*occurrence, error) {
 	var best *occurrence
 	for _, device := range append([]identity.UUID{r.self}, r.channel.rt.store.Devices()...) {
@@ -121,10 +100,6 @@ func (r *channelReader) next() (*occurrence, error) {
 	return best, nil
 }
 
-// head returns a device's next undelivered occurrence of the Channel, reading
-// a batch when none is pending, or nil when there is none yet. Another
-// device's log that cannot be read now has none yet; its missing history is
-// reported by reportMissing.
 func (r *channelReader) head(device identity.UUID) (*occurrence, error) {
 	if pending := r.pending[device]; len(pending) > 0 {
 		return pending[0], nil
@@ -157,8 +132,6 @@ func (r *channelReader) head(device identity.UUID) (*occurrence, error) {
 	return pending[0], nil
 }
 
-// ready reports whether every occurrence o's version vector counts, other
-// than o itself, has been delivered.
 func (r *channelReader) ready(o *occurrence) bool {
 	writer := o.device.String()
 	for device, count := range o.vector {
@@ -173,9 +146,6 @@ func (r *channelReader) ready(o *occurrence) bool {
 	return true
 }
 
-// before reports whether o goes before p among ready occurrences, and which
-// of two concurrent occurrences of one Event holds its current state: the
-// earlier clock reading, then the lower device identity.
 func (o *occurrence) before(p *occurrence) bool {
 	if c := o.at.Compare(p.at); c != 0 {
 		return c < 0
@@ -183,10 +153,6 @@ func (o *occurrence) before(p *occurrence) bool {
 	return slices.Compare(o.device[:], p.device[:]) < 0
 }
 
-// deliverNext advances the delivered vector past o, so transactions that
-// follow its notification count it, updates the converged current state the
-// live instances take, delivers o, and then reports a conflict when o is
-// concurrent with its Event's current state.
 func (r *channelReader) deliverNext(o *occurrence) error {
 	r.pending[o.device] = r.pending[o.device][1:]
 	writer := o.device.String()
@@ -196,9 +162,6 @@ func (r *channelReader) deliverNext(o *occurrence) error {
 	}
 	previous := r.channel.currentOf(o.id)
 	concurrent := previous != nil && !descends(o.vector, previous.vector)
-	// Of concurrent occurrences the greater clock reading holds the current
-	// state, so every device converges on the same one whatever the delivery
-	// order; an occurrence that knows of the current state replaces it.
 	winner, other := o, previous
 	if concurrent && o.before(previous) {
 		winner, other = previous, o
@@ -219,8 +182,6 @@ func (r *channelReader) deliverNext(o *occurrence) error {
 	return nil
 }
 
-// descends reports whether vector v counts every occurrence u counts, so the
-// occurrence of v was written knowing of the occurrence of u.
 func descends(v, u map[string]uint64) bool {
 	for device, count := range u {
 		if v[device] < count {
@@ -230,11 +191,6 @@ func descends(v, u map[string]uint64) bool {
 	return true
 }
 
-// reportMissing reports, once per device and missing range, another device's
-// missing history that this Channel may be affected by: the Channel has
-// delivered occurrences of that device, or an occurrence waits on that
-// device's occurrences past its readable history (D-070). It returns false
-// when the runtime has stopped.
 func (r *channelReader) reportMissing() bool {
 	store := r.channel.rt.store
 	for _, device := range store.Devices() {
@@ -258,8 +214,6 @@ func (r *channelReader) reportMissing() bool {
 	return true
 }
 
-// affectedBy reports whether the Channel has delivered occurrences of device
-// or holds an occurrence waiting on more of them.
 func (r *channelReader) affectedBy(device identity.UUID) bool {
 	key := device.String()
 	if r.delivered[key] > 0 {
@@ -273,7 +227,6 @@ func (r *channelReader) affectedBy(device identity.UUID) bool {
 	return false
 }
 
-// awaitDecoder waits indefinitely, without error, for a decoder to register.
 func (r *channelReader) awaitDecoder(key fieldschema.TypeKey) (*fieldschema.Schema, error) {
 	for {
 		schema, changed := r.channel.rt.registry.lookup(key)
@@ -288,12 +241,7 @@ func (r *channelReader) awaitDecoder(key fieldschema.TypeKey) (*fieldschema.Sche
 	}
 }
 
-// reconstruct decodes a committed occurrence of device's log into a fresh
-// concrete Event pointer, verifies its persisted identity, and keeps its
-// causal metadata.
 func (r *channelReader) reconstruct(frame []byte, entry storage.Occurrence, device identity.UUID) (*occurrence, error) {
-	// The frame was schema-validated at recovery or before it was written;
-	// field values and identity are re-checked below during reconstruction.
 	var persisted record.Event
 	if err := json.Unmarshal(frame, &persisted); err != nil {
 		return nil, fmt.Errorf("decode occurrence %d of device %s: %w", entry.Sequence, device, err)
@@ -331,7 +279,6 @@ func (r *channelReader) reconstruct(frame []byte, entry storage.Occurrence, devi
 	return &occurrence{event: event, schema: schema, instance: instance, snapshot: snapshot, channel: channel, id: id, device: device, vector: persisted.Vector, at: persisted.HLC}, nil
 }
 
-// channelState decodes the Channel fields an occurrence was written with.
 func (r *channelReader) channelState(fields string) (fieldschema.Snapshot, error) {
 	if r.channelSnapshot != nil && fields == r.channelFields {
 		return r.channelSnapshot, nil
@@ -352,8 +299,6 @@ func (r *channelReader) channelState(fields string) (fieldschema.Snapshot, error
 	return snapshot, nil
 }
 
-// decodeFields decodes persisted record fields into a fresh instance of
-// schema's type.
 func decodeFields(schema *fieldschema.Schema, fields map[string]interface{}) (reflect.Value, error) {
 	if len(fields) != len(schema.Fields) {
 		return reflect.Value{}, fmt.Errorf("%d fields, registered schema has %d", len(fields), len(schema.Fields))
@@ -375,21 +320,14 @@ func decodeFields(schema *fieldschema.Schema, fields map[string]interface{}) (re
 	return instance, nil
 }
 
-// supersededBy reports whether o is one of this device's own occurrences
-// older than committed, the count of the last occurrence this process
-// committed, so the live instance already holds a later local change.
 func (o *occurrence) supersededBy(self identity.UUID, committed uint64) bool {
 	return o.device == self && o.vector[self.String()] < committed
 }
 
-// copy returns an isolated copy of the occurrence's Event, apart from the one
-// delivered as a notification.
 func (o *occurrence) copy() Event {
 	return fieldschema.CopySelected(o.schema, o.instance).Interface().(Event)
 }
 
-// deliver sends one occurrence, retrying the same occurrence with bounded
-// backoff. Later occurrences cannot overtake it; exhaustion is fatal.
 func (r *channelReader) deliver(event Event) error {
 	backoff := r.channel.rt.policy.deliveryBackoff
 	var lastErr error
@@ -411,9 +349,6 @@ func (r *channelReader) deliver(event Event) error {
 	return fmt.Errorf("notification delivery failed after %d attempts: %w", r.channel.rt.policy.deliveryAttempts, lastErr)
 }
 
-// sendNotification blocks while the bounded notification buffer is full; that
-// backpressure holds only this Reader, never persistence. A send on a stream
-// the consumer closed is a delivery failure.
 func (r *channelReader) sendNotification(event Event) (err error) {
 	if fault := r.channel.rt.policy.deliveryFault; fault != nil {
 		if err := fault(r.channel.id, event); err != nil {

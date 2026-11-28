@@ -1,3 +1,5 @@
+// docs/code/googletest.md#permissions_testgo
+
 package googletest
 
 import (
@@ -7,7 +9,6 @@ import (
 	"github.com/gunesis-game/eventlog/internal/drive"
 )
 
-// permissionOf finds an account's permission on a file.
 func permissionOf(t *testing.T, d *drive.Client, file, email string) drive.Permission {
 	t.Helper()
 	permissions, err := d.Permissions(ctx, file)
@@ -23,12 +24,7 @@ func permissionOf(t *testing.T, d *drive.Client, file, email string) drive.Permi
 	return drive.Permission{}
 }
 
-// WS-20, D-069: the ownership check's steps, as observed on real Drive. The editor
-// creates a file and owns it; sharing it with the owner returns the owner's
-// inherited writer permission unchanged; updating that permission with
-// pendingOwner offers ownership; the owner accepts with role owner and
-// transferOwnership; afterwards the editor can change the content but cannot
-// trash the file.
+// WS-20, D-069
 func TestOwnershipHandover(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	ownerDrive, editorDrive, _, folder := sharedFolder(t, e)
@@ -66,8 +62,7 @@ func TestOwnershipHandover(t *testing.T) {
 	expectDriveError(t, "editor trash after the transfer", err, http.StatusForbidden, drive.ReasonInsufficientFilePermissions)
 }
 
-// WS-20: Ownership moves only when the pending owner accepts; nobody else can
-// offer or take it, and a reader cannot list permissions.
+// WS-20
 func TestOwnershipTransferRefusals(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	ownerDrive, editorDrive, viewerDrive, folder := sharedFolder(t, e)
@@ -95,8 +90,7 @@ func TestOwnershipTransferRefusals(t *testing.T) {
 	}
 }
 
-// WS-20: Accepting needs transferOwnership; a request without it, which no correct
-// client sends, is refused.
+// WS-20
 func TestOwnershipTransferNeedsAcknowledgement(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	_, editorDrive, _, folder := sharedFolder(t, e)
@@ -118,9 +112,7 @@ func TestOwnershipTransferNeedsAcknowledgement(t *testing.T) {
 	}
 }
 
-// WS-20: Sharing through the API gives an account access, also to the folder's
-// files, whatever capitals its address is written with; sharing with an
-// address that is no Google account is refused.
+// WS-20
 func TestSharingThroughTheAPI(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	ownerDrive, _, _, folder := sharedFolder(t, e)

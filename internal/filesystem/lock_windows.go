@@ -1,5 +1,7 @@
 //go:build windows
 
+// docs/code/filesystem.md#lock_windowsgo
+
 package filesystem
 
 import (
@@ -8,9 +10,6 @@ import (
 	"syscall"
 )
 
-// acquireLock opens the lock file with no sharing, so any other open of
-// it fails until the owning handle closes, which the operating system does when
-// the owning process exits.
 func acquireLock(path string) (*os.File, error) {
 	name, err := syscall.UTF16PtrFromString(path)
 	if err != nil {

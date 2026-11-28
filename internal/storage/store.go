@@ -1,6 +1,5 @@
-// Package storage owns eventlog's authoritative append log on the local
-// filesystem: segments, manifest, the derived index, transaction writing,
-// durability policy, recovery, and compaction.
+// docs/code/storage.md#storego
+
 package storage
 
 import (
@@ -23,23 +22,18 @@ import (
 
 const segmentsDirName = "segments"
 
-// segmentPath returns the path of a segment, relative to its device's log.
 func segmentPath(id uint64) string {
 	return path.Join(segmentsDirName, segmentFileName(id))
 }
 
-// Options are internal storage policy values, not public configuration.
 type Options struct {
 	TargetSegmentSize   int64
 	CompactionThreshold int
 	SyncInterval        time.Duration
 	SyncBytes           int64
-	// Now reads the wall clock for hybrid logical clock timestamps; nil means
-	// time.Now. Tests set it to step the clock.
-	Now func() time.Time
+	Now                 func() time.Time
 }
 
-// DefaultOptions returns the production storage policy.
 func DefaultOptions() Options {
 	return Options{
 		TargetSegmentSize:   64 << 20,
@@ -49,14 +43,11 @@ func DefaultOptions() Options {
 	}
 }
 
-// ChannelWrite names the Channel a transaction belongs to.
 type ChannelWrite struct {
 	ID   identity.UUID
 	Type fieldschema.TypeKey
 }
 
-// OccurrenceWrite is one Event occurrence with the Channel fields it was made
-// with.
 type OccurrenceWrite struct {
 	ChannelFields map[string]interface{}
 	EventID       identity.UUID
@@ -64,51 +55,31 @@ type OccurrenceWrite struct {
 	EventFields   map[string]interface{}
 }
 
-// Store is this device's open append log in one storage. It is safe for
-// concurrent use.
 type Store struct {
-	// state is this device's state folder, log the shared log folder, and
-	// files this device's own folder in it.
 	state     *filesystem.Client
 	log       *filesystem.Client
 	files     *filesystem.Client
 	server    *filesystem.Server
 	validator *record.Validator
 	options   Options
-	// device is this device's identity, recorded with every Event occurrence.
-	device identity.UUID
-	// others are the other devices' logs, read but never written (D-073).
-	others map[identity.UUID]*otherLog
+	device    identity.UUID
+	others    map[identity.UUID]*otherLog
 
-	mu           sync.Mutex
-	manifest     manifest
-	finalized    []*segment
-	active       *segment
-	nextSequence uint64
-	unsynced     int64
-	index        *index
-	// clock stamps each Event occurrence with a hybrid logical clock reading.
-	clock *causal.Clock
-	// vectors holds, per Channel, the version vector of this device's next
-	// occurrence before its own entry is advanced: how many occurrences of the
-	// Channel this device has written, and how many of each other device's it
-	// has delivered.
-	vectors map[identity.UUID]map[string]uint64
-	// wake is closed and replaced when this device commits or a refresh reads
-	// other devices' logs.
-	wake         chan struct{}
-	indexDirty   bool
-	writeFailure error
-	// writeRefusal is the permission error of storage that refuses this
-	// device's writes, found at open or by a later write; nil while writes are
-	// permitted.
-	writeRefusal error
-	// locked records whether this store holds the ownership lock; a store
-	// opened read-only does not.
-	locked       bool
-	indexRebuilt bool
-	// pendingDeletes holds retired segment paths whose removal failed, for
-	// example because another process briefly held them open on Windows.
+	mu             sync.Mutex
+	manifest       manifest
+	finalized      []*segment
+	active         *segment
+	nextSequence   uint64
+	unsynced       int64
+	index          *index
+	clock          *causal.Clock
+	vectors        map[identity.UUID]map[string]uint64
+	wake           chan struct{}
+	indexDirty     bool
+	writeFailure   error
+	writeRefusal   error
+	locked         bool
+	indexRebuilt   bool
 	pendingDeletes []string
 
 	stop     chan struct{}
@@ -116,10 +87,6 @@ type Store struct {
 	stopOnce sync.Once
 }
 
-// Open creates or recovers the storage directory, laid out as described in
-// layout.go, and returns this device's store, ready for appends. It starts the
-// store's file-system server over the local operating system. Recovery
-// validates every segment and fails closed on anything ambiguous or corrupt.
 func Open(directory string, options Options) (*Store, error) {
 	backend, err := filesystem.NewOSBackend(directory)
 	if err != nil {
@@ -139,20 +106,10 @@ func Open(directory string, options Options) (*Store, error) {
 	return s, nil
 }
 
-// openLocal opens the store of a Local directory served at root, which holds
-// the device state folder and the log folder side by side.
 func openLocal(root *filesystem.Client, options Options) (*Store, error) {
 	return OpenFolders(root.Sub(localDeviceStateDir), root.Sub(localLogDir), options)
 }
 
-// OpenFolders opens this device's store on a device state folder and a log
-// folder served by file-system clients, which several devices may share. It
-// recovers this device's log in the log folder, creating the log's and
-// this device's identities on first use, and opens every other device's log
-// read-only. When the storage refuses a write that opening needs
-// (fs.ErrPermission), it opens again read-only: nothing is written, the
-// ownership lock is not taken, recovery repairs nothing, and every append fails
-// with that permission error.
 func OpenFolders(state, log *filesystem.Client, options Options) (*Store, error) {
 	validator, err := record.NewValidator()
 	if err != nil {
@@ -213,8 +170,6 @@ func openLockedLog(state, log *filesystem.Client, options Options, validator *re
 	return newStore(state, log, files, device, options, validator, recovered), nil
 }
 
-// openReadOnly opens this device's log without writing. Storage where this
-// device has no identity yet holds no log of it: its own log is empty.
 func openReadOnly(state, log *filesystem.Client, options Options, validator *record.Validator, refusal error) (*Store, error) {
 	device, err := readDeviceID(state)
 	var recovered *recovery
@@ -259,18 +214,12 @@ func newStore(state, log, files *filesystem.Client, device identity.UUID, option
 	return s
 }
 
-// WriteRefusal returns the permission error of storage that refuses this
-// device's writes, or nil while writes are permitted.
 func (s *Store) WriteRefusal() error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.writeRefusal
 }
 
-// AppendTransaction atomically appends one transaction of a Channel's Event
-// occurrences. Each occurrence is preceded by a Channel record when the
-// Channel is new or its fields differ from the last Channel record written.
-// Validation failures write nothing.
 func (s *Store) AppendTransaction(channel ChannelWrite, occurrences []OccurrenceWrite) error {
 	if len(occurrences) == 0 {
 		return errors.New("transaction has no occurrences")
@@ -354,8 +303,6 @@ func (s *Store) AppendTransaction(channel ChannelWrite, occurrences []Occurrence
 	start := s.active.size
 	size, err := s.files.Append(s.active.path, transaction)
 	if errors.Is(err, fs.ErrPermission) {
-		// Storage refused the write without changing anything; later
-		// appends fail the same way without trying.
 		s.writeRefusal = err
 		return err
 	}
@@ -382,17 +329,12 @@ func (s *Store) AppendTransaction(channel ChannelWrite, occurrences []Occurrence
 	return nil
 }
 
-// rollbackLocked removes a partially written transaction so later appends
-// never follow garbage. If truncation also fails the store stops accepting
-// writes; recovery on the next start discards the incomplete transaction.
 func (s *Store) rollbackLocked(start int64, cause error) {
 	if err := s.files.Truncate(s.active.path, start); err != nil {
 		s.writeFailure = fmt.Errorf("%v; rollback failed: %w", cause, err)
 	}
 }
 
-// rotateLocked finalizes the active segment at a transaction boundary, creates
-// the next segment, and publishes it in the manifest. It may then compact.
 func (s *Store) rotateLocked() error {
 	if err := s.files.Sync(s.active.path); err != nil {
 		return err
@@ -421,9 +363,6 @@ func (s *Store) rotateLocked() error {
 	return nil
 }
 
-// compactLocked consolidates the finalized segments into one replacement and
-// switches the store to the new generation. Sources still being read are
-// deleted when their last read finishes.
 func (s *Store) compactLocked() error {
 	if len(s.finalized) < 2 {
 		return nil
@@ -462,8 +401,6 @@ func (s *Store) writeIndexLocked() error {
 	return s.index.persisted(s.manifest.Generation, s.nextSequence-1).write(s.files)
 }
 
-// runSyncLoop applies the periodic durability policy, persists the derived
-// index when it changed, and retries failed segment deletions.
 func (s *Store) runSyncLoop() {
 	defer close(s.stopped)
 	ticker := time.NewTicker(s.options.SyncInterval)
@@ -486,38 +423,27 @@ func (s *Store) runSyncLoop() {
 	}
 }
 
-// Committed returns how many occurrences of a Channel this device has
-// committed: its own entry in the Channel's version vector.
 func (s *Store) Committed(channelID identity.UUID) uint64 {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.vectors[channelID][s.device.String()]
 }
 
-// Device returns this device's identity.
 func (s *Store) Device() identity.UUID {
 	return s.device
 }
 
-// Changed returns a channel closed on the next commit of this device and the
-// next refresh of other devices' logs; callers take it before reading and
-// read again after it closes.
 func (s *Store) Changed() <-chan struct{} {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.wake
 }
 
-// changedLocked wakes the callers waiting on Changed.
 func (s *Store) changedLocked() {
 	close(s.wake)
 	s.wake = make(chan struct{})
 }
 
-// Delivered records that this device delivered occurrence count of a Channel
-// from another device's log, with clock reading at: later occurrences this
-// device writes to the Channel count it in their version vectors, and their
-// clock readings come after it (D-064).
 func (s *Store) Delivered(channelID, device identity.UUID, count uint64, at causal.Timestamp) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -530,15 +456,8 @@ func (s *Store) Delivered(channelID, device identity.UUID, count uint64, at caus
 	s.clock.Observe(at)
 }
 
-// maxReadSpan bounds the bytes one batched occurrence read fetches.
 const maxReadSpan = 1 << 20
 
-// ReadOccurrences returns up to limit consecutive committed occurrences of a
-// Channel starting at position, with their record bytes (without newlines).
-// The batch stays within one segment and maxReadSpan bytes, so it is fetched
-// with a single ranged read. The segment is pinned so compaction cannot
-// delete it mid-read. An empty result means there is no occurrence at
-// position yet.
 func (s *Store) ReadOccurrences(channelID identity.UUID, position, limit int) ([]Occurrence, [][]byte, error) {
 	s.mu.Lock()
 	batch := collectBatch(s.index, channelID, position, limit)
@@ -557,8 +476,6 @@ func (s *Store) ReadOccurrences(channelID identity.UUID, position, limit int) ([
 	return batch, frames, nil
 }
 
-// collectBatch returns up to limit consecutive occurrences of a Channel in x
-// from position, all in one segment and within maxReadSpan bytes.
 func collectBatch(x *index, channelID identity.UUID, position, limit int) []Occurrence {
 	first, ok := x.occurrence(channelID, position)
 	if !ok {
@@ -575,8 +492,6 @@ func collectBatch(x *index, channelID identity.UUID, position, limit int) []Occu
 	return batch
 }
 
-// readFrames fetches a batch from collectBatch with one ranged read and splits
-// it into record frames, without newlines.
 func readFrames(files *filesystem.Client, batch []Occurrence) ([][]byte, error) {
 	first, last := batch[0], batch[len(batch)-1]
 	span, err := files.Read(first.segment.path, first.offset, last.offset+last.length-first.offset)
@@ -603,9 +518,6 @@ func (s *Store) unpin(seg *segment) {
 	}
 }
 
-// removeRetiredLocked deletes a retired segment, queueing it for retry when
-// removal fails. A leftover file is never authoritative: it is outside the
-// manifest, and recovery removes such orphans after validation.
 func (s *Store) removeRetiredLocked(seg *segment) {
 	s.removeFileLocked(seg.path)
 }
@@ -624,16 +536,12 @@ func (s *Store) retryPendingDeletesLocked() {
 	}
 }
 
-// ChannelHistoryTypes returns the distinct Event types in a Channel's
-// committed history, in first-occurrence order.
 func (s *Store) ChannelHistoryTypes(channelID identity.UUID) []fieldschema.TypeKey {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.index.historyTypes(channelID)
 }
 
-// Close stops background work and releases files. The production runtime is
-// process-lifetime scoped and never closes its store; tests do.
 func (s *Store) Close() error {
 	var err error
 	s.stopOnce.Do(func() {

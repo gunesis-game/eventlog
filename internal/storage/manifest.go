@@ -1,3 +1,5 @@
+// docs/code/storage.md#manifestgo
+
 package storage
 
 import (
@@ -18,8 +20,6 @@ const (
 
 var segmentFileNamePattern = regexp.MustCompile(`^segment-([0-9]{6,})\.ndjson$`)
 
-// manifest identifies the authoritative segment set of the current generation.
-// The last listed segment is the active, writable segment.
 type manifest struct {
 	FormatVersion int      `json:"format_version"`
 	Generation    uint64   `json:"generation"`
@@ -67,8 +67,6 @@ func segmentFileName(id uint64) string {
 	return fmt.Sprintf("segment-%06d.ndjson", id)
 }
 
-// readManifest returns the manifest, fs.ErrNotExist when absent, or a
-// validation error when present but unusable.
 func readManifest(files *filesystem.Client) (manifest, error) {
 	raw, err := files.Read(manifestFileName, 0, -1)
 	if err != nil {
@@ -84,7 +82,6 @@ func readManifest(files *filesystem.Client) (manifest, error) {
 	return m, nil
 }
 
-// writeManifest atomically replaces the manifest: write temporary, sync, rename.
 func writeManifest(files *filesystem.Client, m manifest) error {
 	if err := m.validate(); err != nil {
 		return err

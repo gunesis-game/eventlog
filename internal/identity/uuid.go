@@ -1,5 +1,5 @@
-// Package identity defines eventlog's UUID representation and the canonical v1
-// identity encoding from which Event and Channel UUID v5 identities derive.
+// docs/code/identity.md#uuidgo
+
 package identity
 
 import (
@@ -8,12 +8,8 @@ import (
 	"fmt"
 )
 
-// UUID is the 16-byte identity value. Its canonical text form is lowercase,
-// hyphenated 8-4-4-4-12 hex.
 type UUID [16]byte
 
-// NewRandom returns a random version 4 UUID, for identities generated once
-// and then kept, such as a log's or a device's.
 func NewRandom() UUID {
 	var u UUID
 	_, _ = rand.Read(u[:])
@@ -22,7 +18,6 @@ func NewRandom() UUID {
 	return u
 }
 
-// IsZero reports whether u is the all-zero UUID, which is never a valid identity.
 func (u UUID) IsZero() bool {
 	return u == UUID{}
 }
@@ -41,7 +36,6 @@ func (u UUID) String() string {
 	return string(buf[:])
 }
 
-// ParseUUID accepts only the canonical lowercase hyphenated text form.
 func ParseUUID(text string) (UUID, error) {
 	var u UUID
 	if len(text) != 36 || text[8] != '-' || text[13] != '-' || text[18] != '-' || text[23] != '-' {

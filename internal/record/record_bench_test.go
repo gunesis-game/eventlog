@@ -1,3 +1,5 @@
+// docs/code/record.md#record_bench_testgo
+
 package record
 
 import (
@@ -7,8 +9,7 @@ import (
 	"github.com/gunesis-game/eventlog/internal/causal"
 )
 
-// B-F01: encode and schema-validate one 1 KiB Event record. Smoke benchmark;
-// no numeric targets are approved (D-040).
+// B-F01
 func BenchmarkEncodeEventRecord(b *testing.B) {
 	validator, err := NewValidator()
 	if err != nil {

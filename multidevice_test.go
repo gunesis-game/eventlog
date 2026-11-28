@@ -1,3 +1,5 @@
+// docs/code/eventlog.md#multidevice_testgo
+
 package eventlog
 
 import (
@@ -16,9 +18,6 @@ import (
 	"github.com/gunesis-game/eventlog/internal/storage"
 )
 
-// sharedStorage serves one directory holding the device state folders of
-// several test devices and one shared log folder, as Web storage will,
-// through the real file-system server and client.
 type sharedStorage struct {
 	dir    string
 	server *filesystem.Server
@@ -32,8 +31,6 @@ func newSharedStorage(t *testing.T) *sharedStorage {
 	return s
 }
 
-// restart serves the directory afresh, so the previous server releases its
-// open files, which Windows needs before they are moved.
 func (s *sharedStorage) restart(t *testing.T) {
 	t.Helper()
 	if s.server != nil {
@@ -53,8 +50,6 @@ func (s *sharedStorage) restart(t *testing.T) {
 	s.server, s.root = server, filesystem.NewClient(server.URL(), server.Token())
 }
 
-// device opens the runtime of a device with its own state folder, named name,
-// on the shared log.
 func (s *sharedStorage) device(t *testing.T, name string) *logRuntime {
 	t.Helper()
 	store, err := storage.OpenFolders(s.root.Sub(name), s.root.Sub("eventlog"), fastStoreOptions())
@@ -68,13 +63,10 @@ func (s *sharedStorage) device(t *testing.T, name string) *logRuntime {
 	return rt
 }
 
-// logDir returns the operating-system path of a device's log folder.
 func (s *sharedStorage) logDir(rt *logRuntime) string {
 	return filepath.Join(s.dir, "eventlog", "devices", rt.store.Device().String())
 }
 
-// refresh reads what other devices have appended, as a file-change event
-// will once storage sends them.
 func refresh(t *testing.T, rt *logRuntime) {
 	t.Helper()
 	if err := rt.store.(*storage.Store).Refresh(); err != nil {
@@ -82,8 +74,6 @@ func refresh(t *testing.T, rt *logRuntime) {
 	}
 }
 
-// lastVector returns the version vector of the last Event record in a
-// device's log.
 func (s *sharedStorage) lastVector(t *testing.T, rt *logRuntime) map[string]uint64 {
 	t.Helper()
 	paths, _ := filepath.Glob(filepath.Join(s.logDir(rt), "segments", "segment-*.ndjson"))
@@ -123,9 +113,7 @@ func amounts(events []Event) []int64 {
 	return values
 }
 
-// MD-06, MD-17, D-057: another device's occurrences are delivered after a refresh, and an
-// occurrence written after delivering them counts them in its version
-// vector, so it is not a conflict on the device that wrote them.
+// MD-06, MD-17, D-057
 func TestOtherDevicesOccurrencesAreDelivered(t *testing.T) {
 	shared := newSharedStorage(t)
 	a, b := shared.device(t, "a"), shared.device(t, "b")
@@ -149,10 +137,7 @@ func TestOtherDevicesOccurrencesAreDelivered(t *testing.T) {
 	expectNoError(t, ordersA, 100*time.Millisecond)
 }
 
-// MD-07, MD-08, D-058, D-074: changes of one Event made on two devices, each without knowing
-// of the other, are reported as ConcurrentChange on both; every device, a new
-// one and a restarted one included, settles on the same current state and
-// replays the occurrences in the same order.
+// MD-07, MD-08, D-058, D-074
 func TestConcurrentChangesConverge(t *testing.T) {
 	shared := newSharedStorage(t)
 	a, b := shared.device(t, "a"), shared.device(t, "b")
@@ -193,10 +178,7 @@ func TestConcurrentChangesConverge(t *testing.T) {
 	}
 }
 
-// MD-16, D-070: when another device's history is missing, the occurrences that
-// depend on it are held, never skipped, HistoryMissing is reported once,
-// unrelated occurrences keep flowing, and delivery resumes in order when the
-// history returns.
+// MD-16, D-070
 func TestDependentsWaitForMissingHistory(t *testing.T) {
 	shared := newSharedStorage(t)
 	a, b := shared.device(t, "a"), shared.device(t, "b")
@@ -242,8 +224,6 @@ func TestDependentsWaitForMissingHistory(t *testing.T) {
 	expectNoError(t, ordersC, 100*time.Millisecond)
 }
 
-// readLive reads a live Event's amount and its Channel's region inside a
-// transaction, the race-free way to read live fields.
 func readLive(event *OrderPlaced, channel *Orders) (amount int64, region string) {
 	read(event, func() {
 		amount, region = event.Amount, channel.Region
@@ -258,9 +238,7 @@ func increment(event *OrderPlaced) {
 	}
 }
 
-// MD-09, D-059, D-075: another device's commit sets the live Event and Channel to
-// the converged state, and local transactions interleaved with remote ones
-// start from it.
+// MD-09, D-059, D-075
 func TestLiveInstancesTakeOtherDevicesChanges(t *testing.T) {
 	shared := newSharedStorage(t)
 	a, b := shared.device(t, "a"), shared.device(t, "b")
@@ -294,9 +272,7 @@ func TestLiveInstancesTakeOtherDevicesChanges(t *testing.T) {
 	expectNoError(t, ordersB, 50*time.Millisecond)
 }
 
-// MD-10, D-075: a device's own delivered occurrences never take its live Event back
-// to an older state while later local transactions are being committed. The
-// Reader is slowed so it lags behind the transaction processor.
+// MD-10, D-075
 func TestOwnDeliveriesKeepLaterLocalChanges(t *testing.T) {
 	policy := fastPolicy()
 	policy.deliveryFault = func(identity.UUID, Event) error {
@@ -318,9 +294,7 @@ func TestOwnDeliveriesKeepLaterLocalChanges(t *testing.T) {
 	}
 }
 
-// MD-11, D-075: after a restart, live instances hold the persisted current state
-// instead of their constructor values, whether prepared before or after
-// replay reaches them.
+// MD-11, D-075
 func TestLiveInstancesTakePersistedStateAfterRestart(t *testing.T) {
 	dir := t.TempDir()
 	rt := openTestRuntime(t, dir, fastStoreOptions(), fastPolicy())
@@ -354,8 +328,7 @@ func TestLiveInstancesTakePersistedStateAfterRestart(t *testing.T) {
 	})
 }
 
-// MD-08, MD-09, D-058, D-075: after concurrent changes, both devices' live Events hold the
-// same current state.
+// MD-08, MD-09, D-058, D-075
 func TestConcurrentChangesConvergeLiveInstances(t *testing.T) {
 	shared := newSharedStorage(t)
 	a, b := shared.device(t, "a"), shared.device(t, "b")
@@ -378,11 +351,7 @@ func TestConcurrentChangesConvergeLiveInstances(t *testing.T) {
 	}
 }
 
-// MD-12, D-075: applying the converged state never writes an identity field, even
-// from a snapshot holding a different identity, and writes only the other
-// fields whose values differ. A nullable field holds a pointer, so
-// rewriting it with an equal value would replace the pointer; it must stay
-// the same one.
+// MD-12, D-075
 func TestConvergedStateNeverWritesIdentity(t *testing.T) {
 	schema, err := resolveSchema(&OrderPlaced{})
 	if err != nil {
@@ -407,9 +376,7 @@ func TestConvergedStateNeverWritesIdentity(t *testing.T) {
 	}
 }
 
-// MD-12, D-075: reading identity fields outside a transaction while other devices'
-// changes are applied to the live Event and Channel never races with a
-// write; the race detector, which CI runs on Linux, reports any write.
+// MD-12, D-075
 func TestConvergedStateNeverRacesWithIdentityReads(t *testing.T) {
 	shared := newSharedStorage(t)
 	a, b := shared.device(t, "a"), shared.device(t, "b")

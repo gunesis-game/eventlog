@@ -1,9 +1,5 @@
-// Package drive is a client of the Google Drive API v3, written from Google's
-// reference (developers.google.com/workspace/drive/api/reference/rest/v3):
-// files.list, files.get with alt=media and Range, files.create and
-// files.update with metadata, multipart, and media uploads, and the
-// permissions calls. It knows nothing of eventlog's storage. Its base
-// address is Google's unless given another, as tests give the emulator's.
+// docs/code/drive.md#drivego
+
 package drive
 
 import (
@@ -22,35 +18,25 @@ import (
 	"time"
 )
 
-// DefaultBaseURL is Google's address for the Drive API.
 const DefaultBaseURL = "https://www.googleapis.com"
 
-// FolderMimeType is the MIME type of a Drive folder.
 const FolderMimeType = "application/vnd.google-apps.folder"
 
-// MaxSimpleUpload is the largest content a multipart or media upload may
-// carry; larger content needs a resumable upload.
 const MaxSimpleUpload = 5 << 20
 
-// The fields the client asks for and reads; Drive returns only the fields
-// a request names.
 const (
 	fileFields       = "id,name,mimeType,parents,size,trashed,createdTime,modifiedTime,appProperties,owners(emailAddress,permissionId),capabilities(canModifyContent,canShare,canTrash,canDelete)"
 	permissionFields = "id,type,emailAddress,role,pendingOwner,permissionDetails(inherited)"
 )
 
-// TokenSource returns a valid access token for the signed-in account.
 type TokenSource func(ctx context.Context) (string, error)
 
-// Client calls the Drive API as one signed-in account.
 type Client struct {
 	http  *http.Client
 	base  string
 	token TokenSource
 }
 
-// New returns a client calling baseURL (DefaultBaseURL when empty) with h,
-// authorized by token.
 func New(h *http.Client, baseURL string, token TokenSource) *Client {
 	if baseURL == "" {
 		baseURL = DefaultBaseURL
@@ -58,7 +44,6 @@ func New(h *http.Client, baseURL string, token TokenSource) *Client {
 	return &Client{http: h, base: strings.TrimSuffix(baseURL, "/"), token: token}
 }
 
-// File is a Drive file or folder's metadata.
 type File struct {
 	ID            string
 	Name          string
@@ -73,13 +58,11 @@ type File struct {
 	Capabilities  Capabilities
 }
 
-// User is a file's owner.
 type User struct {
 	EmailAddress string `json:"emailAddress"`
 	PermissionID string `json:"permissionId"`
 }
 
-// Capabilities is what the signed-in account may do with a file.
 type Capabilities struct {
 	CanModifyContent bool `json:"canModifyContent"`
 	CanShare         bool `json:"canShare"`
@@ -87,13 +70,10 @@ type Capabilities struct {
 	CanDelete        bool `json:"canDelete"`
 }
 
-// IsFolder reports whether f is a folder.
 func (f File) IsFolder() bool {
 	return f.MimeType == FolderMimeType
 }
 
-// fileResource is the JSON form of a files resource; Drive sends int64
-// values such as size as strings.
 type fileResource struct {
 	ID            string            `json:"id"`
 	Name          string            `json:"name"`
@@ -120,7 +100,6 @@ func (r fileResource) file() (File, error) {
 	return f, nil
 }
 
-// Error is an error response of the Drive API.
 type Error struct {
 	Status  int
 	Reason  string
@@ -131,21 +110,17 @@ func (e *Error) Error() string {
 	return fmt.Sprintf("drive: %d %s: %s", e.Status, e.Reason, e.Message)
 }
 
-// Error reasons the Drive API documents.
 const (
 	ReasonNotFound                    = "notFound"
 	ReasonInsufficientFilePermissions = "insufficientFilePermissions"
 	ReasonAuthError                   = "authError"
 )
 
-// HasReason reports whether err is a Drive error with the given reason.
 func HasReason(err error, reason string) bool {
 	var driveErr *Error
 	return errors.As(err, &driveErr) && driveErr.Reason == reason
 }
 
-// do sends a request with the access token and returns the response body,
-// or the Drive error the response carries.
 func (c *Client) do(ctx context.Context, method, path string, query url.Values, contentType string, body []byte, header http.Header) ([]byte, http.Header, error) {
 	token, err := c.token(ctx)
 	if err != nil {
@@ -218,8 +193,6 @@ func (c *Client) fileCall(ctx context.Context, method, path string, query url.Va
 	return resource.file()
 }
 
-// List returns every file matching a query in Drive's search syntax, in
-// orderBy order (Drive's when empty), following pages to the end.
 func (c *Client) List(ctx context.Context, q, orderBy string) ([]File, error) {
 	var files []File
 	query := url.Values{"q": {q}, "fields": {"nextPageToken,files(" + fileFields + ")"}, "pageSize": {"1000"}}
@@ -252,14 +225,10 @@ func (c *Client) List(ctx context.Context, q, orderBy string) ([]File, error) {
 	}
 }
 
-// Get returns a file's metadata; "root" names My Drive.
 func (c *Client) Get(ctx context.Context, id string) (File, error) {
 	return c.fileCall(ctx, http.MethodGet, "/drive/v3/files/"+url.PathEscape(id), nil, "", nil)
 }
 
-// Download returns length bytes of a file's content from offset, or all of
-// it from offset when length is negative, with a partial download through a
-// Range header.
 func (c *Client) Download(ctx context.Context, id string, offset, length int64) ([]byte, error) {
 	header := http.Header{}
 	switch {
@@ -274,7 +243,6 @@ func (c *Client) Download(ctx context.Context, id string, offset, length int64) 
 	return raw, err
 }
 
-// newFile is the metadata of a file or folder being created.
 type newFile struct {
 	Name          string            `json:"name"`
 	MimeType      string            `json:"mimeType,omitempty"`
@@ -282,7 +250,6 @@ type newFile struct {
 	AppProperties map[string]string `json:"appProperties,omitempty"`
 }
 
-// CreateFolder creates a folder in parent, with appProperties.
 func (c *Client) CreateFolder(ctx context.Context, name, parent string, appProperties map[string]string) (File, error) {
 	body, err := json.Marshal(newFile{Name: name, MimeType: FolderMimeType, Parents: []string{parent}, AppProperties: appProperties})
 	if err != nil {
@@ -291,11 +258,8 @@ func (c *Client) CreateFolder(ctx context.Context, name, parent string, appPrope
 	return c.fileCall(ctx, http.MethodPost, "/drive/v3/files", nil, "application/json; charset=UTF-8", body)
 }
 
-// ErrTooLarge reports content beyond MaxSimpleUpload.
 var ErrTooLarge = fmt.Errorf("drive: content over %d bytes needs a resumable upload", MaxSimpleUpload)
 
-// Create creates a file with content in parent, with one multipart upload:
-// the JSON metadata part first, then the media part.
 func (c *Client) Create(ctx context.Context, name, parent string, content []byte) (File, error) {
 	if len(content) > MaxSimpleUpload {
 		return File{}, ErrTooLarge
@@ -321,7 +285,6 @@ func (c *Client) Create(ctx context.Context, name, parent string, content []byte
 	return c.fileCall(ctx, http.MethodPost, "/upload/drive/v3/files", url.Values{"uploadType": {"multipart"}}, "multipart/related; boundary="+writer.Boundary(), body.Bytes())
 }
 
-// UpdateContent replaces all of a file's content with one media upload.
 func (c *Client) UpdateContent(ctx context.Context, id string, content []byte) (File, error) {
 	if len(content) > MaxSimpleUpload {
 		return File{}, ErrTooLarge
@@ -329,18 +292,14 @@ func (c *Client) UpdateContent(ctx context.Context, id string, content []byte) (
 	return c.fileCall(ctx, http.MethodPatch, "/upload/drive/v3/files/"+url.PathEscape(id), url.Values{"uploadType": {"media"}}, "application/octet-stream", content)
 }
 
-// Changes are metadata changes of files.update; only what is set changes.
 type Changes struct {
-	Name    *string
-	Trashed *bool
-	// AppProperties sets each property, and removes one given as nil.
+	Name          *string
+	Trashed       *bool
 	AppProperties map[string]*string
 	AddParents    []string
 	RemoveParents []string
 }
 
-// Update changes a file's metadata: renaming, moving between folders,
-// trashing or restoring, and its appProperties.
 func (c *Client) Update(ctx context.Context, id string, changes Changes) (File, error) {
 	patch := map[string]any{}
 	if changes.Name != nil {
@@ -366,15 +325,13 @@ func (c *Client) Update(ctx context.Context, id string, changes Changes) (File, 
 	return c.fileCall(ctx, http.MethodPatch, "/drive/v3/files/"+url.PathEscape(id), query, "application/json; charset=UTF-8", body)
 }
 
-// Permission is one account's permission on a file.
 type Permission struct {
 	ID           string
 	Type         string
 	EmailAddress string
 	Role         string
 	PendingOwner bool
-	// Inherited reports that the permission comes from a folder above.
-	Inherited bool
+	Inherited    bool
 }
 
 type permissionResource struct {
@@ -416,7 +373,6 @@ func (c *Client) permissionCall(ctx context.Context, method, path string, query 
 	return resource.permission(), nil
 }
 
-// Permissions lists every permission on a file, inherited ones included.
 func (c *Client) Permissions(ctx context.Context, id string) ([]Permission, error) {
 	query := url.Values{"fields": {"nextPageToken,permissions(" + permissionFields + ")"}}
 	var permissions []Permission
@@ -442,19 +398,14 @@ func (c *Client) Permissions(ctx context.Context, id string) ([]Permission, erro
 	}
 }
 
-// Share gives a user a role ("reader" or "writer") on a file.
 func (c *Client) Share(ctx context.Context, id, email, role string) (Permission, error) {
 	return c.permissionCall(ctx, http.MethodPost, "/drive/v3/files/"+url.PathEscape(id)+"/permissions", nil, map[string]string{"type": "user", "role": role, "emailAddress": email})
 }
 
-// OfferOwnership offers ownership of a file to the account holding a
-// permission, by setting pendingOwner on that permission.
 func (c *Client) OfferOwnership(ctx context.Context, id, permissionID string) (Permission, error) {
 	return c.permissionCall(ctx, http.MethodPatch, "/drive/v3/files/"+url.PathEscape(id)+"/permissions/"+url.PathEscape(permissionID), nil, map[string]bool{"pendingOwner": true})
 }
 
-// AcceptOwnership accepts an ownership offer of a file: the pending owner
-// updates its own permission to role owner, acknowledging the transfer.
 func (c *Client) AcceptOwnership(ctx context.Context, id, permissionID string) (Permission, error) {
 	return c.permissionCall(ctx, http.MethodPatch, "/drive/v3/files/"+url.PathEscape(id)+"/permissions/"+url.PathEscape(permissionID), url.Values{"transferOwnership": {"true"}}, map[string]string{"role": "owner"})
 }

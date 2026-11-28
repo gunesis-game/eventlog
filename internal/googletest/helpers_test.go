@@ -1,3 +1,5 @@
+// docs/code/googletest.md#helpers_testgo
+
 package googletest
 
 import (
@@ -18,10 +20,6 @@ import (
 	"github.com/gunesis-game/eventlog/internal/googleauth"
 )
 
-// The emulator's tests make every request a correct client makes through
-// eventlog's service clients, written from Google's contracts (D-081), and
-// use raw HTTP only for requests no correct client sends.
-
 const (
 	owner    = "owner@example.com"
 	editor   = "editor@example.com"
@@ -32,7 +30,6 @@ const (
 
 var ctx = context.Background()
 
-// testClock is a clock a test moves forward by hand.
 type testClock struct {
 	mu  sync.Mutex
 	now time.Time
@@ -66,8 +63,6 @@ func startEmulator(t *testing.T, dir string, options Options) *Emulator {
 	return e
 }
 
-// emulatedClient reads the emulator's client file, as a device reads the
-// owner's.
 func emulatedClient(t *testing.T, e *Emulator) googleauth.Client {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "oauth-client.json")
@@ -83,8 +78,6 @@ func emulatedClient(t *testing.T, e *Emulator) googleauth.Client {
 
 var allScopes = []string{googleauth.ScopeDrive, googleauth.ScopeOpenID, googleauth.ScopeEmail}
 
-// signIn runs the whole sign-in of an account for scopes and returns its
-// tokens.
 func signIn(t *testing.T, e *Emulator, email string, scopes ...string) googleauth.Token {
 	t.Helper()
 	client := emulatedClient(t, e)
@@ -104,21 +97,15 @@ func signIn(t *testing.T, e *Emulator, email string, scopes ...string) googleaut
 	return token
 }
 
-// driveWith returns a Drive client pointed at the emulator using an access
-// token.
 func driveWith(e *Emulator, accessToken string) *drive.Client {
 	return drive.New(http.DefaultClient, e.URL(), func(context.Context) (string, error) { return accessToken, nil })
 }
 
-// driveAs signs an account in with the drive scope and returns its Drive
-// client.
 func driveAs(t *testing.T, e *Emulator, email string) *drive.Client {
 	t.Helper()
 	return driveWith(e, signIn(t, e, email, googleauth.ScopeDrive).AccessToken)
 }
 
-// sharedFolder sets up an owner's tagged folder shared with an editor and a
-// viewer, each signed in, and returns their Drive clients and the folder.
 func sharedFolder(t *testing.T, e *Emulator) (ownerDrive, editorDrive, viewerDrive *drive.Client, folder string) {
 	t.Helper()
 	for _, account := range []string{owner, editor, viewer} {
@@ -138,7 +125,6 @@ func sharedFolder(t *testing.T, e *Emulator) (ownerDrive, editorDrive, viewerDri
 	return ownerDrive, editorDrive, viewerDrive, created.ID
 }
 
-// mustCreate creates a file with content and returns its ID.
 func mustCreate(t *testing.T, d *drive.Client, name, parent string, content []byte) string {
 	t.Helper()
 	f, err := d.Create(ctx, name, parent, content)
@@ -156,7 +142,6 @@ func names(files []drive.File) []string {
 	return out
 }
 
-// expectDriveError checks err is a Drive error with the status and reason.
 func expectDriveError(t *testing.T, what string, err error, status int, reason string) {
 	t.Helper()
 	var driveErr *drive.Error
@@ -165,8 +150,6 @@ func expectDriveError(t *testing.T, what string, err error, status int, reason s
 	}
 }
 
-// tokenRequest posts a raw form to the token endpoint, for requests no
-// correct client sends.
 func tokenRequest(t *testing.T, e *Emulator, form url.Values) (int, map[string]any) {
 	t.Helper()
 	response, err := http.PostForm(e.URL()+"/token", form)
@@ -179,8 +162,6 @@ func tokenRequest(t *testing.T, e *Emulator, form url.Values) (int, map[string]a
 	return response.StatusCode, body
 }
 
-// firebaseAs signs an account in to Google and Firebase and returns its
-// Firebase Authentication client and session.
 func firebaseAs(t *testing.T, e *Emulator, email string) (*firebase.Auth, firebase.Session) {
 	t.Helper()
 	_, apiKey := e.Firebase()
@@ -192,13 +173,11 @@ func firebaseAs(t *testing.T, e *Emulator, email string) (*firebase.Auth, fireba
 	return auth, session
 }
 
-// databaseOf returns a client of the emulator's database.
 func databaseOf(e *Emulator) *firebase.Database {
 	databaseURL, _ := e.Firebase()
 	return firebase.NewDatabase(http.DefaultClient, databaseURL)
 }
 
-// expectDatabaseError checks err is a database error with the status.
 func expectDatabaseError(t *testing.T, what string, err error, status int) {
 	t.Helper()
 	var dbErr *firebase.DatabaseError
@@ -207,7 +186,6 @@ func expectDatabaseError(t *testing.T, what string, err error, status int) {
 	}
 }
 
-// claimsOf decodes a token's claims without checking it.
 func claimsOf(t *testing.T, token string) map[string]any {
 	t.Helper()
 	parts := strings.Split(token, ".")

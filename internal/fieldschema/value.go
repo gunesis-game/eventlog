@@ -1,3 +1,5 @@
+// docs/code/fieldschema.md#valuego
+
 package fieldschema
 
 import (
@@ -15,15 +17,11 @@ const (
 	fieldTagUUID = "uuid"
 )
 
-// Value is the strict type-tagged persisted form of one field value.
-// Value holds a string for string, integer, float, and uuid tags, a bool for the
-// bool tag, and nil for null.
 type Value struct {
 	Type  string `json:"type"`
 	Value any    `json:"value,omitempty"`
 }
 
-// Snapshot is an immutable, ordered capture of a schema's selected fields.
 type Snapshot []Value
 
 func (s Snapshot) Equal(other Snapshot) bool {
@@ -46,8 +44,6 @@ func (s Snapshot) RecordFields(schema *Schema) map[string]interface{} {
 	return out
 }
 
-// Capture reads and validates every selected field of instance. It also
-// returns the raw identity value.
 func Capture(schema *Schema, instance reflect.Value) (Snapshot, identity.UUID, error) {
 	snapshot := make(Snapshot, len(schema.Fields))
 	var raw identity.UUID
@@ -106,7 +102,6 @@ func encodePrimitive(field reflect.Value) (Value, error) {
 	}
 }
 
-// ValueFromRecord converts a decoded JSON field object into Value.
 func ValueFromRecord(raw interface{}) (Value, error) {
 	object, ok := raw.(map[string]interface{})
 	if !ok {
@@ -119,8 +114,6 @@ func ValueFromRecord(raw interface{}) (Value, error) {
 	return Value{Type: tag, Value: object["value"]}, nil
 }
 
-// ValidatePersisted checks value-level rules the JSON Schema cannot
-// express: exact integer ranges, finite floats, and canonical UUID text.
 func ValidatePersisted(value Value) error {
 	switch value.Type {
 	case fieldTagNull, "string", "bool":
@@ -149,8 +142,6 @@ var persistedKinds = map[string]reflect.Kind{
 	"float32": reflect.Float32, "float64": reflect.Float64,
 }
 
-// kindBits returns the persisted bit width for a kind. Go int and uint are
-// always persisted as 64-bit values regardless of architecture.
 func kindBits(kind reflect.Kind) int {
 	switch kind {
 	case reflect.Int8, reflect.Uint8:
@@ -164,8 +155,6 @@ func kindBits(kind reflect.Kind) int {
 	}
 }
 
-// parsePrimitive parses a persisted numeric text value into int64, uint64, or
-// float64 bits depending on kind, enforcing exact range and finiteness.
 func parsePrimitive(kind reflect.Kind, text string) (interface{}, error) {
 	bits := kindBits(kind)
 	switch kind {
@@ -198,8 +187,6 @@ func parsePrimitive(kind reflect.Kind, text string) (interface{}, error) {
 	}
 }
 
-// Decode sets a bound field from its persisted value, preserving the
-// field's concrete type, width, and nullability.
 func Decode(binding Binding, target reflect.Value, value Value) error {
 	if err := ValidatePersisted(value); err != nil {
 		return fmt.Errorf("field %q: %w", binding.Name, err)
@@ -259,8 +246,6 @@ func decodePrimitive(binding Binding, target reflect.Value, value Value) error {
 	return nil
 }
 
-// Restore writes a captured snapshot back into instance's selected
-// fields. It is used to roll back a rejected transaction.
 func Restore(schema *Schema, instance reflect.Value, snapshot Snapshot) error {
 	for i, binding := range schema.Fields {
 		if err := Decode(binding, schema.FieldValue(instance, binding), snapshot[i]); err != nil {
@@ -270,8 +255,6 @@ func Restore(schema *Schema, instance reflect.Value, snapshot Snapshot) error {
 	return nil
 }
 
-// CopySelected returns a fresh instance holding isolated copies of
-// instance's selected field values, whether or not they are valid.
 func CopySelected(schema *Schema, instance reflect.Value) reflect.Value {
 	duplicate := reflect.New(schema.Type)
 	for _, binding := range schema.Fields {

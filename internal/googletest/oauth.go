@@ -1,3 +1,5 @@
+// docs/code/googletest.md#oauthgo
+
 package googletest
 
 import (
@@ -10,20 +12,15 @@ import (
 	"time"
 )
 
-// authCode is an authorization code issued by the browser step, exchanged
-// once for tokens.
 type authCode struct {
-	Account     string `json:"account"`
-	Scope       string `json:"scope"`
-	RedirectURI string `json:"redirect_uri"`
-	Challenge   string `json:"challenge"`
-	// Method is the PKCE method, plain or S256.
-	Method string    `json:"method"`
-	Issued time.Time `json:"issued"`
+	Account     string    `json:"account"`
+	Scope       string    `json:"scope"`
+	RedirectURI string    `json:"redirect_uri"`
+	Challenge   string    `json:"challenge"`
+	Method      string    `json:"method"`
+	Issued      time.Time `json:"issued"`
 }
 
-// refreshToken is a long-lived token, valid until seven days after consent
-// while the app is in Testing.
 type refreshToken struct {
 	Account string    `json:"account"`
 	Scope   string    `json:"scope"`
@@ -36,10 +33,6 @@ type accessToken struct {
 	Expires time.Time `json:"expires"`
 }
 
-// authorize is the browser step: the account set with SignIn consents, and
-// the browser is redirected to the loopback address with a code, or with
-// access_denied for an account that is not a test user. A request Google
-// would refuse outright gets an error page instead of a redirect.
 func (e *Emulator) authorize(w http.ResponseWriter, r *http.Request) {
 	c := named(r, "oauth.authorize")
 	q := r.URL.Query()
@@ -89,7 +82,6 @@ func (e *Emulator) authorize(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, redirect.String(), http.StatusFound)
 }
 
-// token exchanges an authorization code, or refreshes an access token.
 func (e *Emulator) token(w http.ResponseWriter, r *http.Request) {
 	c := named(r, "oauth.token")
 	if err := r.ParseForm(); err != nil {
@@ -98,7 +90,6 @@ func (e *Emulator) token(w http.ResponseWriter, r *http.Request) {
 	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	// The client secret is optional for installed apps, but checked when sent.
 	if secret := r.PostForm.Get("client_secret"); r.PostForm.Get("client_id") != e.state.Client.ID || secret != "" && secret != e.state.Client.Secret {
 		oauthError(w, http.StatusUnauthorized, "invalid_client", "Unauthorized")
 		return
@@ -127,7 +118,6 @@ func (e *Emulator) token(w http.ResponseWriter, r *http.Request) {
 		if hasScope(code.Scope, "openid") {
 			response["id_token"] = e.googleIDTokenLocked(code.Account, now)
 		}
-		// Refresh tokens are always returned for installed applications.
 		{
 			refresh := "1//" + newID()
 			e.state.Refresh[refresh] = &refreshToken{Account: code.Account, Scope: code.Scope, Consent: now}
@@ -159,7 +149,6 @@ func (e *Emulator) issueAccessLocked(account, scope string, now time.Time) map[s
 	return map[string]any{"access_token": token, "expires_in": int(accessTokenLife.Seconds()) - 1, "scope": scope, "token_type": "Bearer"}
 }
 
-// pkceChallenge derives a PKCE challenge from a verifier by method.
 func pkceChallenge(method, verifier string) string {
 	if method == "plain" {
 		return verifier
@@ -176,9 +165,6 @@ func oauthError(w http.ResponseWriter, status int, code, description string) {
 	writeJSON(w, status, map[string]string{"error": code, "error_description": description})
 }
 
-// authorized checks the bearer token of a Drive call and passes on the
-// calling account: an unknown or expired token is refused with 401, and a
-// token without the full drive scope with 403.
 func (e *Emulator) authorized(handle func(w http.ResponseWriter, r *http.Request, c *call)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		c := named(r, "drive")

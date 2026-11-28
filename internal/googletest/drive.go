@@ -1,3 +1,5 @@
+// docs/code/googletest.md#drivego
+
 package googletest
 
 import (
@@ -19,7 +21,6 @@ const (
 	timeLayout  = "2006-01-02T15:04:05.000Z"
 )
 
-// fileMetadata is the writable metadata of a create or update request.
 type fileMetadata struct {
 	Name          *string            `json:"name"`
 	MimeType      *string            `json:"mimeType"`
@@ -28,7 +29,6 @@ type fileMetadata struct {
 	Trashed       *bool              `json:"trashed"`
 }
 
-// resourceLocked renders f as a Drive files resource, as seen by account.
 func (e *Emulator) resourceLocked(f *file, account string) map[string]any {
 	owner := e.state.Accounts[f.Owner]
 	capabilities := map[string]any{}
@@ -67,9 +67,6 @@ func (e *Emulator) resourceLocked(f *file, account string) map[string]any {
 	return resource
 }
 
-// lookupLocked finds a file the account can see, with "root" naming its My
-// Drive. It writes a 404 and returns nil for anything the account has no
-// access to, as Drive does.
 func (e *Emulator) lookupLocked(w http.ResponseWriter, id, account string) (*file, string) {
 	if id == "root" {
 		id = e.state.Accounts[account].RootID
@@ -94,8 +91,6 @@ func fieldsOf(r *http.Request, fallback string) (fieldSet, error) {
 	return parseFields(spec)
 }
 
-// listFiles is files.list: the files the account can see that match q, in
-// creation order or by orderBy, a page at a time.
 func (e *Emulator) listFiles(w http.ResponseWriter, r *http.Request, c *call) {
 	c.name = "drive.files.list"
 	q := r.URL.Query()
@@ -109,8 +104,6 @@ func (e *Emulator) listFiles(w http.ResponseWriter, r *http.Request, c *call) {
 		driveError(w, http.StatusBadRequest, "invalidParameter", "Invalid field selection: "+err.Error())
 		return
 	}
-	// Without pageSize a My Drive listing is whole; a larger size than the
-	// maximum is cut to it.
 	pageSize := -1
 	if raw := q.Get("pageSize"); raw != "" {
 		if pageSize, err = strconv.Atoi(raw); err != nil || pageSize < 1 {
@@ -140,7 +133,6 @@ func (e *Emulator) listFiles(w http.ResponseWriter, r *http.Request, c *call) {
 	defer e.mu.Unlock()
 	var found []*file
 	for _, f := range e.state.Files {
-		// My Drive folders themselves are never listed.
 		if len(f.Parents) > 0 && e.roleOfLocked(f, c.account) != "" && match(e, f, c.account) {
 			found = append(found, f)
 		}
@@ -168,8 +160,6 @@ func (e *Emulator) listFiles(w http.ResponseWriter, r *http.Request, c *call) {
 	writeJSON(w, http.StatusOK, selectFields(response, fields))
 }
 
-// getFile is files.get: a file's metadata, or with alt=media its content,
-// in the byte range a Range header asks for.
 func (e *Emulator) getFile(w http.ResponseWriter, r *http.Request, c *call) {
 	media := r.URL.Query().Get("alt") == "media"
 	c.name = "drive.files.get"
@@ -223,8 +213,6 @@ func (e *Emulator) getFile(w http.ResponseWriter, r *http.Request, c *call) {
 	_, _ = w.Write(content[first : last+1])
 }
 
-// parseRange parses a single "bytes=first-last" or "bytes=first-" range
-// against a file of size bytes.
 func parseRange(header string, size int64) (first, last int64, ok bool) {
 	spec, found := strings.CutPrefix(header, "bytes=")
 	from, to, dash := strings.Cut(spec, "-")
@@ -245,8 +233,6 @@ func parseRange(header string, size int64) (first, last int64, ok bool) {
 	return first, last, true
 }
 
-// readUpload reads a request's metadata and content: JSON metadata alone,
-// content alone with uploadType=media, or both with uploadType=multipart.
 func readUpload(r *http.Request) (fileMetadata, []byte, bool, error) {
 	var metadata fileMetadata
 	upload := strings.HasPrefix(r.URL.Path, "/upload/")
@@ -286,8 +272,6 @@ func readUpload(r *http.Request) (fileMetadata, []byte, bool, error) {
 	}
 }
 
-// createFile is files.create: a folder or file owned by the caller, in a
-// folder the caller can write to, or in its My Drive.
 func (e *Emulator) createFile(w http.ResponseWriter, r *http.Request, c *call) {
 	c.name = "drive.files.create"
 	metadata, content, upload, err := readUpload(r)
@@ -350,10 +334,6 @@ func (e *Emulator) createFile(w http.ResponseWriter, r *http.Request, c *call) {
 	writeJSON(w, http.StatusOK, selectFields(e.resourceLocked(f, c.account), fields))
 }
 
-// updateFile is files.update: renaming, moving with addParents and
-// removeParents, appProperties, trashing, and replacing the whole content.
-// Changing a file needs the writer role; trashing or restoring it needs
-// ownership.
 func (e *Emulator) updateFile(w http.ResponseWriter, r *http.Request, c *call) {
 	c.name = "drive.files.update"
 	metadata, content, upload, err := readUpload(r)
@@ -429,7 +409,6 @@ func (e *Emulator) updateFile(w http.ResponseWriter, r *http.Request, c *call) {
 	writeJSON(w, http.StatusOK, selectFields(e.resourceLocked(f, c.account), fields))
 }
 
-// applyAppProperties sets each given property, removing one given as null.
 func applyAppProperties(f *file, properties map[string]*string) {
 	for key, value := range properties {
 		if value == nil {

@@ -1,3 +1,5 @@
+// docs/code/googletest.md#firebasego
+
 package googletest
 
 import (
@@ -13,15 +15,12 @@ import (
 	"time"
 )
 
-// Firebase returns the owner's Firebase project as the settings file names
-// it: the database URL and the web API key.
 func (e *Emulator) Firebase() (databaseURL, apiKey string) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	return e.URL() + databasePrefix, e.state.Firebase.APIKey
 }
 
-// idClaims are the claims of a Google or Firebase ID token.
 type idClaims struct {
 	Issuer   string `json:"iss"`
 	Audience string `json:"aud"`
@@ -33,9 +32,6 @@ type idClaims struct {
 	Expires  int64  `json:"exp"`
 }
 
-// signLocked encodes claims as a JWT signed by the emulator. Real Google
-// tokens are signed with RS256 by Google's keys; eventlog only passes them on,
-// so the emulator signs with its own key, which only it checks.
 func (e *Emulator) signLocked(claims idClaims) string {
 	header := base64.RawURLEncoding.EncodeToString([]byte(`{"alg":"HS256","typ":"JWT"}`))
 	payload, _ := json.Marshal(claims)
@@ -50,7 +46,6 @@ var (
 	errTokenExpired = errors.New("Auth token is expired")
 )
 
-// verifyLocked checks a token's signature and expiry and returns its claims.
 func (e *Emulator) verifyLocked(token string) (idClaims, error) {
 	var claims idClaims
 	header, rest, ok := strings.Cut(token, ".")
@@ -71,23 +66,17 @@ func (e *Emulator) verifyLocked(token string) (idClaims, error) {
 	return claims, nil
 }
 
-// googleIDTokenLocked issues a Google ID token for an account, for the
-// OAuth client, as a sign-in with the openid scope returns.
 func (e *Emulator) googleIDTokenLocked(key string, now time.Time) string {
 	a := e.state.Accounts[key]
 	return e.signLocked(idClaims{Issuer: "https://accounts.google.com", Audience: e.state.Client.ID, Subject: a.Subject, Email: a.Email, Verified: true, Issued: now.Unix(), Expires: now.Add(idTokenLife).Unix()})
 }
 
-// firebaseIDTokenLocked issues a Firebase ID token for an account in the
-// owner's project.
 func (e *Emulator) firebaseIDTokenLocked(key string, now time.Time) string {
 	a := e.state.Accounts[key]
 	project := e.state.Firebase.ProjectID
 	return e.signLocked(idClaims{Issuer: "https://securetoken.google.com/" + project, Audience: project, Subject: a.UID, UserID: a.UID, Email: strings.ToLower(a.Email), Verified: true, Issued: now.Unix(), Expires: now.Add(idTokenLife).Unix()})
 }
 
-// googleAPIError writes an error in the form of Google's Identity Toolkit
-// and Secure Token APIs, with the error code as the message.
 func googleAPIError(w http.ResponseWriter, code int, message string) {
 	status := map[int]string{400: "INVALID_ARGUMENT", 403: "PERMISSION_DENIED"}[code]
 	writeJSON(w, code, map[string]any{"error": map[string]any{
@@ -96,7 +85,6 @@ func googleAPIError(w http.ResponseWriter, code int, message string) {
 	}})
 }
 
-// checkAPIKey refuses a request without the project's web API key.
 func (e *Emulator) checkAPIKey(w http.ResponseWriter, r *http.Request) bool {
 	e.mu.Lock()
 	valid := r.URL.Query().Get("key") == e.state.Firebase.APIKey
@@ -107,9 +95,6 @@ func (e *Emulator) checkAPIKey(w http.ResponseWriter, r *http.Request) bool {
 	return valid
 }
 
-// signInWithIdp exchanges a Google ID token for a Firebase ID token and
-// refresh token in the owner's project. The account is recorded in the
-// project on its first exchange; nobody signs up.
 func (e *Emulator) signInWithIdp(w http.ResponseWriter, r *http.Request) {
 	c := named(r, "firebase.signInWithIdp")
 	if !e.checkAPIKey(w, r) {
@@ -159,8 +144,6 @@ func (e *Emulator) signInWithIdp(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, response)
 }
 
-// firebaseToken exchanges a Firebase refresh token for a new ID token.
-// Firebase refresh tokens do not expire.
 func (e *Emulator) firebaseToken(w http.ResponseWriter, r *http.Request) {
 	c := named(r, "firebase.token")
 	if !e.checkAPIKey(w, r) {

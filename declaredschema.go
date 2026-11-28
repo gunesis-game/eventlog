@@ -1,3 +1,5 @@
+// docs/code/eventlog.md#declaredschemago
+
 package eventlog
 
 import (
@@ -10,7 +12,6 @@ type fieldsDeclarer interface {
 	Fields() Fields
 }
 
-// resolveSchema resolves an Event or Channel instance's Fields declaration.
 func resolveSchema(instance any) (*fieldschema.Schema, error) {
 	declarer, ok := instance.(fieldsDeclarer)
 	if !ok {

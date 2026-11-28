@@ -1,3 +1,5 @@
+// docs/code/eventlog.md#prepareloggo
+
 package eventlog
 
 import (
@@ -10,18 +12,6 @@ import (
 	"github.com/gunesis-game/eventlog/internal/identity"
 )
 
-// PrepareLog returns the live Event and Channel for the logical identities
-// that newEvent and newChannel construct. Both type arguments must be
-// pointer-to-struct types. Both factories are constructors only: they receive
-// the channels eventlog uses, must set the identity field, and their result is
-// discarded when that logical Event or Channel is already live.
-//
-// newEvent receives the Channel's shared transaction channel, which the Event
-// returns from Transaction. Each function sent on it is applied atomically, in
-// send order with every other transaction of the Channel, and each changed
-// Event becomes a committed occurrence delivered in order on the Channel's
-// notification stream. Repeated preparation of the same logical identities
-// returns the same live pointers.
 func PrepareLog[TEvent Event, TChannel Channel](ctx context.Context, newEvent func(chan<- func() error) TEvent, newChannel func(chan Event, chan *ChannelError) TChannel) (TEvent, TChannel, error) {
 	var event TEvent
 	var channel TChannel
@@ -92,9 +82,6 @@ func requireStructPointer(t reflect.Type, label string) (reflect.Type, error) {
 	return t, nil
 }
 
-// resolveChannel constructs a Channel candidate and returns the runtime for its
-// logical identity, adopting the candidate and starting its Reader and
-// transaction processor when the identity is new.
 func resolveChannel[TChannel Channel](rt *logRuntime, newChannel func(chan Event, chan *ChannelError) TChannel) (*channelRuntime, error) {
 	notifications := make(chan Event, rt.policy.notificationBuffer)
 	errs := make(chan *ChannelError)
@@ -130,8 +117,6 @@ func resolveChannel[TChannel Channel](rt *logRuntime, newChannel func(chan Event
 	return runtime, nil
 }
 
-// constructEvent builds an Event candidate wired to the Channel's transaction
-// channel and validates its schema, fields, and identity.
 func constructEvent[TEvent Event](newEvent func(chan<- func() error) TEvent, runtime *channelRuntime, schema *fieldschema.Schema) (*liveEvent, error) {
 	candidate, err := callFactory(func() TEvent {
 		return newEvent(runtime.transactions)
@@ -161,7 +146,6 @@ func constructEvent[TEvent Event](newEvent func(chan<- func() error) TEvent, run
 	return &liveEvent{id: id, identity: raw, schema: schema, instance: instance, event: candidate}, nil
 }
 
-// callFactory runs a consumer factory, rejecting a panic or a nil result.
 func callFactory[T any](construct func() T) (result T, err error) {
 	defer func() {
 		if recovered := recover(); recovered != nil {

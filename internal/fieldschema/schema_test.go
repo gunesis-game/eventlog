@@ -1,3 +1,5 @@
+// docs/code/fieldschema.md#schema_testgo
+
 package fieldschema
 
 import (
@@ -26,7 +28,7 @@ type otherProbe struct {
 
 var foreignInt int32
 
-// L-09: field selections bind direct fields of the Event, sorted by name, with one identity field.
+// L-09
 func TestResolveBindsDirectFieldsSortedByName(t *testing.T) {
 	schema, err := Resolve(&schemaProbe{}, []Selection{
 		fieldOf(func(p *schemaProbe) *string { return &p.Label }),
@@ -51,7 +53,7 @@ func TestResolveBindsDirectFieldsSortedByName(t *testing.T) {
 	}
 }
 
-// L-10: invalid field selections are rejected: no or two identities, duplicates, nested or foreign fields, and broken selectors.
+// L-10
 func TestResolveRejectsInvalidSelections(t *testing.T) {
 	identity := identityOf(func(p *schemaProbe) *ID { return &p.ID })
 	cases := map[string][]Selection{
@@ -73,7 +75,7 @@ func TestResolveRejectsInvalidSelections(t *testing.T) {
 	}
 }
 
-// L-10: only a non-nil pointer to a struct resolves to a schema.
+// L-10
 func TestResolveRejectsNonStructPointers(t *testing.T) {
 	selections := []Selection{identityOf(func(p *schemaProbe) *ID { return &p.ID })}
 	for _, value := range []any{nil, schemaProbe{}, (*schemaProbe)(nil), new(int)} {
@@ -83,7 +85,7 @@ func TestResolveRejectsNonStructPointers(t *testing.T) {
 	}
 }
 
-// L-05, RT-04: schemas from the same selections have the same shape, and different selections do not.
+// L-05, RT-04
 func TestSchemaSameShape(t *testing.T) {
 	probe := []Selection{identityOf(func(p *schemaProbe) *ID { return &p.ID }), fieldOf(func(p *schemaProbe) *int32 { return &p.Count })}
 	a, err := Resolve(&schemaProbe{}, probe)

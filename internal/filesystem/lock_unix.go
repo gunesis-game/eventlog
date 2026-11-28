@@ -1,5 +1,7 @@
 //go:build !windows
 
+// docs/code/filesystem.md#lock_unixgo
+
 package filesystem
 
 import (
@@ -8,8 +10,6 @@ import (
 	"syscall"
 )
 
-// acquireLock takes an exclusive, non-blocking advisory lock that the
-// operating system releases when the owning process exits.
 func acquireLock(path string) (*os.File, error) {
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {

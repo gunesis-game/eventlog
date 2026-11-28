@@ -1,3 +1,5 @@
+// docs/code/storage.md#compactiongo
+
 package storage
 
 import (
@@ -8,20 +10,6 @@ import (
 	"github.com/gunesis-game/eventlog/internal/record"
 )
 
-// compaction consolidates every finalized segment into one replacement
-// segment. Records are copied byte-for-byte, so every sequence, transaction,
-// and checksum is preserved; compaction never removes history.
-//
-// Protocol: build a temporary file, sync, validate it, rename it into place,
-// create a fresh active segment, and atomically switch the manifest to a new
-// generation. A crash before the manifest switch leaves the old generation
-// authoritative and the new files as orphans; a crash after it leaves the old
-// files as orphans. Recovery cleans orphans only after the manifest's segments
-// validate.
-//
-// Compaction runs right after a rotation, while the active segment is empty.
-// The empty active segment is reissued with the next ID so manifest segment
-// IDs stay ascending in sequence order.
 type compaction struct {
 	files     *filesystem.Client
 	validator *record.Validator
@@ -79,8 +67,6 @@ func (c *compaction) run(current manifest, sources []*segment, active *segment) 
 	}, nil
 }
 
-// consolidate concatenates the source segments into path and returns each
-// source's byte offset within the result and the total size.
 func (c *compaction) consolidate(path string, sources []*segment) (map[*segment]int64, int64, error) {
 	if err := c.files.CreateExclusive(path); err != nil {
 		return nil, 0, err
@@ -118,8 +104,6 @@ func (c *compaction) validate(path string, firstSequence uint64) error {
 	return nil
 }
 
-// firstSequenceOf returns the first global sequence stored in a segment by
-// decoding its first record.
 func (c *compaction) firstSequenceOf(seg *segment) uint64 {
 	data, err := c.files.Read(seg.path, 0, -1)
 	if err != nil {

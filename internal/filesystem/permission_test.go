@@ -1,3 +1,5 @@
+// docs/code/filesystem.md#permission_testgo
+
 package filesystem
 
 import (
@@ -9,7 +11,6 @@ import (
 	"testing"
 )
 
-// readOnlyBackend refuses every change with fs.ErrPermission.
 type readOnlyBackend struct {
 	Backend
 }
@@ -30,8 +31,7 @@ func (b readOnlyBackend) Append(p string, _ []byte) (int64, error) {
 	return 0, b.refused(p)
 }
 
-// WP-04: A backend's fs.ErrPermission reaches the client as fs.ErrPermission, and
-// reads still work.
+// WP-04
 func TestPermissionErrorCrossesTheBoundary(t *testing.T) {
 	dir := t.TempDir()
 	writable, err := NewOSBackend(dir)
@@ -71,8 +71,7 @@ func TestPermissionErrorCrossesTheBoundary(t *testing.T) {
 	}
 }
 
-// WP-04, D-09: A file the operating system will not let this process write is still read,
-// and a write to it is refused with fs.ErrPermission.
+// WP-04, D-09
 func TestOSBackendReadOnlyFile(t *testing.T) {
 	if os.Geteuid() == 0 {
 		t.Skip("file permissions do not refuse root")

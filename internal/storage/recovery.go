@@ -1,3 +1,5 @@
+// docs/code/storage.md#recoverygo
+
 package storage
 
 import (
@@ -17,27 +19,13 @@ import (
 	"github.com/gunesis-game/eventlog/internal/record"
 )
 
-// errCorruptStorage marks authoritative storage that cannot be recovered
-// without guessing. Recovery fails closed rather than skipping data.
 var errCorruptStorage = errors.New("corrupt storage")
 
-// recovery rebuilds the store's state from the storage directory: it
-// validates the manifest, every segment, transaction, and sequence; truncates
-// an incomplete trailing transaction; rebuilds the derived index; and only then
-// cleans orphaned artifacts. A read-only recovery writes nothing: it ignores an
-// incomplete trailing transaction instead of truncating it, and keeps a
-// rebuilt manifest and index in memory only. A tolerant recovery reads another
-// device's log (D-073): it is read-only, and damage ends the log's readable
-// history instead of failing.
 type recovery struct {
-	files     *filesystem.Client
-	validator *record.Validator
-	// device is the identity of the device whose log this is; every Event
-	// occurrence in it must name it.
-	device   identity.UUID
-	readOnly bool
-	// empty marks fresh storage opened read-only: no manifest or segment
-	// exists, and none may be created.
+	files        *filesystem.Client
+	validator    *record.Validator
+	device       identity.UUID
+	readOnly     bool
 	empty        bool
 	index        *index
 	nextSequence uint64
@@ -45,30 +33,18 @@ type recovery struct {
 	finalized    []*segment
 	active       *segment
 	indexRebuilt bool
-	// vectors and lastHLC are the device's causal state at the end of its
-	// log: per Channel, the version vector of its last occurrence, which
-	// counts its own occurrences and those of other devices it had delivered;
-	// and its last clock reading.
-	vectors map[identity.UUID]map[string]uint64
-	lastHLC causal.Timestamp
+	vectors      map[identity.UUID]map[string]uint64
+	lastHLC      causal.Timestamp
 
-	tolerant bool
-	// limit ends reading at a position, set when a tolerant first pass found
-	// damage there.
-	limit *logPosition
-	// damage says why the readable history ends early, and damagedFrom is the
-	// first sequence not readable; damage is nil when the log reads to its end.
-	damage      error
-	damagedFrom uint64
-	// current is the manifest position of the segment being read; committedEnd
-	// is the position just after the last commit indexed; failedAt is where a
-	// failed read found damage.
+	tolerant     bool
+	limit        *logPosition
+	damage       error
+	damagedFrom  uint64
 	current      int
 	committedEnd logPosition
 	failedAt     logPosition
 }
 
-// logPosition is a byte offset in the segment at a manifest position.
 type logPosition struct {
 	segment int
 	offset  int64
@@ -78,7 +54,6 @@ func newRecovery(files *filesystem.Client, validator *record.Validator, device i
 	return &recovery{files: files, validator: validator, device: device, readOnly: readOnly, index: newIndex(), nextSequence: 1, vectors: make(map[identity.UUID]map[string]uint64)}
 }
 
-// newOtherDeviceRecovery returns a tolerant recovery of another device's log.
 func newOtherDeviceRecovery(files *filesystem.Client, validator *record.Validator, device identity.UUID) *recovery {
 	r := newRecovery(files, validator, device, true)
 	r.tolerant = true
@@ -124,9 +99,6 @@ func (r *recovery) run() (*recovery, error) {
 	return r, nil
 }
 
-// resolveManifest returns the authoritative manifest. A fresh directory gets a
-// new generation. A missing or unreadable manifest is reconstructed only when
-// the segment files form exactly one unambiguous contiguous history.
 func (r *recovery) resolveManifest() (manifest, error) {
 	m, err := readManifest(r.files)
 	if err == nil {
@@ -164,9 +136,6 @@ func (r *recovery) resolveManifest() (manifest, error) {
 	return rebuilt, writeManifest(r.files, rebuilt)
 }
 
-// readablePrefix reads the log again up to where this tolerant pass found
-// damage, so a transaction only partly indexed before the damage is left out,
-// and records the damage (D-073).
 func (r *recovery) readablePrefix(cause error) (*recovery, error) {
 	limited := newOtherDeviceRecovery(r.files, r.validator, r.device)
 	limited.limit = &r.failedAt
@@ -178,13 +147,10 @@ func (r *recovery) readablePrefix(cause error) (*recovery, error) {
 	return readable, nil
 }
 
-// freshManifest is the first manifest of a new log: one empty segment.
 func freshManifest() manifest {
 	return manifest{FormatVersion: manifestFormatVersion, Generation: 1, Segments: []string{segmentFileName(1)}, NextSegmentID: 2}
 }
 
-// emptyRecovery is the recovered state of a log that does not exist and may
-// not be created.
 func emptyRecovery() *recovery {
 	return &recovery{index: newIndex(), nextSequence: 1, readOnly: true, empty: true, manifest: freshManifest(), active: &segment{id: 1, path: segmentPath(1)}, vectors: make(map[identity.UUID]map[string]uint64)}
 }
@@ -214,9 +180,6 @@ func (r *recovery) listSegmentIDs() ([]uint64, error) {
 	return ids, nil
 }
 
-// checkUnambiguousChain verifies that the segment files, in ID order, form one
-// contiguous global sequence from 1. Overlapping generations (for example the
-// sources and output of an interrupted compaction) are ambiguous.
 func (r *recovery) checkUnambiguousChain(ids []uint64) error {
 	expected := uint64(1)
 	for i, id := range ids {
@@ -236,10 +199,6 @@ func (r *recovery) checkUnambiguousChain(ids []uint64) error {
 	return nil
 }
 
-// recoverSegment validates the segment at manifest position i and indexes its
-// committed occurrences. Only the last (active) segment may end with an
-// incomplete transaction, which is truncated from its start. On damage it
-// records in failedAt where the readable history ends.
 func (r *recovery) recoverSegment(i int, name string, last bool) error {
 	id, err := segmentIDFromName(name)
 	if err != nil {
@@ -299,10 +258,6 @@ func (r *recovery) truncate(path string, size int64) error {
 	return r.files.Sync(path)
 }
 
-// indexSegment applies the semantic checks the stream validator does not:
-// valid UTF-8, value ranges, Channel references, and Channel type stability.
-// data contains only complete, committed transactions, and starts at byte
-// offset base of the segment. After each commit it advances committedEnd.
 func (r *recovery) indexSegment(seg *segment, data []byte, base int64) error {
 	offset := int64(0)
 	for offset < int64(len(data)) {
@@ -387,10 +342,6 @@ func (r *recovery) indexKind(kind string, seg *segment, raw []byte, offset int64
 	return nil
 }
 
-// checkCausal verifies an occurrence of this device's own log against the
-// causal state so far, then advances it: the occurrence names this device, its
-// vector counts exactly one more of this device's occurrences of the Channel,
-// and its clock reading follows the previous one (D-064).
 func (r *recovery) checkCausal(event record.Event, channelID identity.UUID) error {
 	device := r.device.String()
 	if event.DeviceID != device {
@@ -428,8 +379,6 @@ func validateRecordFields(fields map[string]interface{}) error {
 	return nil
 }
 
-// canonicalRecordFields re-encodes decoded fields in the same canonical form
-// AppendTransaction uses, so persisted and live Channel snapshots compare equal.
 func canonicalRecordFields(fields map[string]interface{}) (string, error) {
 	canonical := make(map[string]interface{}, len(fields))
 	for name, raw := range fields {
@@ -443,8 +392,6 @@ func canonicalRecordFields(fields map[string]interface{}) (string, error) {
 	return string(encoded), err
 }
 
-// cleanOrphans removes temporary files and segments outside the manifest. It
-// runs only after every manifest segment has validated.
 func (r *recovery) cleanOrphans() {
 	listed := make(map[string]bool, len(r.manifest.Segments))
 	for _, name := range r.manifest.Segments {

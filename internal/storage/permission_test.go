@@ -1,3 +1,5 @@
+// docs/code/storage.md#permission_testgo
+
 package storage
 
 import (
@@ -16,8 +18,6 @@ import (
 	"github.com/gunesis-game/eventlog/internal/identity"
 )
 
-// refusingBackend is storage that refuses every write with fs.ErrPermission
-// while refuse is set, as a read-only directory or a Drive Viewer does.
 type refusingBackend struct {
 	filesystem.Backend
 	refuse atomic.Bool
@@ -93,8 +93,6 @@ func (b *refusingBackend) Lock(name string) error {
 	return b.Backend.Lock(name)
 }
 
-// openRefusingStore opens the store in dir over a refusingBackend, through the
-// real file-system server and client.
 func openRefusingStore(t *testing.T, dir string, refuse bool) (*Store, *refusingBackend) {
 	t.Helper()
 	osBackend, err := filesystem.NewOSBackend(dir)
@@ -119,7 +117,6 @@ func openRefusingStore(t *testing.T, dir string, refuse bool) (*Store, *refusing
 	return s, backend
 }
 
-// snapshotFiles returns every file under dir with its contents.
 func snapshotFiles(t *testing.T, dir string) map[string]string {
 	t.Helper()
 	files := make(map[string]string)
@@ -157,8 +154,7 @@ func expectPermission(t *testing.T, err error) {
 	}
 }
 
-// WP-01: Storage that refuses writes opens read-only: committed history is readable,
-// appends fail with the permission error, and nothing is written.
+// WP-01
 func TestReadOnlyStorageOpensForReading(t *testing.T) {
 	dir := t.TempDir()
 	writer := openTestStore(t, dir, fastStoreOptions())
@@ -190,8 +186,7 @@ func TestReadOnlyStorageOpensForReading(t *testing.T) {
 	}
 }
 
-// WP-01: Read-only storage ignores an incomplete trailing transaction instead of
-// truncating it.
+// WP-01
 func TestReadOnlyStorageLeavesIncompleteTransaction(t *testing.T) {
 	dir := t.TempDir()
 	writer := openTestStore(t, dir, fastStoreOptions())
@@ -216,7 +211,7 @@ func TestReadOnlyStorageLeavesIncompleteTransaction(t *testing.T) {
 	}
 }
 
-// WP-01: Fresh storage that refuses writes opens as an empty log and creates nothing.
+// WP-01
 func TestReadOnlyFreshStorageIsEmpty(t *testing.T) {
 	dir := t.TempDir()
 	s, _ := openRefusingStore(t, dir, true)
@@ -230,8 +225,7 @@ func TestReadOnlyFreshStorageIsEmpty(t *testing.T) {
 	}
 }
 
-// WP-03: A write refused while running fails the append and every later one, even
-// if the storage would permit writes again; committed history stays readable.
+// WP-03
 func TestWriteRefusedWhileRunning(t *testing.T) {
 	dir := t.TempDir()
 	s, backend := openRefusingStore(t, dir, false)
@@ -252,13 +246,7 @@ func TestWriteRefusedWhileRunning(t *testing.T) {
 	}
 }
 
-// WP-01, D-09: Storage the operating system does not let this process write opens
-// read-only. Every file is made read-only, and on Unix every directory too.
-// Windows keeps its directories writable: there a directory's read-only
-// attribute does not stop creating files in it, and Go's os.Chmod sets only
-// that attribute. Read-only files are enough, because the ownership lock file
-// can then not be opened for writing. Skipped for root, whom permissions do
-// not stop.
+// WP-01, D-09
 func TestReadOnlyDirectory(t *testing.T) {
 	if os.Geteuid() == 0 {
 		t.Skip("file permissions do not refuse root")

@@ -1,3 +1,5 @@
+// docs/code/fieldschema.md#schemago
+
 package fieldschema
 
 import (
@@ -11,9 +13,6 @@ import (
 	"github.com/gunesis-game/eventlog/internal/identity"
 )
 
-// Schema is the resolved field selection of one concrete struct type: its
-// reflected identity, the selected direct fields sorted bytewise by name, and
-// the designated identity field.
 type Schema struct {
 	Type        reflect.Type
 	PackagePath string
@@ -23,33 +22,26 @@ type Schema struct {
 	identity    int
 }
 
-// Binding binds one selected direct struct field.
 type Binding struct {
 	Name  string
 	Index int
 	Role  Role
 	Type  reflect.Type
-	// Kind is the persisted primitive kind; reflect.Array for the identity.
-	Kind reflect.Kind
+	Kind  reflect.Kind
 }
 
-// Key returns the schema's concrete type key.
 func (s *Schema) Key() TypeKey {
 	return TypeKey{PackagePath: s.PackagePath, Name: s.Name}
 }
 
-// IdentityField returns the designated identity field binding.
 func (s *Schema) IdentityField() Binding {
 	return s.Fields[s.identity]
 }
 
-// Descriptor returns the information identity derivation uses.
 func (s *Schema) Descriptor() identity.Descriptor {
 	return identity.Descriptor{PackagePath: s.PackagePath, TypeName: s.Name, FieldNames: s.Names, IdentityField: s.IdentityField().Name}
 }
 
-// SameShape reports whether two schemas select the same fields with the same
-// roles and Go types.
 func (s *Schema) SameShape(other *Schema) bool {
 	if s.Type != other.Type || len(s.Fields) != len(other.Fields) {
 		return false
@@ -63,15 +55,11 @@ func (s *Schema) SameShape(other *Schema) bool {
 	return true
 }
 
-// FieldValue returns a settable reflect.Value for a bound field, including
-// unexported fields, on a pointer-to-struct instance.
 func (s *Schema) FieldValue(instance reflect.Value, binding Binding) reflect.Value {
 	field := instance.Elem().Field(binding.Index)
 	return reflect.NewAt(binding.Type, unsafe.Pointer(field.UnsafeAddr())).Elem()
 }
 
-// Resolve validates a pointer-to-struct instance's selections and binds every
-// selector to exactly one direct struct field.
 func Resolve(instance any, selections []Selection) (*Schema, error) {
 	value := reflect.ValueOf(instance)
 	if !value.IsValid() || value.Kind() != reflect.Pointer || value.IsNil() || value.Elem().Kind() != reflect.Struct {

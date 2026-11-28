@@ -1,3 +1,5 @@
+// docs/code/storage.md#delivered_testgo
+
 package storage
 
 import (
@@ -11,8 +13,6 @@ import (
 	"github.com/gunesis-game/eventlog/internal/record"
 )
 
-// sharedEvents decodes the Event records of a device's active segment on a
-// shared log.
 func sharedEvents(t *testing.T, l *sharedLog, s *Store) []record.Event {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join(l.logDir(s), filepath.FromSlash(s.active.path)))
@@ -32,10 +32,7 @@ func sharedEvents(t *testing.T, l *sharedLog, s *Store) []record.Event {
 	return events
 }
 
-// MD-17, D-064: occurrences of other devices that this device delivered are counted
-// in the version vectors of its later occurrences of the Channel, its clock
-// readings come after theirs even when its wall clock is behind, and both
-// survive a restart.
+// MD-17, D-064
 func TestDeliveredOccurrencesAreCounted(t *testing.T) {
 	log := newSharedLog(t)
 	a := log.device(t, "a", fastStoreOptions())

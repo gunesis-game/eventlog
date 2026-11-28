@@ -1,3 +1,5 @@
+// docs/code/causal.md#hlc_testgo
+
 package causal
 
 import (
@@ -6,13 +8,11 @@ import (
 	"time"
 )
 
-// manualTime is a wall clock a test sets by hand.
 type manualTime struct{ at time.Time }
 
 func (m *manualTime) now() time.Time { return m.at }
 
-// MD-05: Readings increase strictly, follow the wall clock forwards, and never go
-// backwards when the wall clock is stepped back.
+// MD-05
 func TestClockIsMonotonic(t *testing.T) {
 	base := time.UnixMilli(1_800_000_000_000)
 	wall := &manualTime{at: base}
@@ -40,9 +40,7 @@ func TestClockIsMonotonic(t *testing.T) {
 	tick(Timestamp{WallMS: base.UnixMilli() + 6})
 }
 
-// MD-05: A clock continues after the last reading it is given, even when the wall
-// clock now stands behind it, as after a restart on a machine whose clock was
-// set back.
+// MD-05
 func TestClockContinuesAfterLastReading(t *testing.T) {
 	last := Timestamp{WallMS: 2_000_000_000_000, Logical: 7}
 	clock := NewClock(last, func() time.Time { return time.UnixMilli(1_000) })
@@ -51,7 +49,7 @@ func TestClockContinuesAfterLastReading(t *testing.T) {
 	}
 }
 
-// MD-05: When the counter is exhausted the clock moves to the next millisecond.
+// MD-05
 func TestClockCounterOverflow(t *testing.T) {
 	last := Timestamp{WallMS: 100, Logical: math.MaxUint32}
 	clock := NewClock(last, func() time.Time { return time.UnixMilli(50) })
@@ -60,8 +58,7 @@ func TestClockCounterOverflow(t *testing.T) {
 	}
 }
 
-// MD-05, MD-06: Observing another device's reading puts every later reading after it, and
-// an earlier reading changes nothing.
+// MD-05, MD-06
 func TestClockObserve(t *testing.T) {
 	wall := &manualTime{at: time.UnixMilli(1000)}
 	c := NewClock(Timestamp{}, wall.now)
@@ -76,7 +73,7 @@ func TestClockObserve(t *testing.T) {
 	}
 }
 
-// MD-08: readings order by wall time, then counter, so every device orders them the same way.
+// MD-08
 func TestCompare(t *testing.T) {
 	cases := []struct {
 		a, b Timestamp

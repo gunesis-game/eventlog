@@ -1,3 +1,5 @@
+// docs/code/googletest.md#fieldsgo
+
 package googletest
 
 import (
@@ -5,11 +7,8 @@ import (
 	"strings"
 )
 
-// fieldSet is a parsed fields parameter: the selected keys, each with the
-// keys selected inside it, or nil to keep the whole value.
 type fieldSet map[string]fieldSet
 
-// Default fields Drive returns when a request names none.
 const (
 	defaultFileFields       = "kind,id,name,mimeType"
 	defaultFileListFields   = "kind,incompleteSearch,nextPageToken,files(kind,id,name,mimeType)"
@@ -17,8 +16,6 @@ const (
 	defaultPermissionList   = "kind,nextPageToken,permissions(kind,id,type,role)"
 )
 
-// parseFields parses a fields parameter such as
-// "nextPageToken,files(id,name,owners/emailAddress)"; "*" selects everything.
 func parseFields(spec string) (fieldSet, error) {
 	if strings.TrimSpace(spec) == "*" {
 		return nil, nil
@@ -33,8 +30,6 @@ func parseFields(spec string) (fieldSet, error) {
 	return set, nil
 }
 
-// parseFieldList parses comma-separated fields up to a closing parenthesis
-// or the end, returning what is left.
 func parseFieldList(s string) (fieldSet, string, error) {
 	set := fieldSet{}
 	for {
@@ -70,7 +65,6 @@ func parseFieldList(s string) (fieldSet, string, error) {
 	}
 }
 
-// parseFieldPath parses the rest of a slash path such as owners/emailAddress.
 func parseFieldPath(s string) (fieldSet, string, error) {
 	name, s, err := fieldName(s)
 	if err != nil {
@@ -98,7 +92,6 @@ func fieldName(s string) (string, string, error) {
 	return name, s[end:], nil
 }
 
-// union combines two selections of one key; selecting a key whole wins.
 func union(a, b fieldSet) fieldSet {
 	if a == nil || b == nil {
 		return nil
@@ -113,7 +106,6 @@ func union(a, b fieldSet) fieldSet {
 	return a
 }
 
-// selectFields keeps only the selected parts of a JSON-shaped value.
 func selectFields(value any, set fieldSet) any {
 	if set == nil {
 		return value

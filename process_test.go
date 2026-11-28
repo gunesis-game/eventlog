@@ -1,3 +1,5 @@
+// docs/code/eventlog.md#process_testgo
+
 package eventlog
 
 import (
@@ -18,8 +20,6 @@ import (
 
 const helperScenarioEnv = "EVENTLOG_HELPER_SCENARIO"
 
-// runHelper re-executes the test binary as a consumer process. Each child is a
-// fresh process with its own one-time Config and process-lifetime runtime.
 func runHelper(t *testing.T, scenario, dir string, args ...string) []string {
 	t.Helper()
 	cmd := exec.Command(os.Args[0], "-test.run=^TestHelperProcess$", "-test.v")
@@ -41,7 +41,7 @@ func runHelper(t *testing.T, scenario, dir string, args ...string) []string {
 	return lines
 }
 
-// RT-08/09/10/13, API-11: TestHelperProcess is the child-process body; it is a no-op in normal runs.
+// RT-08/09/10/13, API-11
 func TestHelperProcess(t *testing.T) {
 	scenario := os.Getenv(helperScenarioEnv)
 	if scenario == "" {
@@ -97,8 +97,6 @@ func helperReceive(channel *Orders) (*OrderPlaced, error) {
 	}
 }
 
-// scenarioConfig checks the one-time configuration contract (RT-02, RT-03,
-// API-02) in a fresh process.
 func scenarioConfig(dir string) error {
 	if _, _, err := PrepareLog[*OrderPlaced, *Orders](context.Background(), placedFactory(testUUID(2)), ordersFactory(testUUID(1))); !errors.Is(err, ErrConfigNotInitialized) {
 		return fmt.Errorf("PrepareLog before Config: %v", err)
@@ -137,9 +135,6 @@ func scenarioConfig(dir string) error {
 	return nil
 }
 
-// scenarioAppend commits each amount as one occurrence. With a
-// negative final argument it terminates abruptly right after the last commit,
-// before any notification is consumed (RT-09, N-11, N-13).
 func scenarioAppend(dir string, amounts []int64) error {
 	event, _, err := helperPrepare(dir)
 	if err != nil {
@@ -171,7 +166,6 @@ func committedOccurrences(dir string) int {
 	return countRecords(dir, "event")
 }
 
-// scenarioReplay reads expected history, then appends one live occurrence.
 func scenarioReplay(dir string, args []int64) error {
 	event, channel, err := helperPrepare(dir)
 	if err != nil {
@@ -193,7 +187,7 @@ func scenarioReplay(dir string, args []int64) error {
 	return nil
 }
 
-// RT-02, RT-03, API-02: in a fresh process, Config accepts the first valid configuration and follows the once-per-process contract.
+// RT-02, RT-03, API-02
 func TestProcessConfigContract(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "log")
 	if got := runHelper(t, "config", dir); strings.Join(got, ",") != "ok" {
@@ -201,10 +195,7 @@ func TestProcessConfigContract(t *testing.T) {
 	}
 }
 
-// RT-08/09/10/11/12/13, API-08, API-09, API-11, N-11, N-13: committed history survives
-// process termination and is replayed before newer occurrences; an interrupted
-// trailing transaction is discarded; repeated lifetimes stay consistent; and
-// re-delivery after a restart demonstrates possible duplicates.
+// RT-08/09/10/11/12/13, API-08, API-09, API-11, N-11, N-13
 func TestProcessTerminationAndRecovery(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "log")
 	if got := strings.Join(runHelper(t, "append", dir, "1", "2"), ","); got != "1,2" {

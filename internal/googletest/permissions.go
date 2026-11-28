@@ -1,3 +1,5 @@
+// docs/code/googletest.md#permissionsgo
+
 package googletest
 
 import (
@@ -7,7 +9,6 @@ import (
 	"strings"
 )
 
-// permissionRequest is the body of a permissions create or update request.
 type permissionRequest struct {
 	Type         string `json:"type"`
 	Role         string `json:"role"`
@@ -15,7 +16,6 @@ type permissionRequest struct {
 	PendingOwner *bool  `json:"pendingOwner"`
 }
 
-// permissionResourceLocked renders an account's effective permission on f.
 func (e *Emulator) permissionResourceLocked(f *file, account string) map[string]any {
 	a := e.state.Accounts[account]
 	role := e.roleOfLocked(f, account)
@@ -33,8 +33,6 @@ func (e *Emulator) permissionResourceLocked(f *file, account string) map[string]
 	}
 }
 
-// holdersLocked returns every account with access to f, the owner first and
-// the rest by email address.
 func (e *Emulator) holdersLocked(f *file) []string {
 	var holders []string
 	for key := range e.state.Accounts {
@@ -46,8 +44,6 @@ func (e *Emulator) holdersLocked(f *file) []string {
 	return append([]string{f.Owner}, holders...)
 }
 
-// listPermissions is permissions.list: every account's effective
-// permission, inherited ones included. It needs the writer role.
 func (e *Emulator) listPermissions(w http.ResponseWriter, r *http.Request, c *call) {
 	c.name = "drive.permissions.list"
 	fields, err := fieldsOf(r, defaultPermissionList)
@@ -72,9 +68,6 @@ func (e *Emulator) listPermissions(w http.ResponseWriter, r *http.Request, c *ca
 	writeJSON(w, http.StatusOK, selectFields(map[string]any{"kind": "drive#permissionList", "permissions": permissions}, fields))
 }
 
-// createPermission is permissions.create for a user. Asking for access the
-// account already has returns its existing permission unchanged, as Drive
-// does for the owner's inherited permission.
 func (e *Emulator) createPermission(w http.ResponseWriter, r *http.Request, c *call) {
 	c.name = "drive.permissions.create"
 	var request permissionRequest
@@ -113,10 +106,6 @@ func (e *Emulator) createPermission(w http.ResponseWriter, r *http.Request, c *c
 	writeJSON(w, http.StatusOK, selectFields(e.permissionResourceLocked(f, target), fields))
 }
 
-// updatePermission is permissions.update. The owner may change an account's
-// role or offer it ownership with pendingOwner; the pending owner accepts by
-// updating its own permission to role owner with transferOwnership=true,
-// after which the earlier owner is a writer.
 func (e *Emulator) updatePermission(w http.ResponseWriter, r *http.Request, c *call) {
 	c.name = "drive.permissions.update"
 	var request permissionRequest

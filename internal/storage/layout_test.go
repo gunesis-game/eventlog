@@ -1,3 +1,5 @@
+// docs/code/storage.md#layout_testgo
+
 package storage
 
 import (
@@ -31,9 +33,7 @@ func readIdentityFromDisk(t *testing.T, path string, field string) identity.UUID
 	return id
 }
 
-// MD-01, D-060, D-062: the first start creates the device state folder with the
-// device's identity and lock, and the eventlog folder with the log's identity
-// and this device's log; later starts keep both identities.
+// MD-01, D-060, D-062
 func TestLayoutCreatesIdentitiesOnce(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, fastStoreOptions())
@@ -70,8 +70,7 @@ func TestLayoutCreatesIdentitiesOnce(t *testing.T) {
 	}
 }
 
-// MD-02: Losing the device state makes the machine a new device with its own log
-// folder; the log's identity and the earlier device's log are untouched.
+// MD-02
 func TestLostDeviceStateMakesANewDevice(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, fastStoreOptions())
@@ -104,7 +103,7 @@ func TestLostDeviceStateMakesANewDevice(t *testing.T) {
 	}
 }
 
-// MD-02: An unreadable identity fails closed rather than replacing the identity.
+// MD-02
 func TestCorruptIdentityFailsClosed(t *testing.T) {
 	for _, name := range []string{"device/device.json", "eventlog/log.json"} {
 		t.Run(name, func(t *testing.T) {

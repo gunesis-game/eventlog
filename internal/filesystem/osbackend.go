@@ -1,3 +1,5 @@
+// docs/code/filesystem.md#osbackendgo
+
 package filesystem
 
 import (
@@ -12,21 +14,15 @@ import (
 	"time"
 )
 
-// OSBackend stores files in a directory of the local operating system. It
-// keeps one open handle per file and closes it before the file is renamed or
-// removed, which Windows requires. Operations are serialized.
 type OSBackend struct {
 	root string
 
-	mu      sync.Mutex
-	handles map[string]*os.File
-	// readOnly marks handles opened only for reading, because the operating
-	// system refused write access.
+	mu       sync.Mutex
+	handles  map[string]*os.File
 	readOnly map[string]bool
 	locks    map[string]*os.File
 }
 
-// NewOSBackend returns a backend rooted at directory, creating it if absent.
 func NewOSBackend(directory string) (*OSBackend, error) {
 	if err := os.MkdirAll(directory, 0o700); err != nil {
 		return nil, fmt.Errorf("create storage directory %q: %w", directory, err)
@@ -38,9 +34,6 @@ func (b *OSBackend) native(p string) string {
 	return filepath.Join(b.root, filepath.FromSlash(p))
 }
 
-// readHandle returns an open handle for reading an existing file, opening it
-// on first use: for writing too when the operating system permits, otherwise
-// for reading only.
 func (b *OSBackend) readHandle(p string) (*os.File, error) {
 	if f, ok := b.handles[p]; ok {
 		return f, nil
@@ -57,9 +50,6 @@ func (b *OSBackend) readHandle(p string) (*os.File, error) {
 	return f, nil
 }
 
-// writeHandle returns an open handle for writing an existing file, reopening a
-// read-only handle; a refusal is the operating system's fs.ErrPermission. It
-// deliberately avoids O_APPEND: Windows disallows truncating such handles.
 func (b *OSBackend) writeHandle(p string) (*os.File, error) {
 	if f, ok := b.handles[p]; ok && !b.readOnly[p] {
 		return f, nil
@@ -171,7 +161,6 @@ func (b *OSBackend) Sync(p string) error {
 	return f.Sync()
 }
 
-// Replace writes a synced temporary sibling and renames it over p.
 func (b *OSBackend) Replace(p string, data []byte) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -230,8 +219,6 @@ func (b *OSBackend) List(p string) ([]Entry, error) {
 	return listing, nil
 }
 
-// Lock takes the operating-system ownership lock for name, which the
-// operating system releases when the process exits.
 func (b *OSBackend) Lock(name string) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -260,7 +247,6 @@ func (b *OSBackend) Unlock(name string) error {
 	return f.Close()
 }
 
-// Close releases every open handle and lock.
 func (b *OSBackend) Close() error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -276,9 +262,6 @@ func (b *OSBackend) Close() error {
 	return errors.Join(errs...)
 }
 
-// renameWithRetry renames old to new. On Windows a rename over a file that
-// another process (an indexer or virus scanner) briefly holds open fails with
-// access denied, so it is retried for a short bounded time there.
 func renameWithRetry(old, new string) error {
 	err := os.Rename(old, new)
 	for attempt := 0; err != nil && runtime.GOOS == "windows" && attempt < 20; attempt++ {
@@ -288,9 +271,6 @@ func renameWithRetry(old, new string) error {
 	return err
 }
 
-// syncDirectory makes directory entry changes durable where the platform
-// supports syncing a directory handle. Windows does not, and NTFS metadata
-// journaling covers renames, so it is a no-op there.
 func syncDirectory(directory string) error {
 	if runtime.GOOS == "windows" {
 		return nil

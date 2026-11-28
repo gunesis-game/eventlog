@@ -1,3 +1,5 @@
+// docs/code/eventlog.md#publicapi_bench_testgo
+
 package eventlog_test
 
 import (
@@ -10,10 +12,6 @@ import (
 	"github.com/gunesis-game/eventlog"
 )
 
-// The public-API benchmark shares one Config and one process-lifetime
-// runtime across every run in this process, because Config is one-time per
-// process. Its storage directory is left in the system temporary directory:
-// the runtime holds it until the process exits.
 var publicAPI struct {
 	once    sync.Once
 	err     error
@@ -43,8 +41,7 @@ func preparePublicAPI() {
 	publicAPI.invoice, publicAPI.ledger, publicAPI.err = eventlog.PrepareLog[*InvoiceIssued, *Ledger](context.Background(), newBenchmarkInvoice, newBenchmarkLedger)
 }
 
-// B-API03: through the public API only, send a change to an Event and
-// receive its notification.
+// B-API03
 func BenchmarkPublicAppendAndReceive(b *testing.B) {
 	publicAPI.once.Do(preparePublicAPI)
 	if publicAPI.err != nil {

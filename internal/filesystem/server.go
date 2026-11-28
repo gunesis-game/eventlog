@@ -1,3 +1,5 @@
+// docs/code/filesystem.md#servergo
+
 package filesystem
 
 import (
@@ -15,10 +17,6 @@ import (
 	"strings"
 )
 
-// Server exposes a Backend over HTTP on 127.0.0.1, at a random port, to
-// clients presenting its random bearer token. It speaks only HTTP/2 over
-// cleartext TCP with prior knowledge (RFC 9113 section 3.3), so one
-// connection carries every concurrent request (D-055).
 type Server struct {
 	backend  Backend
 	listener net.Listener
@@ -26,7 +24,6 @@ type Server struct {
 	token    string
 }
 
-// Serve starts a server for backend. Close stops it and closes the backend.
 func Serve(backend Backend) (*Server, error) {
 	secret := make([]byte, 32)
 	if _, err := rand.Read(secret); err != nil {
@@ -54,17 +51,14 @@ func Serve(backend Backend) (*Server, error) {
 	return s, nil
 }
 
-// URL returns the server's base URL.
 func (s *Server) URL() string {
 	return "http://" + s.listener.Addr().String()
 }
 
-// Token returns the bearer token clients must present.
 func (s *Server) Token() string {
 	return s.token
 }
 
-// Close stops serving and closes the backend.
 func (s *Server) Close() error {
 	return errors.Join(s.http.Close(), s.backend.Close())
 }
@@ -89,7 +83,6 @@ func requestPath(w http.ResponseWriter, r *http.Request, name string) (string, b
 	return p, true
 }
 
-// writeError maps backend errors to the contract's status codes.
 func writeError(w http.ResponseWriter, err error) {
 	status := http.StatusInternalServerError
 	switch {
@@ -124,8 +117,6 @@ func (s *Server) readFile(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(data)
 }
 
-// parseRange parses "bytes=a-b" (inclusive) into an offset and length; an
-// absent header means the whole file (length -1).
 func parseRange(header string) (int64, int64, error) {
 	if header == "" {
 		return 0, -1, nil

@@ -1,3 +1,5 @@
+// docs/code/drive.md#drive_testgo
+
 package drive_test
 
 import (
@@ -21,8 +23,6 @@ const (
 	editor = "editor@example.com"
 )
 
-// signedIn signs an account in through the emulator and returns a Drive
-// client for it, pointed at the emulator.
 func signedIn(t *testing.T, e *googletest.Emulator, email string) *drive.Client {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "client.json")
@@ -49,9 +49,6 @@ func signedIn(t *testing.T, e *googletest.Emulator, email string) *drive.Client 
 	return drive.New(http.DefaultClient, e.URL(), func(context.Context) (string, error) { return token.AccessToken, nil })
 }
 
-// steppingClock returns a strictly later time on every reading, so files the
-// emulator creates have distinct creation times however coarse the wall
-// clock is; equal times would be ordered by random file ID, as on Drive.
 func steppingClock() func() time.Time {
 	var mu sync.Mutex
 	now := time.Date(2026, 11, 27, 9, 0, 0, 0, time.UTC)
@@ -77,8 +74,7 @@ func emulator(t *testing.T) *googletest.Emulator {
 
 var ctx = context.Background()
 
-// WS-18: Files are created, read whole or in ranges, replaced, renamed, moved,
-// and trashed, with their metadata decoded, sizes included.
+// WS-18
 func TestFileCalls(t *testing.T) {
 	e := emulator(t)
 	d := signedIn(t, e, owner)
@@ -122,8 +118,7 @@ func TestFileCalls(t *testing.T) {
 	}
 }
 
-// WS-12, WS-18: A file moved to the owner's trash remains readable by another account
-// that has access through the shared parent folder.
+// WS-12, WS-18
 func TestTrashedFileRemainsReadableBySharedEditor(t *testing.T) {
 	e := emulator(t)
 	ownerDrive, editorDrive := signedIn(t, e, owner), signedIn(t, e, editor)
@@ -148,7 +143,7 @@ func TestTrashedFileRemainsReadableBySharedEditor(t *testing.T) {
 	}
 }
 
-// WS-18: List follows every page and keeps the requested order.
+// WS-18
 func TestListFollowsPages(t *testing.T) {
 	e := emulator(t)
 	d := signedIn(t, e, owner)
@@ -164,7 +159,7 @@ func TestListFollowsPages(t *testing.T) {
 	}
 }
 
-// WS-18: Drive errors are decoded with their status and reason.
+// WS-18
 func TestErrorsCarryTheReason(t *testing.T) {
 	e := emulator(t)
 	d := signedIn(t, e, owner)
@@ -186,7 +181,7 @@ func TestErrorsCarryTheReason(t *testing.T) {
 	}
 }
 
-// WS-18: The permission calls: sharing, an ownership offer, and its acceptance.
+// WS-18
 func TestPermissionCalls(t *testing.T) {
 	e := emulator(t)
 	ownerDrive, editorDrive := signedIn(t, e, owner), signedIn(t, e, editor)

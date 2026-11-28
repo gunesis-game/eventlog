@@ -1,3 +1,5 @@
+// docs/code/eventlog.md#benchmark_testgo
+
 package eventlog
 
 import (
@@ -11,17 +13,8 @@ import (
 	"github.com/gunesis-game/eventlog/internal/storage"
 )
 
-// Representative smoke benchmarks for the approved catalogue in
-// docs/project/benchmarks.md. Each checks the correctness of its workload;
-// they are not the full workload/profile protocol and carry no numeric
-// targets (D-040).
-
-// benchmarkWait bounds every wait, so a lost notification or commit fails
-// the benchmark instead of hanging it.
 const benchmarkWait = time.Minute
 
-// openBenchmarkRuntime opens a runtime on a fresh directory and closes it
-// (test-only) when the benchmark ends.
 func openBenchmarkRuntime(b *testing.B) *logRuntime {
 	b.Helper()
 	dir := b.TempDir()
@@ -36,7 +29,6 @@ func openBenchmarkRuntime(b *testing.B) *logRuntime {
 	return rt
 }
 
-// receiveAmount waits for the next notification and checks it carries amount.
 func receiveAmount(b *testing.B, channel *Orders, amount int64) {
 	b.Helper()
 	select {
@@ -53,8 +45,6 @@ func receiveAmount(b *testing.B, channel *Orders, amount int64) {
 	}
 }
 
-// writeBenchmarkHistory commits size occurrences of one Order, with amounts
-// 0 to size-1, directly to a store in dir.
 func writeBenchmarkHistory(b *testing.B, dir string, size int) {
 	b.Helper()
 	setup, err := storage.Open(dir, storage.DefaultOptions())
@@ -82,8 +72,7 @@ func writeBenchmarkHistory(b *testing.B, dir string, size int) {
 	}
 }
 
-// B-R01: initial replay of a committed history of 1,000 occurrences through
-// one Channel Reader, in order.
+// B-R01
 func BenchmarkReplayDelivery(b *testing.B) {
 	const history = 1000
 	dir := b.TempDir()
@@ -105,9 +94,7 @@ func BenchmarkReplayDelivery(b *testing.B) {
 	}
 }
 
-// B-L01: append individual Events through transactions on one Channel. Each
-// operation sends 64 changes, one per transaction, and waits until all are
-// committed; consecutive sends may share a group commit.
+// B-L01
 func BenchmarkAppendEvent(b *testing.B) {
 	const perOperation = 64
 	rt := openBenchmarkRuntime(b)
@@ -122,13 +109,10 @@ func BenchmarkAppendEvent(b *testing.B) {
 			amount++
 			setAmount(event, amount)
 		}
-		// Each transaction changes the amount, so each commits one occurrence.
 		waitStoreCommitted(b, rt, channel.id(), uint64(amount))
 	}
 }
 
-// waitStoreCommitted waits until the store has committed want occurrences of
-// the Channel, waking on each commit.
 func waitStoreCommitted(b *testing.B, rt *logRuntime, channelID identity.UUID, want uint64) {
 	b.Helper()
 	timeout := time.After(benchmarkWait)
@@ -145,8 +129,7 @@ func waitStoreCommitted(b *testing.B, rt *logRuntime, channelID identity.UUID, w
 	}
 }
 
-// B-N01: successful live notification delivery, from sending a change until
-// its notification is received.
+// B-N01
 func BenchmarkNotificationDelivery(b *testing.B) {
 	rt := openBenchmarkRuntime(b)
 	event, channel, err := prepareInRuntime[*OrderPlaced, *Orders](b.Context(), rt, placedFactory(testUUID(2)), ordersFactory(testUUID(1)))
@@ -162,9 +145,7 @@ func BenchmarkNotificationDelivery(b *testing.B) {
 	}
 }
 
-// B-RT03: eight concurrent PrepareLog calls on one shared runtime, each for
-// its own Order on the same Channel. The first round creates the live
-// instances; later rounds reuse them.
+// B-RT03
 func BenchmarkConcurrentPrepare(b *testing.B) {
 	const callers = 8
 	rt := openBenchmarkRuntime(b)
@@ -199,7 +180,6 @@ func BenchmarkConcurrentPrepare(b *testing.B) {
 	}
 }
 
-// prepareBenchmarkCaller prepares caller i's Order and records the result.
 func prepareBenchmarkCaller(b *testing.B, rt *logRuntime, i int, wg *sync.WaitGroup, events []*OrderPlaced, channels []*Orders, errs []error) {
 	defer wg.Done()
 	events[i], channels[i], errs[i] = prepareInRuntime[*OrderPlaced, *Orders](b.Context(), rt, placedFactory(testUUID(byte(10+i))), ordersFactory(testUUID(1)))

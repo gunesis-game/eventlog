@@ -44,6 +44,10 @@ jobs:
         shell: bash
         run: bash scripts/check-test-ids.sh
 
+      - name: Comments
+        if: runner.os == 'Linux'
+        run: go run ./scripts/checkcomments
+
       - name: Test
         shell: bash
         run: scripts/go-test-verbose.sh "Tests (${{ runner.os }})"

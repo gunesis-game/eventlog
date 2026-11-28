@@ -1,3 +1,5 @@
+// docs/code/googletest.md#drive_testgo
+
 package googletest
 
 import (
@@ -12,7 +14,7 @@ import (
 	"github.com/gunesis-game/eventlog/internal/drive"
 )
 
-// WS-20: The creating account owns a file, with its size and parent.
+// WS-20
 func TestCreatorOwnsFiles(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	_, editorDrive, _, folder := sharedFolder(t, e)
@@ -26,8 +28,7 @@ func TestCreatorOwnsFiles(t *testing.T) {
 	}
 }
 
-// WS-20: A folder that is not shared with an account is not found, nor is anything
-// in it, and listing it finds nothing.
+// WS-20
 func TestUnsharedFolderIsNotFound(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	ownerDrive, _, _, folder := sharedFolder(t, e)
@@ -45,7 +46,7 @@ func TestUnsharedFolderIsNotFound(t *testing.T) {
 	}
 }
 
-// WS-20: A Viewer reads the folder's files but is refused every write.
+// WS-20
 func TestViewerIsRefusedWrites(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	ownerDrive, _, viewerDrive, folder := sharedFolder(t, e)
@@ -65,9 +66,7 @@ func TestViewerIsRefusedWrites(t *testing.T) {
 	}
 }
 
-// WS-20: Roles are inherited from the folder: an Editor changes the owner's files
-// in it, and the folder's owner holds writer on files the Editor creates
-// there.
+// WS-20
 func TestRolesAreInheritedFromTheFolder(t *testing.T) {
 	clock := newTestClock()
 	e := startEmulator(t, t.TempDir(), Options{Now: clock.Now})
@@ -77,7 +76,7 @@ func TestRolesAreInheritedFromTheFolder(t *testing.T) {
 		t.Fatal(err)
 	}
 	ownerFile := mustCreate(t, ownerDrive, "manifest.json", devices.ID, []byte("owner"))
-	clock.Advance(time.Millisecond) // distinct creation times, so the listing order is fixed
+	clock.Advance(time.Millisecond)
 	editorFile := mustCreate(t, editorDrive, "segment-1", devices.ID, []byte("editor"))
 	if _, err := editorDrive.UpdateContent(ctx, ownerFile, []byte("edited")); err != nil {
 		t.Fatalf("editor upload to the owner's file: %v", err)
@@ -94,8 +93,7 @@ func TestRolesAreInheritedFromTheFolder(t *testing.T) {
 	}
 }
 
-// WS-20: Reads take a byte range: a range past the end is cut to the end, and one
-// starting past it is refused with 416; a folder has no content.
+// WS-20
 func TestRangedReads(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	ownerDrive, _, _, folder := sharedFolder(t, e)
@@ -114,7 +112,7 @@ func TestRangedReads(t *testing.T) {
 	expectDriveError(t, "download a folder", err, http.StatusForbidden, "fileNotDownloadable")
 }
 
-// WS-20: Content is always uploaded whole: an upload replaces all of it.
+// WS-20
 func TestUploadsReplaceTheWholeContent(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	_, editorDrive, _, folder := sharedFolder(t, e)
@@ -131,8 +129,7 @@ func TestUploadsReplaceTheWholeContent(t *testing.T) {
 	}
 }
 
-// WS-20: A file is renamed and moved with addParents and removeParents; writing
-// parents directly, which no correct client does, is refused.
+// WS-20
 func TestRenameAndMove(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	_, editorDrive, _, folder := sharedFolder(t, e)
@@ -160,8 +157,7 @@ func TestRenameAndMove(t *testing.T) {
 	}
 }
 
-// WS-20: Trashed files stay readable by ID and are listed unless the query asks
-// for trashed = false; only the owner may trash.
+// WS-20
 func TestTrashedFilesStayReadableByID(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	ownerDrive, editorDrive, _, folder := sharedFolder(t, e)
@@ -194,9 +190,7 @@ func TestTrashedFilesStayReadableByID(t *testing.T) {
 	}
 }
 
-// WS-20: The folder is found by its tag and its owner, whose address compares
-// without regard to case, the oldest first; others' folders with the same
-// tag are not.
+// WS-20
 func TestFolderFoundByTagAndOwner(t *testing.T) {
 	clock := newTestClock()
 	e := startEmulator(t, t.TempDir(), Options{Now: clock.Now})
@@ -223,15 +217,12 @@ func TestFolderFoundByTagAndOwner(t *testing.T) {
 	}
 }
 
-// WS-20: A listing larger than the page size spans pages, which the client
-// follows; an unsupported query is refused.
+// WS-20
 func TestListingPagesAndRefusals(t *testing.T) {
 	clock := newTestClock()
 	e := startEmulator(t, t.TempDir(), Options{MaxPageSize: 2, Now: clock.Now})
 	ownerDrive, _, _, folder := sharedFolder(t, e)
 	for i := 0; i < 5; i++ {
-		// Distinct creation times: on a coarse wall clock, files created in one
-		// tick tie and are ordered by their random IDs, as on Drive.
 		clock.Advance(time.Millisecond)
 		mustCreate(t, ownerDrive, fmt.Sprintf("file-%d", i), folder, nil)
 	}
@@ -249,8 +240,7 @@ func TestListingPagesAndRefusals(t *testing.T) {
 	}
 }
 
-// WS-20: Content larger than a simple upload allows is refused by the client
-// before it is sent.
+// WS-20
 func TestLargeContentNeedsResumableUpload(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	ownerDrive, _, _, folder := sharedFolder(t, e)

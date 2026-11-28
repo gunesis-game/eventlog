@@ -1,11 +1,5 @@
-// Package firebase is a client of Firebase Authentication and the Firebase
-// Realtime Database REST API, written from Firebase's reference
-// (firebase.google.com/docs/reference/rest/auth and
-// firebase.google.com/docs/reference/rest/database): exchanging a Google ID
-// token for a Firebase one and refreshing it, reading and writing database
-// locations, and streaming their changes as server-sent events. It knows
-// nothing of eventlog's storage. Its addresses are Firebase's unless given
-// others, as tests give the emulator's.
+// docs/code/firebase.md#firebasego
+
 package firebase
 
 import (
@@ -23,14 +17,11 @@ import (
 	"time"
 )
 
-// Firebase's documented addresses for Authentication.
 const (
 	DefaultIdentityToolkitURL = "https://identitytoolkit.googleapis.com"
 	DefaultSecureTokenURL     = "https://securetoken.googleapis.com"
 )
 
-// Auth calls Firebase Authentication for one project, identified by its web
-// API key.
 type Auth struct {
 	http        *http.Client
 	apiKey      string
@@ -38,8 +29,6 @@ type Auth struct {
 	tokenURL    string
 }
 
-// NewAuth returns an Authentication client for the project of apiKey,
-// calling identityURL and tokenURL, Firebase's when empty.
 func NewAuth(h *http.Client, apiKey, identityURL, tokenURL string) *Auth {
 	if identityURL == "" {
 		identityURL = DefaultIdentityToolkitURL
@@ -50,8 +39,6 @@ func NewAuth(h *http.Client, apiKey, identityURL, tokenURL string) *Auth {
 	return &Auth{http: h, apiKey: apiKey, identityURL: strings.TrimSuffix(identityURL, "/"), tokenURL: strings.TrimSuffix(tokenURL, "/")}
 }
 
-// Session is a Firebase sign-in: the user's ID in the project, an ID token
-// for database requests, and the refresh token that renews it.
 type Session struct {
 	UID          string
 	Email        string
@@ -60,8 +47,6 @@ type Session struct {
 	Expiry       time.Time
 }
 
-// AuthError is an error response of Firebase Authentication, whose message
-// starts with an error code such as INVALID_REFRESH_TOKEN.
 type AuthError struct {
 	Status  int
 	Message string
@@ -71,15 +56,11 @@ func (e *AuthError) Error() string {
 	return fmt.Sprintf("firebase auth: %d %s", e.Status, e.Message)
 }
 
-// Code returns the error code the message starts with.
 func (e *AuthError) Code() string {
 	code, _, _ := strings.Cut(e.Message, " ")
 	return code
 }
 
-// SignInWithGoogle exchanges a Google ID token for a Firebase session with
-// accounts:signInWithIdp. The account is recorded in the project on its first
-// sign-in.
 func (a *Auth) SignInWithGoogle(ctx context.Context, googleIDToken string) (Session, error) {
 	body, err := json.Marshal(map[string]any{
 		"requestUri":        "http://localhost",
@@ -107,7 +88,6 @@ func (a *Auth) SignInWithGoogle(ctx context.Context, googleIDToken string) (Sess
 	return Session{UID: response.LocalID, Email: response.Email, IDToken: response.IDToken, RefreshToken: response.RefreshToken, Expiry: expiry}, nil
 }
 
-// Refresh exchanges a session's refresh token for a new ID token.
 func (a *Auth) Refresh(ctx context.Context, s Session) (Session, error) {
 	body := url.Values{"grant_type": {"refresh_token"}, "refresh_token": {s.RefreshToken}}.Encode()
 	var response struct {
@@ -165,20 +145,15 @@ func (a *Auth) post(ctx context.Context, address, contentType string, body []byt
 	return nil
 }
 
-// Database calls one Realtime Database through its REST API.
 type Database struct {
 	http *http.Client
 	url  string
 }
 
-// NewDatabase returns a client of the database at databaseURL, as the
-// Firebase console shows it, such as https://<name>.firebaseio.com.
 func NewDatabase(h *http.Client, databaseURL string) *Database {
 	return &Database{http: h, url: strings.TrimSuffix(databaseURL, "/")}
 }
 
-// DatabaseError is an error response of the database, such as 401
-// "Permission denied" when the security rules refuse a request.
 type DatabaseError struct {
 	Status  int
 	Message string
@@ -188,13 +163,10 @@ func (e *DatabaseError) Error() string {
 	return fmt.Sprintf("firebase database: %d %s", e.Status, e.Message)
 }
 
-// Unavailable reports the database answering 503, temporarily unavailable.
 func (e *DatabaseError) Unavailable() bool {
 	return e.Status == http.StatusServiceUnavailable
 }
 
-// address returns the REST address of a location: its path with .json,
-// authorized by idToken when not empty.
 func (d *Database) address(path, idToken string, query url.Values) string {
 	if query == nil {
 		query = url.Values{}
@@ -244,39 +216,28 @@ func (d *Database) call(ctx context.Context, method, path, idToken string, query
 
 var silent = url.Values{"print": {"silent"}}
 
-// Get reads a location into out; a location with no data reads as JSON
-// null.
 func (d *Database) Get(ctx context.Context, path, idToken string, out any) error {
 	return d.call(ctx, http.MethodGet, path, idToken, nil, nil, out)
 }
 
-// Put replaces a location's data with value.
 func (d *Database) Put(ctx context.Context, path, idToken string, value any) error {
 	return d.call(ctx, http.MethodPut, path, idToken, silent, value, nil)
 }
 
-// Patch replaces the named children of a location, leaving the others;
-// a key may be a path below the location.
 func (d *Database) Patch(ctx context.Context, path, idToken string, children map[string]any) error {
 	return d.call(ctx, http.MethodPatch, path, idToken, silent, children, nil)
 }
 
-// Delete removes a location's data.
 func (d *Database) Delete(ctx context.Context, path, idToken string) error {
 	return d.call(ctx, http.MethodDelete, path, idToken, silent, nil, nil)
 }
 
-// Event is one change of a streamed location. For put, the data at Path,
-// relative to the streamed location, is replaced by Data; for patch, each
-// key of Data replaces that child at Path. Cancel and AuthRevoked end the
-// stream: the rules no longer allow the read, or the ID token has expired.
 type Event struct {
 	Type string
 	Path string
 	Data json.RawMessage
 }
 
-// Event types of a stream.
 const (
 	Put         = "put"
 	Patch       = "patch"
@@ -284,16 +245,12 @@ const (
 	AuthRevoked = "auth_revoked"
 )
 
-// Stream is an open stream of a location's changes.
 type Stream struct {
 	body   io.ReadCloser
 	reader *bufio.Reader
 	ended  bool
 }
 
-// Stream opens a stream of a location: an HTTP GET with Accept:
-// text/event-stream, following the redirect to the server holding the data.
-// Its first event is a put of the location's whole data at "/".
 func (d *Database) Stream(ctx context.Context, path, idToken string) (*Stream, error) {
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, d.address(path, idToken, nil), nil)
 	if err != nil {
@@ -316,8 +273,6 @@ func (d *Database) Stream(ctx context.Context, path, idToken string) (*Stream, e
 	return &Stream{body: response.Body, reader: bufio.NewReader(response.Body)}, nil
 }
 
-// Next returns the stream's next event, skipping keep-alive. After cancel or
-// auth_revoked, and when the connection ends, it returns io.EOF.
 func (s *Stream) Next() (Event, error) {
 	for !s.ended {
 		name, data, err := s.readEvent()
@@ -349,8 +304,6 @@ func (s *Stream) Next() (Event, error) {
 	return Event{}, io.EOF
 }
 
-// readEvent reads one server-sent event: its event line and data lines, up
-// to the blank line that ends it.
 func (s *Stream) readEvent() (name, data string, err error) {
 	var lines []string
 	for {
@@ -375,7 +328,6 @@ func (s *Stream) readEvent() (name, data string, err error) {
 	}
 }
 
-// Close closes the stream's connection.
 func (s *Stream) Close() error {
 	return s.body.Close()
 }

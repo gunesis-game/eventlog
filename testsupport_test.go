@@ -1,3 +1,5 @@
+// docs/code/eventlog.md#testsupport_testgo
+
 package eventlog
 
 import (
@@ -14,9 +16,6 @@ import (
 	"github.com/gunesis-game/eventlog/internal/identity"
 	"github.com/gunesis-game/eventlog/internal/storage"
 )
-
-// Consumer-style test types: named UUID identity types, primitives, named
-// primitives, and nullable fields, mirroring how library consumers define them.
 
 type OrderID [16]byte
 type CustomerID [16]byte
@@ -114,7 +113,6 @@ func fastPolicy() runtimePolicy {
 	return policy
 }
 
-// openTestRuntime opens a runtime on dir and closes it (test-only) at cleanup.
 func openTestRuntime(t *testing.T, dir string, options storage.Options, policy runtimePolicy) *logRuntime {
 	t.Helper()
 	rt, err := openLogRuntime(dir, options, policy)
@@ -137,8 +135,6 @@ func prepareOrder(t *testing.T, rt *logRuntime, channelID CustomerID, orderID Or
 	return event, channel
 }
 
-// gate blocks the Channel's transaction processor until released, so a test
-// can queue transactions that are then applied together in one batch.
 func gate(event Event) (release func()) {
 	opened := make(chan struct{})
 	event.Transaction() <- func() error {
@@ -157,7 +153,6 @@ func setAmount(event *OrderPlaced, amount int64) {
 	}
 }
 
-// waitCommitted waits until the store holds n committed Event occurrences.
 func waitCommitted(t *testing.T, rt *logRuntime, n int) {
 	t.Helper()
 	deadline := time.Now().Add(testWait)
@@ -170,8 +165,6 @@ func waitCommitted(t *testing.T, rt *logRuntime, n int) {
 	t.Fatalf("timed out waiting for %d committed occurrences (have %d)", n, committedCount(rt))
 }
 
-// runtimeDirectories maps each test runtime to its storage directory, so tests
-// can inspect the persisted records.
 var runtimeDirectories sync.Map
 
 func committedCount(rt *logRuntime) int {
@@ -183,8 +176,6 @@ func runtimeDirectory(rt *logRuntime) string {
 	return dir.(string)
 }
 
-// deviceLogDir returns the log folder of the device whose state is in the
-// storage directory dir, or "" before the device has an identity.
 func deviceLogDir(dir string) string {
 	raw, err := os.ReadFile(filepath.Join(dir, "device", "device.json"))
 	if err != nil {
@@ -199,8 +190,6 @@ func deviceLogDir(dir string) string {
 	return filepath.Join(dir, "eventlog", "devices", device.DeviceID)
 }
 
-// persistedRecords decodes every complete record in the device's segments,
-// in segment order. A trailing line still being written is skipped.
 func persistedRecords(dir string) []map[string]any {
 	paths, _ := filepath.Glob(filepath.Join(deviceLogDir(dir), "segments", "segment-*.ndjson"))
 	sort.Strings(paths)
@@ -230,8 +219,6 @@ func countRecords(dir, kind string) int {
 	return count
 }
 
-// lastChannelFields returns the JSON fields of the last Channel record written
-// for channelID.
 func lastChannelFields(rt *logRuntime, channelID identity.UUID) string {
 	fields := ""
 	for _, decoded := range persistedRecords(runtimeDirectory(rt)) {
@@ -243,8 +230,6 @@ func lastChannelFields(rt *logRuntime, channelID identity.UUID) string {
 	return fields
 }
 
-// read runs fn inside a transaction, the race-free way to read live fields,
-// and waits for it to finish.
 func read(event Event, fn func()) {
 	done := make(chan struct{})
 	event.Transaction() <- func() error {
@@ -311,8 +296,6 @@ func (c *Orders) id() identity.UUID {
 	return id
 }
 
-// waitPending waits until intake has moved n sends into the Channel's pending
-// queue, so a released gate sees them all as one batch.
 func waitPending(t *testing.T, rt *logRuntime, channel *Orders, n int) {
 	t.Helper()
 	rt.mu.Lock()

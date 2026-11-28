@@ -1,3 +1,5 @@
+// docs/code/googletest.md#rtdbgo
+
 package googletest
 
 import (
@@ -12,15 +14,10 @@ import (
 	"time"
 )
 
-// databasePrefix is where the Realtime Database is served; the database URL
-// the settings file names is the emulator's address followed by it.
 const databasePrefix = "/rtdb"
 
-// streamBuffer is how many events a stream may fall behind before the
-// emulator drops it, as a server drops a client that does not keep up.
 const streamBuffer = 256
 
-// stream is one open server-sent event stream of a database location.
 type stream struct {
 	path    []string
 	claims  *idClaims
@@ -29,7 +26,6 @@ type stream struct {
 	once    sync.Once
 }
 
-// streamEvent is one event of a stream; a final event ends the stream.
 type streamEvent struct {
 	name  string
 	data  any
@@ -40,10 +36,6 @@ func (s *stream) drop() {
 	s.once.Do(func() { close(s.dropped) })
 }
 
-// InstallRules installs eventlog's published security rules with the
-// owner's address filled in, as the owner pastes them into the Firebase
-// console. Until then the database refuses every request, as a new
-// database's locked mode does.
 func (e *Emulator) InstallRules(owner string) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -51,9 +43,6 @@ func (e *Emulator) InstallRules(owner string) {
 	e.saveLocked()
 }
 
-// SwitchOffDatabase switches the database off, as Firebase does when the
-// free plan's monthly limits are exceeded: open streams are dropped and every
-// request is refused until SwitchOnDatabase.
 func (e *Emulator) SwitchOffDatabase() {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -64,8 +53,6 @@ func (e *Emulator) SwitchOffDatabase() {
 	}
 }
 
-// SwitchOnDatabase switches the database on again, as at the start of a new
-// month.
 func (e *Emulator) SwitchOnDatabase() {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -73,8 +60,6 @@ func (e *Emulator) SwitchOnDatabase() {
 	e.saveLocked()
 }
 
-// DropStreams drops every open stream without an event, as a lost network
-// connection does.
 func (e *Emulator) DropStreams() {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -83,15 +68,12 @@ func (e *Emulator) DropStreams() {
 	}
 }
 
-// OpenStreams returns how many streams are open.
 func (e *Emulator) OpenStreams() int {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	return len(e.streams)
 }
 
-// Database returns the value stored at a database path such as
-// "eventlog/<logID>/devices", or nil.
 func (e *Emulator) Database(path string) any {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -112,9 +94,6 @@ func databaseError(w http.ResponseWriter, status int, message string) {
 	writeJSON(w, status, map[string]string{"error": message})
 }
 
-// databaseRequest serves the Realtime Database's REST interface: GET, PUT,
-// PATCH, and DELETE of a location's JSON, and a GET with Accept:
-// text/event-stream for a stream of its changes.
 func (e *Emulator) databaseRequest(w http.ResponseWriter, r *http.Request) {
 	streaming := r.Method == http.MethodGet && strings.Contains(r.Header.Get("Accept"), "text/event-stream")
 	c := named(r, "rtdb."+strings.ToLower(r.Method))
@@ -129,7 +108,6 @@ func (e *Emulator) databaseRequest(w http.ResponseWriter, r *http.Request) {
 	path := splitPath(location)
 	query := r.URL.Query()
 	if streaming && query.Get("ns") == "" {
-		// Streams are redirected to the server holding the data.
 		e.mu.Lock()
 		query.Set("ns", e.state.Firebase.ProjectID)
 		e.mu.Unlock()
@@ -231,8 +209,6 @@ func (e *Emulator) databaseRequest(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, body)
 }
 
-// writeLocked applies writes, each a value for a path below path, saves the
-// database, and sends each stream whose location changed its event.
 func (e *Emulator) writeLocked(path []string, writes map[string]any, patch bool) {
 	before := e.database
 	root := e.database
@@ -263,8 +239,6 @@ func (e *Emulator) writeLocked(path []string, writes map[string]any, patch bool)
 	}
 }
 
-// sendLocked queues an event for a stream, dropping the stream when it has
-// fallen too far behind.
 func (e *Emulator) sendLocked(s *stream, event streamEvent) {
 	select {
 	case s.events <- event:
@@ -273,10 +247,6 @@ func (e *Emulator) sendLocked(s *stream, event streamEvent) {
 	}
 }
 
-// serveStream sends a stream's events: first a put of the location's whole
-// value, then its changes, with keep-alive while idle. When the sign-in
-// expires it sends auth_revoked, and when the rules stop allowing the read,
-// cancel; either ends the stream.
 func (e *Emulator) serveStream(w http.ResponseWriter, r *http.Request, s *stream, initial any) {
 	defer func() {
 		e.mu.Lock()
@@ -331,37 +301,18 @@ func (e *Emulator) serveStream(w http.ResponseWriter, r *http.Request, s *stream
 	}
 }
 
-// The security rules (D-066), as published for the owner to install:
-//
-//	/eventlog/{logID}/members              read, write: the owner
-//	/eventlog/{logID}/members/{emailKey}   read: that account
-//	/eventlog/{logID}/requests             read: the owner
-//	/eventlog/{logID}/requests/{emailKey}  write: that account
-//	/eventlog/{logID}/devices              read: the owner and members
-//	/eventlog/{logID}/devices/{uid}        write: the owner or a writer
-//	                                       member signed in as that uid
-//
-// emailKey is the lowercased address with "." replaced by ",". As in
-// Firebase, a grant at a location covers everything below it, and nothing
-// is allowed that no rule grants.
-
 func emailKey(email string) string {
 	return strings.ReplaceAll(strings.ToLower(email), ".", ",")
 }
 
-// canReadLocked reports whether the rules let the signed-in account read
-// path.
 func (e *Emulator) canReadLocked(path []string, claims *idClaims) bool {
 	return e.grantedLocked(path, claims, e.readRuleLocked)
 }
 
-// canWriteLocked reports whether the rules let the signed-in account write
-// path.
 func (e *Emulator) canWriteLocked(path []string, claims *idClaims) bool {
 	return e.grantedLocked(path, claims, e.writeRuleLocked)
 }
 
-// grantedLocked reports whether a rule grants access at path or above it.
 func (e *Emulator) grantedLocked(path []string, claims *idClaims, rule func([]string, *idClaims) bool) bool {
 	if claims == nil || e.state.Firebase.RulesOwner == "" || e.state.Firebase.Off {
 		return false
@@ -378,7 +329,6 @@ func (e *Emulator) isOwner(claims *idClaims) bool {
 	return claims.Email == e.state.Firebase.RulesOwner
 }
 
-// memberRoleLocked returns the account's role in a log's members list.
 func (e *Emulator) memberRoleLocked(logID string, claims *idClaims) string {
 	role, _ := valueAt(e.database, []string{"eventlog", logID, "members", emailKey(claims.Email)}).(string)
 	return role
@@ -420,12 +370,10 @@ func hasPrefix(path, prefix []string) bool {
 	return len(path) >= len(prefix) && slices.Equal(path[:len(prefix)], prefix)
 }
 
-// relative returns path below base as a stream event path such as "/a/b".
 func relative(path, base []string) string {
 	return "/" + strings.Join(path[len(base):], "/")
 }
 
-// valueAt returns the value at path in a JSON tree, or nil.
 func valueAt(root any, path []string) any {
 	for _, segment := range path {
 		children, ok := root.(map[string]any)
@@ -437,10 +385,6 @@ func valueAt(root any, path []string) any {
 	return root
 }
 
-// setAt returns a tree with value at path, copying only the objects along
-// the path so earlier trees stay unchanged. A nil value removes the path,
-// and objects left empty are removed, as the database keeps no empty
-// objects.
 func setAt(root any, path []string, value any) any {
 	if len(path) == 0 {
 		return value
@@ -461,7 +405,6 @@ func setAt(root any, path []string, value any) any {
 	return copied
 }
 
-// normalize removes nulls and empty objects from a written value.
 func normalize(value any) any {
 	children, ok := value.(map[string]any)
 	if !ok {

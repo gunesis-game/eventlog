@@ -1,3 +1,5 @@
+// docs/code/eventlog.md#configgo
+
 package eventlog
 
 import (
@@ -9,14 +11,10 @@ import (
 )
 
 var (
-	// ErrConfigAlreadySet is returned by Config after configuration has
-	// already succeeded.
-	ErrConfigAlreadySet = errors.New("eventlog: configuration already set")
-	// ErrConfigNotInitialized is returned by PrepareLog before Config succeeds.
+	ErrConfigAlreadySet     = errors.New("eventlog: configuration already set")
 	ErrConfigNotInitialized = errors.New("eventlog: configuration not initialized")
 )
 
-// Option is one configuration setting passed to Config.
 type Option interface {
 	applyTo(settings *configSettings) error
 }
@@ -26,15 +24,10 @@ type configSettings struct {
 	storageSet       bool
 }
 
-// Storage selects where the log is stored. Local is the only storage
-// implemented.
 type Storage interface {
 	resolve() (string, error)
 }
 
-// Local stores the log in a directory on this device. A relative Directory is
-// resolved against the working directory and lexically cleaned when Config
-// runs. Config does not create the directory; PrepareLog does.
 type Local struct {
 	Directory string
 }
@@ -57,7 +50,6 @@ type storageOption struct {
 	storage Storage
 }
 
-// WithStorage sets the required storage.
 func WithStorage(storage Storage) Option {
 	return storageOption{storage: storage}
 }
@@ -83,8 +75,6 @@ var processConfig struct {
 	settings *configSettings
 }
 
-// Config sets the process-wide eventlog configuration exactly once. It
-// validates every option before publishing; a failed Config may be retried.
 func Config(options ...Option) error {
 	processConfig.mu.Lock()
 	defer processConfig.mu.Unlock()

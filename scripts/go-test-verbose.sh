@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-# Runs `go test -v` with the given extra arguments over every package, keeps
-# the full verbose output in the job log, and reports the passed, failed, and
-# skipped test counts, with the name of every skipped and failed test, as a
-# GitHub Actions notice. The notice appears on the run's summary page and in
-# its check-run annotations, which are readable without opening the log.
-# Exits with go test's status.
+# docs/code/scripts.md#go-test-verbosesh
 set -u
 
 label="$1"

@@ -1,6 +1,7 @@
+// docs/code/fieldschema.md#typekeygo
+
 package fieldschema
 
-// TypeKey identifies a concrete Go type by reflected package path and name.
 type TypeKey struct {
 	PackagePath string
 	Name        string

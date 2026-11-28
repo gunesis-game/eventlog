@@ -1,3 +1,5 @@
+// docs/code/googletest.md#oauth_testgo
+
 package googletest
 
 import (
@@ -11,9 +13,7 @@ import (
 	"github.com/gunesis-game/eventlog/internal/googleauth"
 )
 
-// WS-20: The browser step redirects to the loopback address with a code and the
-// state; the code is exchanged once for an access token and, as for every
-// installed app, a refresh token; the access token makes Drive calls.
+// WS-20
 func TestSignInIssuesTokens(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	e.AddTestUser(owner)
@@ -44,8 +44,7 @@ func TestSignInIssuesTokens(t *testing.T) {
 	}
 }
 
-// WS-20: Only test users may sign in; any other account is sent back with
-// access_denied.
+// WS-20
 func TestSignInRefusesAccountsNotListedAsTestUsers(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	e.AddAccount(stranger)
@@ -59,9 +58,7 @@ func TestSignInRefusesAccountsNotListedAsTestUsers(t *testing.T) {
 	}
 }
 
-// WS-20: A code exchange is refused for a wrong client secret, another redirect
-// address, or a wrong PKCE verifier; these are requests no correct client
-// sends, so they are made raw.
+// WS-20
 func TestCodeExchangeChecksTheRequest(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	e.AddTestUser(owner)
@@ -90,8 +87,7 @@ func TestCodeExchangeChecksTheRequest(t *testing.T) {
 	}
 }
 
-// WS-20: An access token lasts an hour, after which Drive refuses it with 401
-// authError and a refresh issues a new one.
+// WS-20
 func TestAccessTokenExpiresAfterAnHour(t *testing.T) {
 	clock := newTestClock()
 	e := startEmulator(t, t.TempDir(), Options{Now: clock.Now})
@@ -114,8 +110,7 @@ func TestAccessTokenExpiresAfterAnHour(t *testing.T) {
 	}
 }
 
-// WS-20: In Testing status a refresh token expires seven days after consent, and a
-// new sign-in is needed.
+// WS-20
 func TestRefreshTokenExpiresSevenDaysAfterConsent(t *testing.T) {
 	clock := newTestClock()
 	e := startEmulator(t, t.TempDir(), Options{Now: clock.Now})
@@ -135,9 +130,7 @@ func TestRefreshTokenExpiresSevenDaysAfterConsent(t *testing.T) {
 	}
 }
 
-// WS-20: Every Drive call needs the full drive scope; a token for drive.file alone
-// is refused, as the feasibility check found, and an unknown token is not
-// authenticated.
+// WS-20
 func TestDriveNeedsTheFullDriveScope(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	e.AddTestUser(owner)

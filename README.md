@@ -47,6 +47,7 @@ Read only the documents your task needs. A review of code, commits, or the proje
 | How is performance measured (workload IDs such as `B-L01`)? | [benchmarks.md](docs/project/benchmarks.md), with policy in [performance-strategy.md](docs/project/performance-strategy.md) |
 | Commands, CI workflows, last observed results | [commands.md](docs/project/commands.md) |
 | Coding, testing, performance, and Git standards | [docs/standards/](docs/standards/README.md) |
+| How a particular code file works, and why (what comments would have said) | [docs/code/](docs/code/), one document per package; subordinate to architecture.md |
 | Background research behind a decision | [docs/research/](docs/research/) |
 
 ## Making changes
@@ -66,7 +67,7 @@ This section is the complete list of what applies to a change. It covers decidin
 ### While you work
 
 - **Work on `main` only** (see the rule at the top). One coherent change per commit; no force-pushes or history rewrites ([Git workflow](docs/standards/git-workflow.md#project-policy)).
-- **Follow the [coding standard](docs/standards/coding.md),** in particular one primary code unit per file, with the file named after it.
+- **Follow the [coding standard](docs/standards/coding.md),** in particular one primary code unit per file, with the file named after it, and [no comments in code](docs/standards/coding.md#comments): explanations go in the code notes under `docs/code/` or the owning specification, and the code carries only a reference to them.
 - **Tests live beside the code they test.** Fault injection and other test controls stay unexported. No automated test or benchmark calls real Google services; use `internal/googletest`.
 
 ### What must change with the code
@@ -81,6 +82,7 @@ Tests, acceptance scenarios, benchmarks, and specifications grow with the code. 
    - Web-storage benchmarks run against `internal/googletest` and report Google calls and bytes per operation ([performance-strategy.md](docs/project/performance-strategy.md#environments)).
    - Benchmarks are informational. Do not add numeric performance or memory targets or CI performance gates; they need an approved decision.
 4. **Specifications:** update the owning document from [Where truth lives](#where-truth-lives). Update [commands.md](docs/project/commands.md) when commands or CI change. State each fact in one place and link to it from elsewhere.
+5. **Code notes:** update the file's section in [docs/code/](docs/code/) for what changed in how the code works, and keep each file's reference line pointing at its section ([coding standard](docs/standards/coding.md#comments)).
 
 A change is incomplete if new behavior has no acceptance scenario or a performance-relevant path has no benchmark.
 
@@ -131,12 +133,13 @@ go build ./...
 go vet ./...
 gofmt -l .                                        # must print nothing (see commands.md on Windows CRLF)
 bash scripts/check-test-ids.sh                    # every test names an acceptance ID, or is on the backlog
+go run ./scripts/checkcomments                    # comments are only doc references, directives, or test ID lines
 go test -count=1 ./...                            # full suite
 go test -race -count=1 ./...                      # race detector (needs cgo)
 go test -run '^$' -bench . -benchtime=3x ./...    # benchmark smoke suite
 ```
 
-CI ([Go verification](.github/workflows/go.yml)) runs gofmt, the test traceability check, tests, race tests, build, and vet on Linux and Windows for every push to `main`. Details are in [commands.md](docs/project/commands.md).
+CI ([Go verification](.github/workflows/go.yml)) runs gofmt, the test traceability check, the comment check, tests, race tests, build, and vet on Linux and Windows for every push to `main`. Details are in [commands.md](docs/project/commands.md).
 
 ## Repository layout
 
@@ -149,5 +152,5 @@ CI ([Go verification](.github/workflows/go.yml)) runs gofmt, the test traceabili
 | `internal/googleauth`, `internal/drive`, `internal/firebase` | Google service clients for the future web storage backend |
 | `internal/changeboard` | Reads the Firebase change board as file-system change events (D-083) |
 | `internal/googletest` | Test-only emulator of the Google services |
-| `docs/` | Specifications, standards, and research |
+| `docs/` | Specifications, standards, research, and the code notes (`docs/code/`) |
 | `scripts/`, `.github/workflows/` | CI helper scripts and workflows |

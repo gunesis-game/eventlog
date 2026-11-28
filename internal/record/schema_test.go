@@ -1,8 +1,10 @@
+// docs/code/record.md#schema_testgo
+
 package record
 
 import "testing"
 
-// F-01, F-06: the embedded JSON Schemas accept valid records and reject invalid ones.
+// F-01, F-06
 func TestRecordSchemaValidator(t *testing.T) {
 	validator, err := NewValidator()
 	if err != nil {
@@ -93,7 +95,7 @@ func TestRecordSchemaValidator(t *testing.T) {
 	}
 }
 
-// F-06: a record of an unknown kind is rejected.
+// F-06
 func TestRecordSchemaValidatorRejectsUnknownKind(t *testing.T) {
 	validator, err := NewValidator()
 	if err != nil {

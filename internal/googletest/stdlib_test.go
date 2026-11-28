@@ -1,3 +1,5 @@
+// docs/code/googletest.md#stdlib_testgo
+
 package googletest
 
 import (
@@ -9,9 +11,7 @@ import (
 	"testing"
 )
 
-// WS-14, WS-20: The emulator's own code uses only the Go standard library, so the
-// yardstick shares no code with eventlog, which it measures; its tests use
-// eventlog's service clients (D-081).
+// WS-14, WS-20
 func TestEmulatorImportsOnlyTheStandardLibrary(t *testing.T) {
 	paths, err := filepath.Glob("*.go")
 	if err != nil || len(paths) == 0 {

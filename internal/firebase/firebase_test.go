@@ -1,3 +1,5 @@
+// docs/code/firebase.md#firebase_testgo
+
 package firebase_test
 
 import (
@@ -57,8 +59,6 @@ func emulator(t *testing.T, options googletest.Options) *googletest.Emulator {
 	return e
 }
 
-// signIn signs an account in to Google with the openid scope and exchanges
-// its ID token for a Firebase session, all through the emulator.
 func signIn(t *testing.T, e *googletest.Emulator, email string) (*firebase.Auth, firebase.Session) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "client.json")
@@ -96,8 +96,7 @@ func database(e *googletest.Emulator) *firebase.Database {
 	return firebase.NewDatabase(http.DefaultClient, url)
 }
 
-// WS-19: A Google sign-in becomes a Firebase session, which a refresh renews; an
-// unknown refresh token is refused with its error code.
+// WS-19
 func TestSessions(t *testing.T) {
 	e := emulator(t, googletest.Options{})
 	auth, session := signIn(t, e, owner)
@@ -115,8 +114,7 @@ func TestSessions(t *testing.T) {
 	}
 }
 
-// WS-19, WS-11: Locations are written, merged, read, and deleted; the rules' refusal is
-// a 401 database error.
+// WS-19, WS-11
 func TestReadsAndWrites(t *testing.T) {
 	e := emulator(t, googletest.Options{})
 	_, ownerSession := signIn(t, e, owner)
@@ -147,9 +145,7 @@ func TestReadsAndWrites(t *testing.T) {
 	}
 }
 
-// WS-19: A stream starts with the whole data, then carries puts and patches with
-// paths relative to the location; it ends with cancel when the rules stop
-// allowing the read.
+// WS-19
 func TestStream(t *testing.T) {
 	e := emulator(t, googletest.Options{})
 	_, ownerSession := signIn(t, e, owner)
@@ -191,7 +187,7 @@ func TestStream(t *testing.T) {
 	}
 }
 
-// WS-19: When the ID token expires, an open stream gets auth_revoked and ends.
+// WS-19
 func TestStreamAuthRevoked(t *testing.T) {
 	c := &clock{now: time.Now()}
 	e := emulator(t, googletest.Options{Now: c.Now, KeepAlive: 20 * time.Millisecond})
@@ -217,7 +213,7 @@ func TestStreamAuthRevoked(t *testing.T) {
 	}
 }
 
-// WS-19: A switched-off database answers 503, reported as unavailable.
+// WS-19
 func TestUnavailable(t *testing.T) {
 	e := emulator(t, googletest.Options{})
 	_, session := signIn(t, e, owner)

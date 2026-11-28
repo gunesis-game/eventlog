@@ -1,3 +1,5 @@
+// docs/code/fieldschema.md#value_testgo
+
 package fieldschema
 
 import (
@@ -74,7 +76,7 @@ func roundTrip(t *testing.T, source *allKinds) *allKinds {
 	return target.Interface().(*allKinds)
 }
 
-// L-09: every supported type, width, named type, and nullability round-trips.
+// L-09
 func TestFieldValuesRoundTripPreservingTypesAndNullability(t *testing.T) {
 	zeroInt8 := int8(0)
 	negativeZero := math.Copysign(0, -1)
@@ -100,7 +102,7 @@ func TestFieldValuesRoundTripPreservingTypesAndNullability(t *testing.T) {
 	}
 }
 
-// L-09, L-10: non-finite floats and invalid UTF-8 are rejected when values are captured.
+// L-09, L-10
 func TestCaptureRejectsNonFiniteFloatsAndInvalidUTF8(t *testing.T) {
 	for name, source := range map[string]*allKinds{
 		"NaN":       {F64: math.NaN()},
@@ -114,7 +116,7 @@ func TestCaptureRejectsNonFiniteFloatsAndInvalidUTF8(t *testing.T) {
 	}
 }
 
-// L-09: persisted values are validated against their type's range.
+// L-09
 func TestPersistedValueValidationEnforcesRanges(t *testing.T) {
 	invalid := []Value{
 		{Type: "int8", Value: "128"},
@@ -139,7 +141,7 @@ func TestPersistedValueValidationEnforcesRanges(t *testing.T) {
 	}
 }
 
-// L-09, R-12: decoding rejects a value whose type or nullability does not match the schema.
+// L-09, R-12
 func TestDecodeRejectsTypeAndNullabilityMismatch(t *testing.T) {
 	schema, _ := Resolve(&allKinds{}, (&allKinds{}).selections())
 	target := reflect.New(schema.Type)
@@ -178,7 +180,6 @@ func pointerTo(s string) *string {
 	return &s
 }
 
-// Test helpers mirroring the root package's public selectors.
 func fieldOf[T any, V any](selector func(*T) *V) Selection {
 	return Select[T, *V](RoleValue, selector)
 }

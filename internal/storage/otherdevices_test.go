@@ -1,3 +1,5 @@
+// docs/code/storage.md#otherdevices_testgo
+
 package storage
 
 import (
@@ -14,9 +16,6 @@ import (
 	"github.com/gunesis-game/eventlog/internal/record"
 )
 
-// sharedLog serves one directory holding the device state folders of several
-// test devices and one shared log folder, as Web storage will, through the real
-// file-system server and client.
 type sharedLog struct {
 	dir     string
 	server  *filesystem.Server
@@ -24,8 +23,6 @@ type sharedLog struct {
 	backend *countingBackend
 }
 
-// countingBackend records the reads of segment files, to show what a refresh
-// reads.
 type countingBackend struct {
 	filesystem.Backend
 	mu    sync.Mutex
@@ -56,8 +53,6 @@ func newSharedLog(t *testing.T) *sharedLog {
 	return l
 }
 
-// restart serves the directory afresh, so the previous server releases its
-// open files, which Windows needs before they are removed.
 func (l *sharedLog) restart(t *testing.T) {
 	t.Helper()
 	if l.server != nil {
@@ -79,8 +74,6 @@ func (l *sharedLog) restart(t *testing.T) {
 	l.server, l.root, l.backend = server, filesystem.NewClient(server.URL(), server.Token()), backend
 }
 
-// device opens a device with its own state folder, named name, on the shared
-// log.
 func (l *sharedLog) device(t *testing.T, name string, options Options) *Store {
 	t.Helper()
 	s, err := OpenFolders(l.root.Sub(name), l.root.Sub(localLogDir), options)
@@ -93,7 +86,6 @@ func (l *sharedLog) device(t *testing.T, name string, options Options) *Store {
 	return s
 }
 
-// logDir returns the operating-system path of a device's log folder.
 func (l *sharedLog) logDir(s *Store) string {
 	return filepath.Join(l.dir, localLogDir, devicesDirName, s.device.String())
 }
@@ -118,8 +110,7 @@ func otherPayloads(t *testing.T, reader *Store, writer identity.UUID, channel by
 	}
 }
 
-// MD-13, D-073: each device reads the other's log, by Channel and position, sees
-// what was appended after a refresh, and finds devices that appear later.
+// MD-13, D-073
 func TestDevicesReadEachOthersLogs(t *testing.T) {
 	log := newSharedLog(t)
 	a := log.device(t, "a", fastStoreOptions())
@@ -166,8 +157,7 @@ func TestDevicesReadEachOthersLogs(t *testing.T) {
 	}
 }
 
-// MD-13: A refresh reads only the bytes appended since the last read, continuing
-// into segments the other device has rotated to.
+// MD-13
 func TestRefreshReadsOnlyNewBytes(t *testing.T) {
 	log := newSharedLog(t)
 	a := log.device(t, "a", smallSegmentOptions())
@@ -209,8 +199,7 @@ func TestRefreshReadsOnlyNewBytes(t *testing.T) {
 	}
 }
 
-// MD-14: Positions stay valid when the other device compacts its log: the files
-// read before are gone, and the log is read again from its manifest.
+// MD-14
 func TestOtherDevicePositionsSurviveCompaction(t *testing.T) {
 	log := newSharedLog(t)
 	options := smallSegmentOptions()
@@ -243,8 +232,7 @@ func TestOtherDevicePositionsSurviveCompaction(t *testing.T) {
 	}
 }
 
-// MD-13: An incomplete transaction at the end of another device's log is not yet
-// committed, and its file is left untouched.
+// MD-13
 func TestOtherDeviceIncompleteTransactionIsNotCommitted(t *testing.T) {
 	log := newSharedLog(t)
 	a := log.device(t, "a", fastStoreOptions())
@@ -279,13 +267,8 @@ func TestOtherDeviceIncompleteTransactionIsNotCommitted(t *testing.T) {
 	}
 }
 
-// MD-15, D-073: damage in another device's log never stops a device from opening.
-// The readable prefix is kept, the rest is missing from the damaged
-// transaction on, and a refresh that finds the log readable again restores it.
+// MD-15, D-073
 func TestOtherDeviceDamageKeepsReadablePrefix(t *testing.T) {
-	// Lines of a's segment: Channel, Event "kept", commit; Event "damaged",
-	// commit; Event "after", commit. The damaged transaction starts at
-	// sequence 4.
 	cases := map[string]func(t *testing.T, path string, lines [][]byte){
 		"malformed record": func(t *testing.T, path string, lines [][]byte) {
 			lines[3] = []byte(`{"kind":"event","not":"valid"}`)
@@ -359,8 +342,7 @@ func writeLines(t *testing.T, path string, lines [][]byte) {
 	}
 }
 
-// WP-01: A device that may not write, and so has no log of its own, still reads every
-// other device's log.
+// WP-01
 func TestReadOnlyDeviceReadsOtherDevices(t *testing.T) {
 	dir := t.TempDir()
 	writer := openTestStore(t, dir, fastStoreOptions())

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply repository-wide Actions run cleanup and per-workflow success/failure retention."""
+# docs/code/scripts.md#cleanup-workflow-runspy
 from __future__ import annotations
 
 import json
@@ -39,7 +39,6 @@ def request(url: str, token: str, method: str = "GET"):
 
 
 def runs_to_delete(runs: list[dict], keep: int = KEEP) -> list[dict]:
-    """Keep four eventual success/failure runs, reserving slots for active runs."""
     completed = [run for run in runs if run.get("status") == "completed" or run.get("conclusion") is not None]
     active_count = sum(1 for run in runs if run.get("status") != "completed" and run.get("conclusion") is None)
     completed_slots = max(0, keep - active_count)
@@ -53,11 +52,8 @@ def runs_to_delete(runs: list[dict], keep: int = KEEP) -> list[dict]:
 
 
 def delete_repository_wide_runs(repository: str, token: str) -> list[int]:
-    """Delete every cancelled or skipped run repository-wide, across all workflows."""
     url = f"{API}/repos/{repository}/actions/runs?per_page=100"
     candidates = []
-    # Fetch every page before deleting: deleting during offset pagination can shift
-    # records between pages and cause older runs to be missed.
     while url:
         page, link_header = request(url, token)
         candidates.extend(

@@ -1,3 +1,5 @@
+// docs/code/storage.md#layoutgo
+
 package storage
 
 import (
@@ -11,19 +13,6 @@ import (
 	"github.com/gunesis-game/eventlog/internal/identity"
 )
 
-// Storage layout (D-060, D-062). A store works with two folders. The device
-// state folder belongs to this device only and is never shared:
-//
-//	device.json                this device's identity
-//	lock                       this device's one-process lock
-//
-// The log folder is the log, which every device of the log shares, each
-// writing only its own folder under devices:
-//
-//	log.json                   the log's permanent identity
-//	devices/{deviceID}/...     one device's manifest, index, segments
-//
-// A Local directory holds both, as device/ and eventlog/.
 const (
 	deviceFileName        = "device.json"
 	lockFileName          = "lock"
@@ -35,28 +24,20 @@ const (
 	localLogDir         = "eventlog"
 )
 
-// logIdentity is the content of log.json: generated once, it identifies the
-// log on every backend it is stored in.
 type logIdentity struct {
 	FormatVersion int    `json:"format_version"`
 	LogID         string `json:"log_id"`
 }
 
-// deviceIdentity is the content of device.json: generated on a device's
-// first start and kept in its device state.
 type deviceIdentity struct {
 	FormatVersion int    `json:"format_version"`
 	DeviceID      string `json:"device_id"`
 }
 
-// deviceLogDir returns the folder of a device's log, relative to the log
-// folder.
 func deviceLogDir(device identity.UUID) string {
 	return path.Join(devicesDirName, device.String())
 }
 
-// readIdentity reads an identity file, reporting fs.ErrNotExist when it is
-// absent and failing closed on anything else unexpected.
 func readIdentity(files *filesystem.Client, name string, id func(raw []byte) (int, string, error)) (identity.UUID, error) {
 	raw, err := files.Read(name, 0, -1)
 	if err != nil {
@@ -92,8 +73,6 @@ func readDeviceID(files *filesystem.Client) (identity.UUID, error) {
 	})
 }
 
-// ensureIdentity returns the identity in name, generating and writing a new
-// one when the file does not exist yet.
 func ensureIdentity(files *filesystem.Client, name string, read func(*filesystem.Client) (identity.UUID, error), content func(identity.UUID) any) (identity.UUID, error) {
 	value, err := read(files)
 	if !errors.Is(err, fs.ErrNotExist) {

@@ -1,3 +1,5 @@
+// docs/code/storage.md#indexfilego
+
 package storage
 
 import (
@@ -12,9 +14,6 @@ const (
 	indexFormatVersion = 1
 )
 
-// indexFile is the persisted, generation-bound form of the derived index. It is
-// never authoritative: recovery rebuilds the index from validated segments and
-// replaces this file whenever it is missing, stale, or inconsistent.
 type indexFile struct {
 	FormatVersion     int              `json:"format_version"`
 	Generation        uint64           `json:"generation"`
@@ -39,7 +38,6 @@ func (f indexFile) encode() ([]byte, error) {
 	return append(raw, '\n'), nil
 }
 
-// write atomically replaces the stored index file.
 func (f indexFile) write(files *filesystem.Client) error {
 	raw, err := f.encode()
 	if err != nil {
@@ -48,8 +46,6 @@ func (f indexFile) write(files *filesystem.Client) error {
 	return files.Replace(indexFileName, raw)
 }
 
-// reconcile replaces the stored index file when it differs from f and reports
-// whether it did.
 func (f indexFile) reconcile(files *filesystem.Client) (bool, error) {
 	expected, err := f.encode()
 	if err != nil {

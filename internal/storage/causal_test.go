@@ -1,3 +1,5 @@
+// docs/code/storage.md#causal_testgo
+
 package storage
 
 import (
@@ -13,7 +15,6 @@ import (
 	"github.com/gunesis-game/eventlog/internal/record"
 )
 
-// persistedEvents decodes the Event records of the device's active segment.
 func persistedEvents(t *testing.T, dir string, s *Store) []record.Event {
 	t.Helper()
 	data, err := os.ReadFile(diskPath(dir, activeSegmentPath(s)))
@@ -38,9 +39,7 @@ func deviceOf(t *testing.T, dir string) string {
 	return readIdentityFromDisk(t, diskPath(dir, "../../../device/device.json"), "device_id").String()
 }
 
-// MD-03, D-064: every Event occurrence names the writing device, carries the
-// Channel's version vector, counted per Channel, and a strictly increasing
-// hybrid logical clock reading.
+// MD-03, D-064
 func TestEventsCarryCausalMetadata(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, fastStoreOptions())
@@ -75,8 +74,7 @@ func TestEventsCarryCausalMetadata(t *testing.T) {
 	}
 }
 
-// MD-03, MD-05: After a restart the vector counts continue per Channel and the clock keeps
-// increasing, even when the wall clock has been set back.
+// MD-03, MD-05
 func TestCausalStateSurvivesRestart(t *testing.T) {
 	dir := t.TempDir()
 	base := time.UnixMilli(1_800_000_000_000)
@@ -103,8 +101,6 @@ func TestCausalStateSurvivesRestart(t *testing.T) {
 	}
 }
 
-// rewriteEvents rewrites the Event records of a segment through change and
-// recomputes each commit's checksum, so only the causal fields are wrong.
 func rewriteEvents(t *testing.T, path string, validator *record.Validator, change func(i int, event *record.Event)) {
 	t.Helper()
 	data, err := os.ReadFile(path)
@@ -144,8 +140,7 @@ func rewriteEvents(t *testing.T, path string, validator *record.Validator, chang
 	}
 }
 
-// MD-04: Recovery fails closed when this device's own occurrences carry causal
-// metadata it cannot have written.
+// MD-04
 func TestRecoveryRejectsInconsistentCausalMetadata(t *testing.T) {
 	other := identity.NewRandom().String()
 	cases := map[string]func(i int, event *record.Event){

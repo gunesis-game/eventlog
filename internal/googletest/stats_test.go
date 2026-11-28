@@ -1,3 +1,5 @@
+// docs/code/googletest.md#stats_testgo
+
 package googletest
 
 import (
@@ -17,8 +19,7 @@ func stringsReader(s string) io.Reader {
 	return strings.NewReader(s)
 }
 
-// WS-20: Calls are counted per account and per call, with the bytes of each request
-// and response, so benchmarks can report Google calls and bytes.
+// WS-20
 func TestCallsAreCountedPerAccountAndCall(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	ownerDrive, editorDrive, _, folder := sharedFolder(t, e)
@@ -55,7 +56,7 @@ func TestCallsAreCountedPerAccountAndCall(t *testing.T) {
 	}
 }
 
-// WS-20: Every call is delayed by the configured latency.
+// WS-20
 func TestLatencyIsAddedToEveryCall(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{Latency: 50 * time.Millisecond})
 	e.AddTestUser(owner)
@@ -71,9 +72,7 @@ func TestLatencyIsAddedToEveryCall(t *testing.T) {
 	}
 }
 
-// WS-20: The state is kept on a real file system: each file's content as a file
-// named by its ID, and the metadata beside them, so an emulator restarted
-// over the same folder keeps its files, accounts, and tokens.
+// WS-20
 func TestRestartKeepsTheState(t *testing.T) {
 	dir := t.TempDir()
 	e := startEmulator(t, dir, Options{})

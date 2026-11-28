@@ -1,3 +1,5 @@
+// docs/code/googletest.md#accessgo
+
 package googletest
 
 import "strings"
@@ -21,9 +23,6 @@ func rank(role string) int {
 	}
 }
 
-// roleOfLocked returns an account's effective role on f, or "" when it has
-// no access: owner, its own permission on f, or the role it holds on a
-// folder above f, where owning that folder counts as writer.
 func (e *Emulator) roleOfLocked(f *file, account string) string {
 	if f.Owner == account {
 		return roleOwner
@@ -38,8 +37,6 @@ func (e *Emulator) roleOfLocked(f *file, account string) string {
 	return best
 }
 
-// inheritedRoleLocked returns the role an account holds on f through the
-// folders above it.
 func (e *Emulator) inheritedRoleLocked(f *file, account string) string {
 	best := ""
 	for _, id := range f.Parents {
@@ -58,8 +55,6 @@ func (e *Emulator) inheritedRoleLocked(f *file, account string) string {
 	return best
 }
 
-// capabilitiesLocked reports what an account may do with f, as Drive's
-// capabilities field does: only the owner may trash or delete.
 func (e *Emulator) capabilitiesLocked(f *file, account string) map[string]bool {
 	role := e.roleOfLocked(f, account)
 	return map[string]bool{
@@ -79,7 +74,6 @@ func (f *file) permission(account string) *permission {
 	return nil
 }
 
-// setPermission gives account a direct role on f, replacing its earlier one.
 func (f *file) setPermission(account, role string) *permission {
 	if p := f.permission(account); p != nil {
 		p.Role = role
@@ -100,7 +94,6 @@ func (f *file) removePermission(account string) {
 	f.Permissions = kept
 }
 
-// accountByPermissionIDLocked finds the account a permission ID belongs to.
 func (e *Emulator) accountByPermissionIDLocked(id string) string {
 	for key, a := range e.state.Accounts {
 		if a.PermissionID == id {

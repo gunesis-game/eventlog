@@ -1,3 +1,5 @@
+// docs/code/record.md#transactiongo
+
 package record
 
 import (
@@ -7,9 +9,6 @@ import (
 	"fmt"
 )
 
-// Checksum returns the lowercase SHA-256 checksum of the exact
-// serialized transaction-record frames. Each frame must include its terminating
-// newline. Commit records are not included.
 func Checksum(records [][]byte) string {
 	hash := sha256.New()
 	for _, record := range records {
@@ -18,15 +17,8 @@ func Checksum(records [][]byte) string {
 	return hex.EncodeToString(hash.Sum(nil))
 }
 
-// ErrInvalidTransaction marks a complete record group that violates the v1
-// transaction contract.
 var ErrInvalidTransaction = errors.New("invalid transaction")
 
-// ValidateTransaction validates a complete transaction using decoded records and
-// their exact newline-terminated serialized frames. A transaction belongs to one
-// Channel and holds one or more Event records, each optionally preceded by a
-// Channel record for that same Channel. The Commit record is decoded separately
-// and is not included in frames.
 func ValidateTransaction(records []interface{}, frames [][]byte, commit Commit) error {
 	if len(records) != len(frames) {
 		return fmt.Errorf("%w: %d records but %d frames", ErrInvalidTransaction, len(records), len(frames))

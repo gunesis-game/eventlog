@@ -1,3 +1,5 @@
+// docs/code/googletest.md#querygo
+
 package googletest
 
 import (
@@ -5,17 +7,8 @@ import (
 	"strings"
 )
 
-// predicate reports whether a file matches a query, for the account asking.
 type predicate func(e *Emulator, f *file, account string) bool
 
-// parseQuery parses the subset of Drive's query language eventlog uses:
-// terms joined by "and", each one of
-//
-//	name = 'x'                 mimeType = 'x'    mimeType != 'x'
-//	'id' in parents            'email' in owners trashed = true|false
-//	appProperties has { key='k' and value='v' }
-//
-// Anything else is refused, as an unsupported query would be by Drive.
 func parseQuery(q string) (predicate, error) {
 	tokens, err := tokenize(q)
 	if err != nil {
@@ -184,8 +177,6 @@ func (p *queryParser) equals() (string, error) {
 	return p.literal()
 }
 
-// tokenize splits a query into words, operators, braces, and quoted values,
-// where a backslash escapes a quote or backslash inside quotes.
 func tokenize(q string) ([]token, error) {
 	var tokens []token
 	for i := 0; i < len(q); {

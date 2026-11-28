@@ -1,3 +1,5 @@
+// docs/code/record.md#record_testgo
+
 package record
 
 import (
@@ -18,10 +20,9 @@ func testValidator(t *testing.T) *Validator {
 	return v
 }
 
-// testDevice is the writing device of test Event records.
 const testDevice = "0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0b"
 
-// F-01, F-02: records encode and decode without changing their meaning.
+// F-01, F-02
 func TestEncodeDecodeRecord(t *testing.T) {
 	v := testValidator(t)
 	record := Event{
@@ -56,7 +57,7 @@ func TestEncodeDecodeRecord(t *testing.T) {
 	}
 }
 
-// F-06, L-02: a record that breaks its schema is not encoded.
+// F-06, L-02
 func TestEncodeRecordRejectsSchemaInvalid(t *testing.T) {
 	v := testValidator(t)
 	record := Commit{SchemaVersion: 1, Sequence: 3, Kind: KindCommit, TransactionID: 1, RecordCount: 1, Checksum: "not-a-checksum"}
@@ -65,7 +66,7 @@ func TestEncodeRecordRejectsSchemaInvalid(t *testing.T) {
 	}
 }
 
-// F-03, F-06: malformed records and unsupported format versions are rejected explicitly.
+// F-03, F-06
 func TestDecodeRecordRejectsMalformedAndUnsupported(t *testing.T) {
 	v := testValidator(t)
 	tests := []struct {
@@ -86,7 +87,7 @@ func TestDecodeRecordRejectsMalformedAndUnsupported(t *testing.T) {
 	}
 }
 
-// F-04: consecutive framed records are split at their boundaries.
+// F-04
 func TestRecordFramer(t *testing.T) {
 	input := "one\ntwo\n"
 	f := NewFramer(bytes.NewBufferString(input))
@@ -104,7 +105,7 @@ func TestRecordFramer(t *testing.T) {
 	}
 }
 
-// F-05: an incomplete trailing frame is told apart from a complete record.
+// F-05
 func TestRecordFramerIncompleteTail(t *testing.T) {
 	f := NewFramer(bytes.NewBufferString("complete\npartial"))
 	first, err := f.Next()
@@ -120,7 +121,7 @@ func TestRecordFramerIncompleteTail(t *testing.T) {
 	}
 }
 
-// F-04, F-06: an empty frame is rejected.
+// F-04, F-06
 func TestRecordFramerEmptyFrame(t *testing.T) {
 	f := NewFramer(bytes.NewBufferString("\n"))
 	frame, err := f.Next()

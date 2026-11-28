@@ -17,6 +17,7 @@
 | `go vet ./...` | Static analysis |
 | `go build ./...` | Build all packages |
 | `gofmt -l .` | List files needing formatting; must print nothing (CI checks on Linux). On a Windows checkout with `core.autocrlf=true` it lists every file because of CRLF line endings; check committed content instead, for example `git ls-files '*.go' \| while read f; do git cat-file -p HEAD:$f \| gofmt -l \| sed "s#<standard input>#$f#"; done` |
+| `go run ./scripts/checkcomments` | Comment rule: fails on any comment in a Go file or script that is not a reference to markdown documentation, a `//go:` directive, or a test or benchmark ID line ([coding standard](../standards/coding.md#comments)). CI checks on Linux |
 | `bash scripts/check-test-ids.sh` | Test traceability: fails if a test names no acceptance ID and is not on the [backlog](test-traceability-backlog.md), or if the backlog lists a test that no longer needs to be there; `--list` prints every non-compliant test ([testing-strategy.md](testing-strategy.md#test-traceability)). CI checks on Linux |
 | `go test -run '^$' -bench . -benchtime=3x ./...` | Run the benchmark smoke set ([benchmarks.md](benchmarks.md#smoke-suite)); not run in CI |
 
@@ -24,7 +25,7 @@
 
 | Workflow | Trigger | What it runs |
 |---|---|---|
-| [Go verification](../../.github/workflows/go.yml) | Push to `main` (the only branch; see [Main only](../standards/git-workflow.md#main-only)), manual dispatch | Linux and Windows jobs with Go `1.27.4`: gofmt (Linux), test traceability through `scripts/check-test-ids.sh` (Linux), tests through `scripts/go-test-verbose.sh`, race tests (Linux), build, vet. A separate job applies [workflow-run retention](../standards/git-workflow.md#workflow-run-retention-and-scheduling) |
+| [Go verification](../../.github/workflows/go.yml) | Push to `main` (the only branch; see [Main only](../standards/git-workflow.md#main-only)), manual dispatch | Linux and Windows jobs with Go `1.27.4`: gofmt (Linux), test traceability through `scripts/check-test-ids.sh` (Linux), the comment rule through `scripts/checkcomments` (Linux), tests through `scripts/go-test-verbose.sh`, race tests (Linux), build, vet. A separate job applies [workflow-run retention](../standards/git-workflow.md#workflow-run-retention-and-scheduling) |
 | [Workflow history cleanup](../../.github/workflows/cleanup-workflow-history.yml) | Manual dispatch only | Applies retention to its own history and, when both inputs are given, to the named workflow. The run ID input stands in for the current run if it is not in the fetched list; it is not a request to delete that run |
 
 There is no benchmark workflow, no scheduled workflow, and no `workflow_run` trigger. Each test step's counts and skipped tests appear as a notice on the run's summary page and as check-run annotations, readable without the job log. Do not claim CI results until the run for the exact commit SHA has been inspected.

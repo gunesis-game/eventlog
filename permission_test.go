@@ -1,3 +1,5 @@
+// docs/code/eventlog.md#permission_testgo
+
 package eventlog
 
 import (
@@ -12,9 +14,6 @@ import (
 	"github.com/gunesis-game/eventlog/internal/storage"
 )
 
-// refusingStore stands in for storage that refuses this device's writes: from
-// the start when refusal is set, and from the first append once refuseAppends
-// is set, as *storage.Store reports them.
 type refusingStore struct {
 	occurrenceStore
 	refusal       atomic.Pointer[error]
@@ -68,10 +67,7 @@ func expectNoError(t *testing.T, channel Channel, wait time.Duration) {
 	}
 }
 
-// WP-02, D-068, D-072: on storage that refuses this device's writes, a transaction
-// that changes an Event is rolled back and refused with WriteNotPermitted,
-// together with everything queued behind it; a transaction that changes
-// nothing still runs, so live fields can be read safely; replay continues.
+// WP-02, D-068, D-072
 func TestStorageRefusingWritesRefusesChanges(t *testing.T) {
 	dir := t.TempDir()
 	writer := openTestRuntime(t, dir, fastStoreOptions(), fastPolicy())
@@ -117,8 +113,7 @@ func TestStorageRefusingWritesRefusesChanges(t *testing.T) {
 	}
 }
 
-// WP-03, D-068, D-072: a commit refused while running is CommitFailed and rolled
-// back; later changes are refused with WriteNotPermitted.
+// WP-03, D-068, D-072
 func TestWriteRefusedWhileRunningSwitchesToWriteNotPermitted(t *testing.T) {
 	rt, refusing := openRefusingRuntime(t, t.TempDir())
 	event, channel := prepareOrder(t, rt, testUUID(1), testUUID(2))

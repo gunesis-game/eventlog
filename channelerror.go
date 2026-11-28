@@ -1,3 +1,5 @@
+// docs/code/eventlog.md#channelerrorgo
+
 package eventlog
 
 import (
@@ -9,41 +11,17 @@ import (
 	"github.com/gunesis-game/eventlog/internal/identity"
 )
 
-// ErrorKind classifies a ChannelError.
 type ErrorKind int
 
 const (
-	// TransactionRefused means the transaction function returned an error.
 	TransactionRefused ErrorKind = iota + 1
-	// TransactionPanicked means the transaction function panicked.
 	TransactionPanicked
-	// InvalidState means the transaction left a changed identity, an invalid
-	// field value, or a Channel change without an Event change.
 	InvalidState
-	// CommitFailed means saving the batch failed; every transaction in it was
-	// rolled back.
 	CommitFailed
-	// ReaderFailed means committed history could not be read or decoded. The
-	// Channel's streams close after this error.
 	ReaderFailed
-	// DeliveryFailed means notification delivery retries were exhausted. The
-	// Channel's streams close after this error.
 	DeliveryFailed
-	// WriteNotPermitted means the transaction changed an Event while the
-	// storage does not permit this device to write, so it was rolled back.
-	// Transactions that change nothing still run; replay and notifications
-	// continue.
 	WriteNotPermitted
-	// ConcurrentChange means two devices changed the same Event, each without
-	// knowing of the other's change. Events holds both occurrences, the one
-	// that holds the Event's current state first; every device settles on the
-	// same one. It is informational: nothing is rejected or paused.
 	ConcurrentChange
-	// HistoryMissing means part of another device's log is missing, such as a
-	// file removed from shared storage, and this Channel may depend on it.
-	// Cause names the device and where its missing history starts.
-	// Occurrences that depend on it are held, never skipped, and delivery
-	// resumes in order if the history returns; everything else keeps flowing.
 	HistoryMissing
 )
 
@@ -72,8 +50,6 @@ func (k ErrorKind) String() string {
 	}
 }
 
-// rejectsQueued reports whether the kind rejects a transaction, which also
-// rejects every transaction sent before the error is received.
 func (k ErrorKind) rejectsQueued() bool {
 	switch k {
 	case TransactionRefused, TransactionPanicked, InvalidState, CommitFailed, WriteNotPermitted:
@@ -83,18 +59,9 @@ func (k ErrorKind) rejectsQueued() bool {
 	}
 }
 
-// ChannelError is delivered on a Channel's Errors stream. For a rejected
-// transaction, its changes were rolled back and every transaction sent before
-// the error was received is rejected too.
 type ChannelError struct {
-	Kind ErrorKind
-	// Cause is the transaction function's error, the panic value, the field
-	// problem, or the I/O error.
-	Cause error
-	// Events holds isolated copies of the attempted values of each Event the
-	// failed transaction changed, of every Event in the batch for
-	// CommitFailed, or of the two concurrent occurrences for
-	// ConcurrentChange.
+	Kind   ErrorKind
+	Cause  error
 	Events []Event
 
 	channelID identity.UUID
@@ -119,12 +86,10 @@ func (e *ChannelError) Error() string {
 	return b.String()
 }
 
-// Unwrap returns Cause.
 func (e *ChannelError) Unwrap() error {
 	return e.Cause
 }
 
-// describeEvent names an Event by its type and logical identity.
 func describeEvent(event Event) string {
 	value := reflect.ValueOf(event)
 	name := value.Type().Elem().Name()

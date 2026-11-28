@@ -1,3 +1,5 @@
+// docs/code/storage.md#store_bench_testgo
+
 package storage
 
 import (
@@ -12,16 +14,10 @@ import (
 	"github.com/gunesis-game/eventlog/internal/identity"
 )
 
-// Smoke benchmarks for the storage layer (docs/project/benchmarks.md). Each
-// checks the correctness of its workload; no numeric targets are approved
-// (D-040).
-
 func benchmarkOccurrence(payload string) OccurrenceWrite {
 	return OccurrenceWrite{ChannelFields: map[string]interface{}{}, EventID: identity.UUID(testUUID(2)), EventType: testEventType, EventFields: map[string]interface{}{"payload": fieldschema.Value{Type: "string", Value: payload}}}
 }
 
-// benchmarkHistory writes size single-occurrence transactions to a new store
-// in dir and closes it.
 func benchmarkHistory(b *testing.B, dir string, size int) identity.UUID {
 	b.Helper()
 	s, err := Open(dir, DefaultOptions())
@@ -41,9 +37,7 @@ func benchmarkHistory(b *testing.B, dir string, size int) identity.UUID {
 	return device
 }
 
-// B-T01: commit single-occurrence transactions (1 KiB payload) to an
-// existing Channel. Commits are not synced individually; the store's periodic
-// sync is the durability boundary.
+// B-T01
 func BenchmarkCommitSingleTransaction(b *testing.B) {
 	s, err := Open(b.TempDir(), DefaultOptions())
 	if err != nil {
@@ -66,8 +60,7 @@ func BenchmarkCommitSingleTransaction(b *testing.B) {
 	}
 }
 
-// B-M01: load the valid manifest and derived index of a closed store with
-// 1,000 committed occurrences.
+// B-M01
 func BenchmarkLoadMetadata(b *testing.B) {
 	const size = 1000
 	dir := b.TempDir()
@@ -103,7 +96,6 @@ func BenchmarkLoadMetadata(b *testing.B) {
 	}
 }
 
-// B-T03 / B-M06: recover a history of committed transactions at startup.
 func BenchmarkRecoverHistory(b *testing.B) {
 	for _, size := range []int{1000, 10000} {
 		b.Run(fmt.Sprintf("events=%d", size), func(b *testing.B) {

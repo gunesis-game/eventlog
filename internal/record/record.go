@@ -1,6 +1,5 @@
-// Package record defines eventlog's v1 persisted records: their types, NDJSON
-// framing, schema validation against the embedded canonical JSON Schemas,
-// checksums, and transaction and stream validation.
+// docs/code/record.md#recordgo
+
 package record
 
 import (
@@ -30,11 +29,6 @@ type Channel struct {
 	Fields        map[string]interface{} `json:"fields"`
 }
 
-// Event is one Event occurrence. DeviceID names the device that wrote it;
-// Vector is the Channel's version vector: for each device that has written to
-// the Channel, how many of that device's occurrences of the Channel the writer
-// had when it wrote this one, counting this one for the writer itself; HLC is
-// the writer's hybrid logical clock reading (D-064).
 type Event struct {
 	SchemaVersion int                    `json:"schema_version"`
 	Sequence      uint64                 `json:"sequence"`
@@ -65,8 +59,6 @@ func NewFramer(r io.Reader) *Framer {
 	return &Framer{reader: bufio.NewReader(r)}
 }
 
-// next returns one newline-delimited record without its newline. A partial final
-// line is reported as ErrIncompleteRecord and is not treated as a complete record.
 func (f *Framer) Next() ([]byte, error) {
 	line, err := f.reader.ReadBytes('\n')
 	if err != nil {
@@ -95,8 +87,6 @@ func Encode(kind string, record interface{}, validator *Validator) ([]byte, erro
 	return append(raw, '\n'), nil
 }
 
-// Decode validates a complete record and returns its concrete internal
-// record type. The input excludes the framing newline.
 func Decode(raw []byte, validator *Validator) (interface{}, error) {
 	if validator == nil {
 		return nil, errors.New("record schema validator is nil")

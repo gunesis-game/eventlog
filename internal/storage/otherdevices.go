@@ -1,3 +1,5 @@
+// docs/code/storage.md#otherdevicesgo
+
 package storage
 
 import (
@@ -12,26 +14,16 @@ import (
 	"github.com/gunesis-game/eventlog/internal/record"
 )
 
-// otherLog is another device's log, read but never written (D-073). Its
-// state is a tolerant recovery of the log, extended by later refreshes.
 type otherLog struct {
 	device    identity.UUID
 	files     *filesystem.Client
 	validator *record.Validator
 
-	mu sync.Mutex
-	// state is the log as last read; nil until a read succeeds.
+	mu    sync.Mutex
 	state *recovery
-	// err is why the last refresh could not read the log at all, such as an
-	// I/O error; the previous state is dropped, so nothing stale is served.
-	err error
+	err   error
 }
 
-// Refresh opens the logs of devices that have appeared under the log folder
-// and reads what every other device has appended since the last refresh, then
-// wakes the callers waiting on Changed.
-// Damage in another device's log is recorded, never returned (D-073); the
-// error reports only that the devices could not be listed.
 func (s *Store) Refresh() error {
 	entries, err := s.log.List(devicesDirName)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -60,7 +52,6 @@ func (s *Store) Refresh() error {
 	return nil
 }
 
-// Devices returns the other devices whose logs this store reads.
 func (s *Store) Devices() []identity.UUID {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -74,9 +65,6 @@ func (s *Store) Devices() []identity.UUID {
 	return devices
 }
 
-// DeviceHistory reports how much of another device's log is readable: nil when
-// all of it is; otherwise why not, and the first sequence of its history that is
-// missing (D-070, D-073).
 func (s *Store) DeviceHistory(device identity.UUID) (missingFrom uint64, cause error) {
 	other, err := s.other(device)
 	if err != nil {
@@ -94,14 +82,6 @@ func (s *Store) DeviceHistory(device identity.UUID) (missingFrom uint64, cause e
 	}
 }
 
-// DeviceOccurrences returns up to limit consecutive occurrences of a Channel
-// in another device's log, with their record bytes (without newlines),
-// starting after that device's first position occurrences of the Channel. The
-// position is that device's count of its occurrences of the Channel, its entry
-// in the version vector, so it stays valid when that device compacts its log
-// (D-073). A file gone since the last read, as after compaction, is found by
-// reading the device's log again once. An empty result means there are no more
-// readable occurrences yet.
 func (s *Store) DeviceOccurrences(device, channelID identity.UUID, position, limit int) ([]Occurrence, [][]byte, error) {
 	other, err := s.other(device)
 	if err != nil {
@@ -142,10 +122,6 @@ func (l *otherLog) read(channelID identity.UUID, position, limit int) ([]Occurre
 	return batch, frames, nil
 }
 
-// refresh reads what the device appended since the last read. When the
-// device's manifest only adds to what was read, it reads just the new bytes;
-// otherwise, as after the device compacted or after damage, it reads the
-// whole log again.
 func (l *otherLog) refresh() {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -158,17 +134,11 @@ func (l *otherLog) refresh() {
 	l.state, l.err = state, err
 }
 
-// extends reports whether manifest m only adds segments to the manifest r
-// read, in the same generation, so reading can continue where it stopped.
 func (r *recovery) extends(m manifest) bool {
 	return m.Generation == r.manifest.Generation && len(m.Segments) >= len(r.manifest.Segments) &&
 		slices.Equal(m.Segments[:len(r.manifest.Segments)], r.manifest.Segments) && r.active.path != ""
 }
 
-// extend continues a tolerant recovery after the bytes it has read: the rest
-// of the segment it read last, then each segment m adds. Any damage or
-// unexpected state returns an error, after which the caller reads the whole
-// log again.
 func (r *recovery) extend(m manifest) error {
 	last := len(r.manifest.Segments) - 1
 	r.current = last

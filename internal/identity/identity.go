@@ -1,3 +1,5 @@
+// docs/code/identity.md#identitygo
+
 package identity
 
 import (
@@ -7,28 +9,20 @@ import (
 	"unicode/utf8"
 )
 
-// namespace is the fixed UUID v5 namespace for eventlog identities.
 var namespace = UUID{0x26, 0x61, 0x2f, 0x1d, 0xf6, 0x48, 0x48, 0x3a, 0x9c, 0xfe, 0x59, 0xc1, 0x8f, 0x11, 0x38, 0x91}
 
 const (
-	// EventDomain and ChannelDomain prefix the canonical input so Event and
-	// Channel identities never collide.
 	EventDomain   = "eventlog\x00event\x00v1\x00"
 	ChannelDomain = "eventlog\x00channel\x00v1\x00"
 
-	// MaxComponentBytes bounds the package path, type name, and each field name.
-	MaxComponentBytes = 4 << 10
-	// MaxFieldCount bounds the exposed schema field count.
-	MaxFieldCount = 1024
-	// MaxCanonicalInputBytes bounds the complete canonical identity input.
+	MaxComponentBytes      = 4 << 10
+	MaxFieldCount          = 1024
 	MaxCanonicalInputBytes = 1 << 20
 
 	formatVersion = 0x01
 	uuidTag       = 0x03
 )
 
-// Descriptor is the type and schema information that identity derives from.
-// FieldNames must be sorted bytewise and include IdentityField.
 type Descriptor struct {
 	PackagePath   string
 	TypeName      string
@@ -36,9 +30,6 @@ type Descriptor struct {
 	IdentityField string
 }
 
-// CanonicalInput builds the approved v1 canonical identity encoding: domain
-// prefix, format byte, package path, type name, sorted schema field names,
-// identity field name, and the UUID-tagged identity value.
 func CanonicalInput(domain string, descriptor Descriptor, value UUID) ([]byte, error) {
 	if len(descriptor.FieldNames) > MaxFieldCount {
 		return nil, fmt.Errorf("identity schema has %d fields, limit is %d", len(descriptor.FieldNames), MaxFieldCount)
@@ -81,7 +72,6 @@ func appendComponent(out []byte, label, value string) ([]byte, error) {
 	return append(out, value...), nil
 }
 
-// Derive returns the deterministic UUID v5 logical identity.
 func Derive(domain string, descriptor Descriptor, value UUID) (UUID, error) {
 	if value.IsZero() {
 		return UUID{}, fmt.Errorf("identity field %q of %s.%s is the zero UUID", descriptor.IdentityField, descriptor.PackagePath, descriptor.TypeName)

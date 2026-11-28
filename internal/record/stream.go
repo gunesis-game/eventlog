@@ -1,3 +1,5 @@
+// docs/code/record.md#streamgo
+
 package record
 
 import (
@@ -5,17 +7,12 @@ import (
 	"fmt"
 )
 
-// StreamValidation describes the verified prefix of a segment. IncompleteStart is
-// set when the final transaction or frame is incomplete and identifies the byte
-// offset at which recovery must truncate.
 type StreamValidation struct {
 	CommittedSequence uint64
 	CommittedOffset   int64
 	IncompleteStart   *int64
 }
 
-// ValidateStream validates a segment whose first global sequence is
-// expectedSequence. Segment sequences are global and therefore do not restart at 1.
 func ValidateStream(data []byte, validator *Validator, expectedSequence uint64) (StreamValidation, error) {
 	if expectedSequence == 0 {
 		return StreamValidation{}, fmt.Errorf("%w: stream starting sequence must be positive", ErrInvalidTransaction)

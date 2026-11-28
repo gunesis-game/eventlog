@@ -1,3 +1,5 @@
+// docs/code/record.md#stream_testgo
+
 package record
 
 import (
@@ -26,7 +28,7 @@ func appendStreamRecord(t *testing.T, dst *bytes.Buffer, record interface{}, kin
 	return frame
 }
 
-// T-02, T-04, T-05: a stream of committed transactions validates in order.
+// T-02, T-04, T-05
 func TestValidateRecordStreamCommittedTransactions(t *testing.T) {
 	v := testValidator(t)
 	var stream bytes.Buffer
@@ -58,7 +60,7 @@ func TestValidateRecordStreamCommittedTransactions(t *testing.T) {
 	}
 }
 
-// T-03, F-05: validation finds where an incomplete trailing transaction starts.
+// T-03, F-05
 func TestValidateRecordStreamIdentifiesIncompleteTransactionStart(t *testing.T) {
 	v := testValidator(t)
 	var stream bytes.Buffer
@@ -66,7 +68,6 @@ func TestValidateRecordStreamIdentifiesIncompleteTransactionStart(t *testing.T) 
 	appendStreamRecord(t, &stream, streamTestChannel(1), KindChannel, v)
 	appendStreamRecord(t, &stream, streamTestEvent(2), KindEvent, v)
 	commit := Commit{SchemaVersion: 1, Sequence: 3, Kind: KindCommit, TransactionID: 1, RecordCount: 2, Checksum: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-	// A partial Commit frame leaves the preceding Channel+Event transaction uncommitted.
 	raw, err := Encode(KindCommit, commit, v)
 	if err != nil {
 		t.Fatalf("encode partial commit: %v", err)
@@ -86,7 +87,7 @@ func TestValidateRecordStreamIdentifiesIncompleteTransactionStart(t *testing.T) 
 	}
 }
 
-// L-07, M-08: a gap in the global sequence fails validation.
+// L-07, M-08
 func TestValidateRecordStreamRejectsSequenceGap(t *testing.T) {
 	v := testValidator(t)
 	var stream bytes.Buffer
@@ -96,7 +97,7 @@ func TestValidateRecordStreamRejectsSequenceGap(t *testing.T) {
 	}
 }
 
-// F-06, T-01: a commit with no records fails validation.
+// F-06, T-01
 func TestValidateRecordStreamRejectsCommitWithoutRecords(t *testing.T) {
 	v := testValidator(t)
 	var stream bytes.Buffer
@@ -107,7 +108,7 @@ func TestValidateRecordStreamRejectsCommitWithoutRecords(t *testing.T) {
 	}
 }
 
-// L-07: a stream cannot start at sequence zero.
+// L-07
 func TestValidateStreamRejectsZeroStart(t *testing.T) {
 	if _, err := ValidateStream(nil, nil, 0); !errors.Is(err, ErrInvalidTransaction) {
 		t.Fatalf("zero start sequence: %v", err)

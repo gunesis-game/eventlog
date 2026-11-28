@@ -1,3 +1,5 @@
+// docs/code/changeboard.md#source_testgo
+
 package changeboard_test
 
 import (
@@ -27,7 +29,6 @@ const (
 
 var ctx = context.Background()
 
-// clock is a controlled clock for the emulator, so tests can expire tokens.
 type clock struct {
 	mu  sync.Mutex
 	now time.Time
@@ -45,8 +46,6 @@ func (c *clock) Advance(d time.Duration) {
 	c.now = c.now.Add(d)
 }
 
-// fixture is an emulator with the owner and a viewer signed in, the viewer a
-// member of the log, and the database client both use.
 type fixture struct {
 	emulator *googletest.Emulator
 	database *firebase.Database
@@ -75,8 +74,6 @@ func newFixture(t testing.TB, options googletest.Options) *fixture {
 	return f
 }
 
-// signIn signs an account in to Google and exchanges its ID token for a
-// Firebase session, all through the emulator.
 func signIn(t testing.TB, e *googletest.Emulator, email string) firebase.Session {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "client.json")
@@ -108,13 +105,10 @@ func signIn(t testing.TB, e *googletest.Emulator, email string) firebase.Session
 	return session
 }
 
-// source returns a change board Source reading as session.
 func (f *fixture) source(session firebase.Session) *changeboard.Source {
 	return changeboard.New(f.database, logID, func(context.Context) (string, error) { return session.IDToken, nil })
 }
 
-// serve starts a file-system server whose backend takes its change events
-// from source, and returns a client of it.
 func serve(t testing.TB, source filesystem.ChangeEventSource) *filesystem.Client {
 	t.Helper()
 	backend, err := filesystem.NewOSBackend(t.TempDir())
@@ -133,7 +127,6 @@ func serve(t testing.TB, source filesystem.ChangeEventSource) *filesystem.Client
 	return client
 }
 
-// write puts the owner's board entry for device.
 func (f *fixture) write(t testing.TB, device string, entry any) {
 	t.Helper()
 	if err := f.database.Put(ctx, board+"/"+f.owner.UID+"/"+device, f.owner.IDToken, entry); err != nil {
@@ -141,7 +134,6 @@ func (f *fixture) write(t testing.TB, device string, entry any) {
 	}
 }
 
-// expect reads the stream's next event and checks it.
 func expect(t *testing.T, stream *filesystem.ChangeEventStream, want filesystem.ChangeEvent) {
 	t.Helper()
 	got, err := stream.Next()
@@ -150,9 +142,7 @@ func expect(t *testing.T, stream *filesystem.ChangeEventStream, want filesystem.
 	}
 }
 
-// WS-15: the stream starts with the board's current entries, then carries
-// each entry written while it is open, whether put whole or patched in under
-// a device's parent; deleted and malformed entries yield no event.
+// WS-15
 func TestBoardStreamsCatchUpThenChanges(t *testing.T) {
 	f := newFixture(t, googletest.Options{})
 	f.write(t, "d2", map[string]any{"path": "devices/d2/segments/0001", "size": 20})
@@ -186,9 +176,7 @@ func TestBoardStreamsCatchUpThenChanges(t *testing.T) {
 	expect(t, stream, filesystem.ChangeEvent{Path: "devices/d1/segments/0002", Size: 1})
 }
 
-// WS-16: a database that refuses the stream, because it is switched off or
-// the account is not a member, is reported to the file-system client as
-// ErrChangeEventsUnavailable; a failed sign-in is reported as an error.
+// WS-16
 func TestBoardRefusedIsUnavailable(t *testing.T) {
 	f := newFixture(t, googletest.Options{})
 	refused := func(source *changeboard.Source, cause string) {
@@ -211,9 +199,7 @@ func TestBoardRefusedIsUnavailable(t *testing.T) {
 	}
 }
 
-// WS-16: the stream ends, and the client sees its end, when the ID token
-// expires, when the database drops the connection, and when the rules stop
-// allowing the read.
+// WS-16
 func TestBoardStreamEnds(t *testing.T) {
 	c := &clock{now: time.Now()}
 	f := newFixture(t, googletest.Options{Now: c.Now, KeepAlive: 20 * time.Millisecond})
@@ -255,8 +241,7 @@ func TestBoardStreamEnds(t *testing.T) {
 	ended(stream, "token expiry")
 }
 
-// WS-16: cancelling the source's context closes its channel and the
-// database stream.
+// WS-16
 func TestBoardStreamStopsOnCancel(t *testing.T) {
 	f := newFixture(t, googletest.Options{})
 	streamCtx, cancel := context.WithCancel(ctx)

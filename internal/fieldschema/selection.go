@@ -1,5 +1,5 @@
-// Package fieldschema resolves consumer field selections into schemas and
-// captures, encodes, decodes, restores, and copies the selected field values.
+// docs/code/fieldschema.md#selectiongo
+
 package fieldschema
 
 import (
@@ -7,7 +7,6 @@ import (
 	"reflect"
 )
 
-// Role says how a selected field is persisted.
 type Role uint8
 
 const (
@@ -16,8 +15,6 @@ const (
 	RoleIdentity
 )
 
-// Selection is one selected direct struct field, before it is bound to a
-// struct layout. The zero Selection is invalid.
 type Selection struct {
 	role   Role
 	owner  reflect.Type
@@ -25,8 +22,6 @@ type Selection struct {
 	locate func(instance reflect.Value) (reflect.Value, error)
 }
 
-// Select builds a Selection from a typed selector returning a pointer to a
-// field of T. P is the selector's result type (*V, **V, or *U).
 func Select[T any, P any](role Role, selector func(*T) P) Selection {
 	owner := reflect.TypeFor[T]()
 	target := reflect.TypeFor[P]().Elem()

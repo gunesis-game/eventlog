@@ -1,3 +1,5 @@
+// docs/code/filesystem.md#pathgo
+
 package filesystem
 
 import (
@@ -6,8 +8,6 @@ import (
 	"strings"
 )
 
-// cleanPath validates a storage-relative, slash-separated path. The empty
-// path is the storage root.
 func cleanPath(p string) (string, error) {
 	if p == "" {
 		return "", nil
@@ -22,8 +22,6 @@ func cleanPath(p string) (string, error) {
 	return cleaned, nil
 }
 
-// IsFilePath reports whether p names a file below the storage root: a valid
-// storage path other than the root itself.
 func IsFilePath(p string) bool {
 	if p == "" {
 		return false

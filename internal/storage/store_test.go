@@ -1,3 +1,5 @@
+// docs/code/storage.md#store_testgo
+
 package storage
 
 import (
@@ -40,8 +42,6 @@ func testOccurrence(event byte, payload string) OccurrenceWrite {
 	}
 }
 
-// appendTestOccurrence appends a one-occurrence transaction and returns the
-// Event record's global sequence.
 func appendTestOccurrence(t *testing.T, s *Store, channel byte, event byte, payload string) uint64 {
 	t.Helper()
 	if err := s.AppendTransaction(ChannelWrite{ID: identity.UUID(testUUID(channel)), Type: testChannelType}, []OccurrenceWrite{testOccurrence(event, payload)}); err != nil {
@@ -52,7 +52,6 @@ func appendTestOccurrence(t *testing.T, s *Store, channel byte, event byte, payl
 	return s.index.occurrences[len(s.index.occurrences)-1].Sequence
 }
 
-// storeSummary captures recovered state for equality comparisons.
 func storeSummary(s *Store) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -70,8 +69,7 @@ func activeSegmentPath(s *Store) string {
 	return s.active.path
 }
 
-// L-01, L-03, L-07, T-02, T-04, T-05, L-12, M-01: appends commit atomically
-// with a new Channel record, sequences are global, and restart recovers them.
+// L-01, L-03, L-07, T-02, T-04, T-05, L-12, M-01
 func TestSegmentStoreAppendAndRecover(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, fastStoreOptions())
@@ -101,8 +99,7 @@ func TestSegmentStoreAppendAndRecover(t *testing.T) {
 	}
 }
 
-// L-02, L-04: one invalid occurrence fails the whole transaction before
-// anything is written.
+// L-02, L-04
 func TestSegmentStoreValidationFailureWritesNothing(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, fastStoreOptions())
@@ -121,8 +118,7 @@ func TestSegmentStoreValidationFailureWritesNothing(t *testing.T) {
 	}
 }
 
-// T-01, T-03, T-06, M-06, RT-08: an incomplete trailing transaction is
-// discarded from its beginning, repeatedly and identically.
+// T-01, T-03, T-06, M-06, RT-08
 func TestRecoveryTruncatesIncompleteTrailingTransaction(t *testing.T) {
 	for name, tail := range map[string]func(transaction []byte) []byte{
 		"partial frame":       func(tx []byte) []byte { return tx[:len(tx)/3] },
@@ -160,7 +156,7 @@ func TestRecoveryTruncatesIncompleteTrailingTransaction(t *testing.T) {
 	}
 }
 
-// F-06, M-08: complete malformed or corrupt records fail closed.
+// F-06, M-08
 func TestRecoveryFailsClosedOnCorruption(t *testing.T) {
 	cases := map[string]func(data []byte) []byte{
 		"malformed complete record": func(d []byte) []byte { return append(d, []byte("{not json}\n")...) },
@@ -192,8 +188,7 @@ func TestRecoveryFailsClosedOnCorruption(t *testing.T) {
 	}
 }
 
-// M-02, M-03, M-04, M-05, M-07, M-09: the derived index is rebuilt from the
-// authoritative segments whenever it is missing, stale, or wrong.
+// M-02, M-03, M-04, M-05, M-07, M-09
 func TestRecoveryRebuildsDerivedIndex(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, fastStoreOptions())
@@ -237,7 +232,7 @@ func TestRecoveryRebuildsDerivedIndex(t *testing.T) {
 	}
 }
 
-// D-08: missing storage is created on open; manifest and first segment exist.
+// D-08
 func TestOpenInitializesMissingStorage(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "nested", "log")
 	s := openTestStore(t, dir, fastStoreOptions())
@@ -251,7 +246,7 @@ func TestOpenInitializesMissingStorage(t *testing.T) {
 	}
 }
 
-// D-14, RT-06: one store holds the storage lock; a second open of the same storage is refused until the first closes.
+// D-14, RT-06
 func TestStorageLockIsExclusive(t *testing.T) {
 	dir := t.TempDir()
 	openTestStore(t, dir, fastStoreOptions())
@@ -268,7 +263,7 @@ func smallSegmentOptions() Options {
 	return options
 }
 
-// L-07: Segments rotate at transaction boundaries and sequences stay global.
+// L-07
 func TestSegmentRotationKeepsGlobalSequence(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, smallSegmentOptions())
@@ -286,7 +281,7 @@ func TestSegmentRotationKeepsGlobalSequence(t *testing.T) {
 	}
 }
 
-// M-02, M-03: A missing manifest is rebuilt only from an unambiguous segment chain.
+// M-02, M-03
 func TestMissingManifestRecovery(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, smallSegmentOptions())
@@ -302,7 +297,6 @@ func TestMissingManifestRecovery(t *testing.T) {
 	}
 	_ = reopened.Close()
 
-	// Add an overlapping copy, as an interrupted compaction would leave.
 	first, _ := os.ReadFile(diskPath(dir, segmentPath(1)))
 	if err := os.WriteFile(diskPath(dir, segmentPath(99)), first, 0o600); err != nil {
 		t.Fatal(err)
@@ -314,8 +308,7 @@ func TestMissingManifestRecovery(t *testing.T) {
 	}
 }
 
-// M-10: Compaction consolidates finalized segments, preserves every record and
-// sequence byte-for-byte, and survives restart.
+// M-10
 func TestCompactionPreservesHistory(t *testing.T) {
 	dir := t.TempDir()
 	options := fastStoreOptions()
@@ -353,7 +346,7 @@ func TestCompactionPreservesHistory(t *testing.T) {
 	}
 }
 
-// M-10, R-06: Readers pin segments: a retired segment is deleted only after release.
+// M-10, R-06
 func TestCompactionRespectsReaderPins(t *testing.T) {
 	dir := t.TempDir()
 	options := fastStoreOptions()
@@ -381,7 +374,7 @@ func TestCompactionRespectsReaderPins(t *testing.T) {
 	}
 }
 
-// M-04: Orphans and temporary files are cleaned after validation.
+// M-04
 func TestRecoveryCleansOrphans(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, fastStoreOptions())
@@ -399,7 +392,7 @@ func TestRecoveryCleansOrphans(t *testing.T) {
 	}
 }
 
-// L-11: concurrent appends keep transactions atomic and sequences gap-free.
+// L-11
 func TestConcurrentAppends(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, fastStoreOptions())
@@ -431,8 +424,7 @@ func TestConcurrentAppends(t *testing.T) {
 	}
 }
 
-// T-04, L-06: A multi-occurrence transaction recovers with every occurrence, and a Channel
-// record is written only where the Channel snapshot changed.
+// T-04, L-06
 func TestMultiOccurrenceTransactionRecovers(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, fastStoreOptions())
@@ -441,7 +433,6 @@ func TestMultiOccurrenceTransactionRecovers(t *testing.T) {
 	if err := s.AppendTransaction(ChannelWrite{ID: identity.UUID(testUUID(1)), Type: testChannelType}, []OccurrenceWrite{testOccurrence(10, "a"), testOccurrence(10, "b"), changed}); err != nil {
 		t.Fatal(err)
 	}
-	// Channel, Event, Event, Channel, Event, Commit
 	if s.nextSequence != 7 {
 		t.Fatalf("next sequence = %d, want 7", s.nextSequence)
 	}
@@ -470,7 +461,6 @@ func fastStoreOptions() Options {
 	return options
 }
 
-// persistedChannelFields returns the latest persisted Channel fields JSON.
 func persistedChannelFields(s *Store, channelID identity.UUID) (string, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -478,14 +468,10 @@ func persistedChannelFields(s *Store, channelID identity.UUID) (string, bool) {
 	return channel.fields, ok
 }
 
-// diskPath returns the operating-system path of a path relative to the log
-// folder of the device whose state is in dir.
 func diskPath(dir, relative string) string {
 	return filepath.Join(deviceLogPath(dir), filepath.FromSlash(relative))
 }
 
-// deviceLogPath returns the operating-system path of the log folder of the
-// device whose state is in dir, or "" when it has none.
 func deviceLogPath(dir string) string {
 	raw, err := os.ReadFile(filepath.Join(dir, localDeviceStateDir, deviceFileName))
 	if err != nil {
@@ -522,7 +508,7 @@ func readOneOccurrence(s *Store, channelID identity.UUID, position int) ([]byte,
 	return frames[0], nil
 }
 
-// R-01: Batched reads return consecutive occurrences in order, within one segment.
+// R-01
 func TestReadOccurrencesBatches(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, fastStoreOptions())
@@ -550,7 +536,7 @@ func TestReadOccurrencesBatches(t *testing.T) {
 	}
 }
 
-// R-01: A batch never crosses a segment boundary.
+// R-01
 func TestReadOccurrencesStaysInOneSegment(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, smallSegmentOptions())

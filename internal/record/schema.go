@@ -1,3 +1,5 @@
+// docs/code/record.md#schemago
+
 package record
 
 import (
@@ -33,9 +35,6 @@ var canonicalSchemaFiles = []string{
 	"commit.schema.json",
 }
 
-// Validator validates persisted JSON records against the canonical,
-// embedded JSON Schema documents. It is internal so validation does not expand
-// eventlog's consumer-facing API.
 type Validator struct {
 	compiled map[string]*jsonschema.Schema
 }
@@ -43,8 +42,6 @@ type Validator struct {
 func NewValidator() (*Validator, error) {
 	compiler := jsonschema.NewCompiler()
 
-	// Register all schemas first, allowing relative references to resolve locally.
-	// No schema compilation or validation requires network access.
 	for _, name := range canonicalSchemaFiles {
 		raw, err := canonicalSchemas.ReadFile("schemas/" + name)
 		if err != nil {

@@ -51,10 +51,14 @@ Package dependencies point one way (see [architecture.md](architecture.md#packag
 
 This section is the project format that the Testing Standard's [traceability rule](../standards/testing.md#traceability) requires.
 
-- **Format.** The first line of the comment directly above each `func TestXxx(t *testing.T)` starts with a comma-separated list of IDs and a colon, then says what the test verifies: `// MD-07, R-02: changes made on two devices converge.` At least one ID must be an acceptance ID that exists in [acceptance.md](acceptance.md) (requirements.md has no IDs of its own, so the acceptance ID stands for the requirement). `API-03/04/06` is shorthand for `API-03, API-04, API-06`. Decision IDs (`D-050`) may follow but do not satisfy the rule.
+- **Format.** The comment directly above each `func TestXxx(t *testing.T)` is one line holding only a comma-separated list of IDs: `// MD-07, R-02`. What the test verifies is said by the scenarios it names and, for detail specific to the test, by its section in the [code notes](../code/) ([coding standard](../standards/coding.md#comments)). Benchmarks use the same form with their `B-` workload IDs from [benchmarks.md](benchmarks.md). At least one ID must be an acceptance ID that exists in [acceptance.md](acceptance.md) (requirements.md has no IDs of its own, so the acceptance ID stands for the requirement). `API-03/04/06` is shorthand for `API-03, API-04, API-06`. Decision IDs (`D-050`) may follow but do not satisfy the rule.
 - **Both directions.** The test names the ID in its comment, and acceptance.md names the test in the scenario's row. Neither replaces the other.
 - **Check.** `bash scripts/check-test-ids.sh` enforces the format against acceptance.md and is a blocking CI step ([commands.md](commands.md#ci)). `--list` prints every test that does not comply.
 - **Backlog.** [test-traceability-backlog.md](test-traceability-backlog.md) held the tests written before the rule that did not yet comply; it has been empty since 2026-11-28, when every test was traced. The check fails if the backlog grows or keeps an entry that no longer applies, so it can only shrink.
+
+## Comment check
+
+`go run ./scripts/checkcomments` enforces the [comment rule](../standards/coding.md#comments) and is a blocking CI step on Linux ([commands.md](commands.md#ci)). It parses every Go file and accepts only `//go:` directives, reference lines to markdown documents and headings that exist, and the ID lines of test and benchmark functions with IDs defined in acceptance.md, decisions.md, or benchmarks.md. In the shell and Python scripts under `scripts/` it accepts only the `#!` line and reference lines. How it works is in its [code notes](../code/scripts.md#checkcomments).
 
 ## Suite locations
 

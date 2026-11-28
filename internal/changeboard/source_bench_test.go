@@ -1,3 +1,5 @@
+// docs/code/changeboard.md#source_bench_testgo
+
 package changeboard_test
 
 import (
@@ -8,12 +10,7 @@ import (
 	"github.com/gunesis-game/eventlog/internal/googletest"
 )
 
-// B-WS01: one board entry written by the owner reaches another device's
-// file-system client as a change event, through the emulated database, the
-// change board Source, the file-system server, and the client. Checks each
-// event and fails rather than hangs. Reports the Google calls and bytes per
-// operation (docs/project/benchmarks.md); no numeric targets are approved
-// (D-040).
+// B-WS01
 func BenchmarkBoardChangeEvent(b *testing.B) {
 	f := newFixture(b, googletest.Options{})
 	stream, err := serve(b, f.source(f.viewer)).ChangeEvents(ctx)

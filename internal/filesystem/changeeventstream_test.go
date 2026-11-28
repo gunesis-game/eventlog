@@ -1,3 +1,5 @@
+// docs/code/filesystem.md#changeeventstream_testgo
+
 package filesystem
 
 import (
@@ -11,9 +13,6 @@ import (
 	"testing"
 )
 
-// streamServer starts an HTTP/2 server standing in for the file-system
-// Server on /events, answering with status and body, and returns a client
-// of it. The client's own parsing is what these tests verify.
 func streamServer(t *testing.T, status int, body string) *Client {
 	t.Helper()
 	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -35,9 +34,7 @@ func streamServer(t *testing.T, status int, body string) *Client {
 	return client
 }
 
-// D-12: the client returns each change event in order, ignores comments and
-// events of other kinds, joins multi-line data, and reports the end of the
-// stream as io.EOF.
+// D-12
 func TestChangeEventStreamParsesEvents(t *testing.T) {
 	body := ": keep-alive comment\n\n" +
 		"event: other\ndata: {\"path\":\"ignored\",\"size\":1}\n\n" +
@@ -62,8 +59,7 @@ func TestChangeEventStreamParsesEvents(t *testing.T) {
 	}
 }
 
-// D-13: a change event with an invalid path, a negative size, or data that
-// does not decode is an error, not an event.
+// D-13
 func TestChangeEventStreamRejectsInvalidEvents(t *testing.T) {
 	for name, data := range map[string]string{
 		"escaping path": `{"path":"../outside","size":1}`,
@@ -86,8 +82,7 @@ func TestChangeEventStreamRejectsInvalidEvents(t *testing.T) {
 	}
 }
 
-// D-13: a server answering 501 or 503 reports ErrChangeEventsUnavailable with
-// its message; any other failure is an error that is not.
+// D-13
 func TestChangeEventStreamStatuses(t *testing.T) {
 	for _, status := range []int{http.StatusNotImplemented, http.StatusServiceUnavailable} {
 		_, err := streamServer(t, status, "board switched off").ChangeEvents(context.Background())
@@ -101,8 +96,7 @@ func TestChangeEventStreamStatuses(t *testing.T) {
 	}
 }
 
-// D-13: the OS backend has no change events, so its server reports
-// ErrChangeEventsUnavailable; a request with the wrong token is refused.
+// D-13
 func TestChangeEventsOnServer(t *testing.T) {
 	client, _ := openClient(t)
 	if _, err := client.ChangeEvents(context.Background()); !errors.Is(err, ErrChangeEventsUnavailable) {
