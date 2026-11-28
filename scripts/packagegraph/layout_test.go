@@ -23,6 +23,9 @@ func TestLayoutDerivesDepthAndCyclesFromEdges(t *testing.T) {
 	g.add("alpha", "terminal", "call", "")
 	g.add("beta", "terminal", "call", "")
 	layout := layoutGraph(g)
+	if len(layout.positions) != len(g.nodes()) {
+		t.Fatalf("layout positions = %d, want every graph node (%d)", len(layout.positions), len(g.nodes()))
+	}
 	source := layout.positions["source"]
 	alpha := layout.positions["alpha"]
 	beta := layout.positions["beta"]
