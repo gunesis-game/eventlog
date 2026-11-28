@@ -112,7 +112,7 @@ func routeEdges(g *graph, layout graphLayout, pairs map[string][]string) []route
 	for pair := range pairs {
 		from, to, _ := strings.Cut(pair, ">")
 		a, b := layout.positions[from], layout.positions[to]
-		if edgeRank(b, layout)-edgeRank(a, layout) > 1 {
+		if edgeRank(b, layout)-edgeRank(a, layout) != 1 {
 			longPairs = append(longPairs, pair)
 		} else {
 			byGap[edgeRank(a, layout)] = append(byGap[edgeRank(a, layout)], pair)

@@ -118,15 +118,9 @@ func layoutGraph(g *graph) graphLayout {
 	// Longer edges use reserved lanes above the nodes instead.
 	adjacentCounts := map[int]int{}
 	longEdgeCount := 0
-	ranks := map[string]int{}
-	for name, point := range map[string]graphPoint{} {
-		_ = name
-		_ = point
-	}
 	for pair := range g.pairs() {
 		from, to, _ := strings.Cut(pair, ">")
 		a, b := nodes[componentOf[from]].rank, nodes[componentOf[to]].rank
-		ranks[from], ranks[to] = a, b
 		if b-a == 1 {
 			adjacentCounts[a]++
 		} else if b-a > 1 {

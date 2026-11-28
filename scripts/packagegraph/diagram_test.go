@@ -14,6 +14,7 @@ func TestDiagramUsesOrthogonalEdges(t *testing.T) {
 		edges: map[edgeKey]map[string]bool{},
 	}
 	g.add("source", "middle", "call", "")
+	g.add("middle", "source", "call", "")
 	g.add("source", "last", "callback", "")
 	g.add("middle", "target", "interface", "")
 
@@ -26,7 +27,7 @@ func TestDiagramUsesOrthogonalEdges(t *testing.T) {
 			t.Fatalf("orthogonal edge routing is missing %q segments", command)
 		}
 	}
-	for _, pair := range []string{"source>middle", "source>last", "middle>target"} {
+	for _, pair := range []string{"source>middle", "source>last", "middle>target", "middle>source"} {
 		if !strings.Contains(svg, "data-edge=\""+pair+"\"") {
 			t.Errorf("orthogonal rendering omitted dependency %s", pair)
 		}
