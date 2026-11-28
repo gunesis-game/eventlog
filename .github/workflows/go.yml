@@ -48,6 +48,10 @@ jobs:
         if: runner.os == 'Linux'
         run: go run ./scripts/checkcomments
 
+      - name: Package graph
+        if: runner.os == 'Linux'
+        run: go run ./scripts/packagegraph
+
       - name: Test
         shell: bash
         run: scripts/go-test-verbose.sh "Tests (${{ runner.os }})"

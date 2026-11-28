@@ -48,6 +48,7 @@ Read only the documents your task needs. A review of code, commits, or the proje
 | Commands, CI workflows, last observed results | [commands.md](docs/project/commands.md) |
 | Coding, testing, performance, and Git standards | [docs/standards/](docs/standards/README.md) |
 | How a particular code file works, and why (what comments would have said) | [docs/code/](docs/code/), one document per package; subordinate to architecture.md |
+| Which package depends on which, down to each call between packages | [package-graph.md](docs/project/package-graph.md), generated, and the [package layer diagram](docs/project/diagrams/package-layers.svg) |
 | Background research behind a decision | [docs/research/](docs/research/) |
 
 ## Making changes
@@ -83,6 +84,7 @@ Tests, acceptance scenarios, benchmarks, and specifications grow with the code. 
    - Benchmarks are informational. Do not add numeric performance or memory targets or CI performance gates; they need an approved decision.
 4. **Specifications:** update the owning document from [Where truth lives](#where-truth-lives). Update [commands.md](docs/project/commands.md) when commands or CI change. State each fact in one place and link to it from elsewhere.
 5. **Code notes:** update the file's section in [docs/code/](docs/code/) for what changed in how the code works, and keep each file's reference line pointing at its section ([coding standard](docs/standards/coding.md#comments)).
+6. **Package graph:** when the dependencies between packages change, or a package's disk, network, or program access, run `go run ./scripts/packagegraph -write` and redraw the [package layer diagram](docs/project/diagrams/package-layers.svg) ([testing-strategy.md](docs/project/testing-strategy.md#package-graph-check)).
 
 A change is incomplete if new behavior has no acceptance scenario or a performance-relevant path has no benchmark.
 
@@ -134,12 +136,13 @@ go vet ./...
 gofmt -l .                                        # must print nothing (see commands.md on Windows CRLF)
 bash scripts/check-test-ids.sh                    # every test names an acceptance ID, or is on the backlog
 go run ./scripts/checkcomments                    # comments are only doc references, directives, or test ID lines
+go run ./scripts/packagegraph                     # package graph and layer diagram match the code
 go test -count=1 ./...                            # full suite
 go test -race -count=1 ./...                      # race detector (needs cgo)
 go test -run '^$' -bench . -benchtime=3x ./...    # benchmark smoke suite
 ```
 
-CI ([Go verification](.github/workflows/go.yml)) runs gofmt, the test traceability check, the comment check, tests, race tests, build, and vet on Linux and Windows for every push to `main`. Details are in [commands.md](docs/project/commands.md).
+CI ([Go verification](.github/workflows/go.yml)) runs gofmt, the test traceability check, the comment check, the package graph check, tests, race tests, build, and vet on Linux and Windows for every push to `main`. Details are in [commands.md](docs/project/commands.md).
 
 ## Repository layout
 

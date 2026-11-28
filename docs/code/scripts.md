@@ -62,3 +62,125 @@ Keeps four eventual success/failure runs, reserving slots for active runs.
 ### `delete_repository_wide_runs`
 
 Deletes every cancelled or skipped run repository-wide, across all workflows. It fetches every page before deleting: deleting during offset pagination can shift records between pages and cause older runs to be missed.
+
+## packagegraph
+
+`go run ./scripts/packagegraph` keeps the [package layer diagram](../project/diagrams/package-layers.svg) and the generated [package graph](../project/package-graph.md) true to the code, as [testing-strategy.md](../project/testing-strategy.md#package-graph-check) describes; `-write` first rewrites the report. Each run:
+
+1. installs the pinned call graph tool and verifies it on the probe program for both systems (`verify.go`), and stops if it no longer gives the known answers;
+2. for Linux and for Windows: lists the module's packages with `go list` (imports, files, embedded files),
+3. runs the call graph tool, `golang.org/x/tools/cmd/callgraph` with the VTA algorithm, over every package (`callgraph.go`),
+4. and finds, with Go's type checker, every call through an interface or of a function value (`sites.go`);
+5. combines them into package dependencies and the report (`graph.go`);
+6. compares the report with the committed one and the dependencies with the lines the diagram declares (`diagram.go`).
+
+It needs the network the first time, to download the pinned tool into the Go module cache; the tool is not a dependency of the module (D-086).
+
+Why two sources: VTA follows values through the program to the functions an interface call or a function-value call can reach, but when the value comes from outside the analyzed code (the application, or tests) it reports nothing for that call, silently. The type checker sees every such call site, so a site VTA gives no target is reported as calling code supplied from outside the module.
+
+What is left out, and why:
+
+- Calls of a package's generated initializer (`init`): Go generates one per import; they mirror imports, and no code calls them.
+- Calls within one package.
+- Calls through interfaces the standard library declares, such as `error`, `io.Writer`, and `http.ResponseWriter`: VTA cannot follow values precisely through the standard library, so it places every error type of the program behind each `err.Error()`. Those whose target VTA places in another package of this module are listed in the report for review, without `error.Error`; they are not drawn.
+- Disk, program, and network access are recognized by the standard-library function called directly, from lists in `graph.go`. Calls into `os`, `syscall`, `os/exec`, and `io/fs` that are on none of the lists are reported as unclassified, so a new kind of disk access cannot pass unnoticed: each is reviewed and added to a list.
+
+## callgraph.go
+
+### `callgraphTool`
+
+The pinned tool. Its version is at least two weeks old when chosen; a new version is taken only together with a run that passes the probe verification.
+
+### `analyzedSystems`, `hostEnvironment`, `installTool`
+
+The code is analyzed as built for Linux and for Windows, and the results are merged, so files that only one system builds (the ownership lock) are covered and the report is the same on every machine. The tool is installed once per run into a temporary directory, built for the machine running it; only its analysis is told the system to analyze.
+
+### `runCallgraph`
+
+runCallgraph runs the tool with the VTA algorithm in a directory, for one system, and parses one call per line: caller, kind of call, file, line, column, callee. The position is the call's opening parenthesis, the same position the type checker gives.
+
+### `withoutTypeArguments`
+
+withoutTypeArguments drops the type arguments of a generic function's name, which can themselves hold package paths with slashes.
+
+### `packageOf`
+
+packageOf returns the package of a function name as the tool prints it: `pkg.F`, `(pkg.T).M`, `(*pkg.T).M`, `pkg.F$1` for a closure.
+
+### `isInit`
+
+isInit reports a package's generated initializer: `init`, `init#1`, and their closures.
+
+## sites.go
+
+### `listPackages`
+
+listPackages runs `go list -json` for the module's packages and `go list -m` for its path.
+
+### `mergePackages`
+
+mergePackages joins the package lists of both systems, keeping the imports of each.
+
+### `findDynamicSites`
+
+findDynamicSites type-checks every package from source and records each call through an interface (with the package that declares the interface's method) or of a function value, with the function it is in.
+
+### `classifyCall`
+
+classifyCall leaves out calls of functions and methods by name, conversions, built-in functions, and function literals called where they are written (`go func() { … }()`), which are direct calls.
+
+## graph.go
+
+### `diskFunctions`, `networkFunctions`
+
+The standard-library functions that read or write files, and that use the network: client requests, listening, and serving. `(*os.File)` methods count as disk access; `os/exec` counts as running a program.
+
+### `reviewedPackages`, `notInputOutput`
+
+The packages whose other calls must be reviewed, and the calls in them known to do no input or output.
+
+### `buildGraph`
+
+buildGraph turns calls into package dependencies of these kinds: `call` for a direct call; `interface` for a call through an interface the module declares; `callback` for a function-value call; `import` for an import with no call at all; `disk`, `program`, and `network` for access to them. The pseudo-package `outside` stands for code supplied from outside the module; `disk` and `network` stand for the local disk and the network.
+
+### `(*graph).report`
+
+report writes the package dependencies, every call behind each (by function, without positions, so moving code does not change it), embedded files, the calls through standard-library interfaces that reach the module, and unclassified calls.
+
+## diagram.go
+
+### `readDiagram`
+
+readDiagram reads the lines the diagram declares: every element with `data-edge="from>to"` and `data-kinds`, or `data-planned="true"` for a connection the code does not make yet. Lines without `data-edge` (the legend, the emulator's roles) are not dependencies.
+
+### `compareDiagram`
+
+compareDiagram reports a dependency the diagram lacks or draws with other kinds, a line for one the code does not have, and a planned line the code now has.
+
+## verify.go
+
+### `probeExpected`, `verifyTool`, `compareProbe`
+
+The probe program in `testdata/probe` has every kind of call the script relies on, and a decoy: a type implementing an interface that is never passed to it, which a precise analysis must leave out. verifyTool runs the tool on it and compareProbe requires exactly the known calls between its packages, ignoring calls within a package and initializers. CHA, a coarser algorithm, adds the decoy and every function with a matching signature; the static algorithm misses the dynamic calls; both are refused. The probe's `lib` package holds a function-value call whose value comes from outside, for which VTA reports nothing: the case the type checker covers.
+
+## packagegraph_test.go
+
+### `TestProbeComparison`
+
+The exact answers pass, with a call within a package and an initializer ignored; answers with the decoy, as CHA gives, or missing a dynamic call, as the static algorithm gives, are refused.
+
+### `TestFunctionNames`
+
+packageOf on plain functions, methods, closures, generic functions with package paths in their type arguments, and standard-library methods; isInit on initializers and on look-alikes.
+
+### `TestBuildGraph`
+
+Synthetic calls and sites cover every kind: a direct call and a call through a module interface between the same packages, an initializer leaving an import-only dependency, a callback, disk, program, and network access, an unclassified `os` call next to `os.Exit`, a call of `error.Error` and one with a standard-library target left out while a standard-library interface call into the module is listed, a site with no target becoming `outside`, and an embedded file in the report.
+
+### `TestDynamicSites`
+
+On real source: calls through a module interface and through `io.Writer`, of a parameter, of a returned function, and of a function value returned by a call are sites; a direct call, a function literal called in place, a conversion, and a built-in are not.
+
+### `TestDiagramComparison`
+
+An exact drawing passes, with two lines for one dependency's kinds; a missing line, a line not in the code, wrong kinds, and a planned line the code has are each reported; a line without `data-kinds` is refused.
