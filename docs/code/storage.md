@@ -134,7 +134,7 @@ readIdentity reads an identity file, reporting fs.ErrNotExist when it is absent 
 
 ### `ensureIdentity`
 
-ensureIdentity returns the identity in name, generating and writing a new one when the file does not exist yet.
+ensureIdentity returns the identity in name, generating and writing a new one when the file does not exist yet. When the write reports `fs.ErrExist`, another device created the file first: on Google Drive, which has no exclusive create, a lost create of a shared name reports that rather than overwrite the winner ([drivebackend.md](drivebackend.md#backendreplace)), and ensureIdentity reads the winner's identity instead, so every device uses one log identity (D-077).
 
 ## layout_test.go
 

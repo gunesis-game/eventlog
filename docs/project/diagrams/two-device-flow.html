@@ -88,14 +88,14 @@ const steps = [
   {
     title: "Both devices have started",
     note: "On first start each device created its own device/ folder on its local disk: its identity and its one-process lock. In the owner's Drive folder, log.json was created once, and each device created its folder under devices/ with one empty segment. Each posted its log's end, still 0 bytes, to the board.",
-    built: ["Layout and identities (12.2)"], planned: ["Drive backend (12.8)", "Board (12.10)"],
+    built: ["Layout and identities (12.2)", "Drive backend (12.8)"], planned: ["Board (12.10)"],
     drive: {}, a: 0, b: 0, ownerA: "bob", board: { A: 0, B: 0 },
     linesTitle: "Committed data", lines: "None yet."
   },
   {
     title: "A's app places an order",
     note: "A transaction on device A changes an OrderPlaced Event. A commits it by appending three lines to its own segment: the Orders Channel (new in A's log), the Event, and a commit line. Drive makes the uploading account, bob, the file's owner. Nothing in B's folder changes.",
-    built: ["Transactions and commits", "Causal fields (12.3)"], planned: ["Drive backend (12.8)"],
+    built: ["Transactions and commits", "Causal fields (12.3)", "Drive backend (12.8)"], planned: [],
     drive: { segA: "w" }, a: 612, b: 0, ownerA: "bob", board: { A: 0, B: 0 },
     linesTitle: "Appended to devices/A/segments/segment-000001.ndjson",
     lines: '{"kind":"channel","sequence":1,"id":"<Orders>","fields":{"region":"eu"},...}\n{"kind":"event","sequence":2,"id":"<OrderPlaced>","channel_id":"<Orders>","fields":{"amount":40},\n "device_id":"<A>","vector":{"<A>":1},"hlc":{"wall_ms":1800000000000,"logical":0},...}\n{"kind":"commit","sequence":3,"transaction_id":1,"record_count":2,"checksum":"...",...}\n\n<A> and <B> stand for the identities of devices A and B, random UUIDs.'
@@ -111,7 +111,7 @@ const steps = [
   {
     title: "B is told, reads A's folder, and accepts ownership",
     note: "B's open board stream delivers A's new size. B's Orders Reader reads the new bytes from A's segment, read-only. The vector {A:1} depends on nothing B lacks, so B delivers OrderPlaced to its app and updates its live instance, writing nothing. Because B is signed in as the owner, its Drive backend also accepts the pending ownership offer.",
-    built: ["Reading other devices (12.4)"], planned: ["Causal delivery (12.5)", "Live instances (12.6)", "Ownership handover (12.9)"],
+    built: ["Reading other devices (12.4)", "Causal delivery (12.5)", "Live instances (12.6)"], planned: ["Ownership handover (12.9)"],
     drive: { segA: "r" }, a: 612, b: 0, ownerA: "owner", board: { A: 612, B: 0 }, boardRead: "A",
     linesTitle: "Delivered to B's app",
     lines: "OrderPlaced {amount: 40} on Channel Orders, from device A."
@@ -119,7 +119,7 @@ const steps = [
   {
     title: "B's app ships the order",
     note: "A transaction on device B changes an OrderShipped Event. B appends to its own segment: the Orders Channel (new in B's log), the Event, and a commit. Its vector records that B had already seen A's first occurrence. B is the owner, so its file needs no handover.",
-    built: ["Transactions and commits", "Causal fields (12.3)"], planned: ["Drive backend (12.8)"],
+    built: ["Transactions and commits", "Causal fields (12.3)", "Drive backend (12.8)"], planned: [],
     drive: { segB: "w" }, a: 612, b: 598, ownerA: "owner", board: { A: 612, B: 0 },
     linesTitle: "Appended to devices/B/segments/segment-000001.ndjson",
     lines: '{"kind":"channel","sequence":1,"id":"<Orders>","fields":{"region":"eu"},...}\n{"kind":"event","sequence":2,"id":"<OrderShipped>","channel_id":"<Orders>","fields":{"carrier":"post"},\n "device_id":"<B>","vector":{"<A>":1,"<B>":1},"hlc":{"wall_ms":1800000000420,"logical":0},...}\n{"kind":"commit","sequence":3,"transaction_id":1,"record_count":2,"checksum":"...",...}'
@@ -127,7 +127,7 @@ const steps = [
   {
     title: "B posts, and A reads B's folder",
     note: "B writes its log's end to the board. A's stream delivers it, and A reads the new bytes from B's segment. The vector {A:1, B:1} needs A's own first occurrence, which A has, so A delivers OrderShipped to its app.",
-    built: ["Reading other devices (12.4)"], planned: ["Causal delivery (12.5)", "Board (12.10)"],
+    built: ["Reading other devices (12.4)", "Causal delivery (12.5)"], planned: ["Board (12.10)"],
     drive: { segB: "r" }, a: 612, b: 598, ownerA: "owner", board: { A: 612, B: 598 }, boardWrite: "B",
     linesTitle: "Delivered to A's app",
     lines: "OrderShipped {carrier: post} on Channel Orders, from device B."
@@ -135,7 +135,7 @@ const steps = [
   {
     title: "Each device's sync point",
     note: "At its next sync point each device rewrites its own index.json, a derived lookup from each Channel's occurrences to their place in its segments. It can always be rebuilt from the segments.",
-    built: ["Index and sync points"], planned: ["Drive backend (12.8)"],
+    built: ["Index and sync points", "Drive backend (12.8)"], planned: [],
     drive: { idxA: "w", idxB: "w" }, a: 612, b: 598, ownerA: "owner", board: { A: 612, B: 598 },
     linesTitle: "Files rewritten",
     lines: "devices/A/index.json, by A\ndevices/B/index.json, by B"

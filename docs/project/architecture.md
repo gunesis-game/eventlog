@@ -90,11 +90,12 @@ API is defined only in the root package `eventlog`; internal packages never defi
 | `internal/drive` | Drive v3 client (D-079) |
 | `internal/firebase` | Firebase Authentication and Realtime Database client (D-079) |
 | `internal/changeboard` | Reads the change board (D-063) through `internal/firebase` and streams it as the file-system boundary's generic change events (D-083) |
+| `internal/drivebackend` | The file-system boundary's backend for the `eventlog` folder on Google Drive, composing `internal/drive` (D-085) |
 | `internal/googletest` | Test-only in-process emulator of the Google services above (D-078, D-081) |
 
 Dependencies point one way: `identity` ← `fieldschema` ← `record` ← `storage` ← root, with `storage` →
-`filesystem`; `causal` is used by `record`, `storage`, and the root. The Google service clients and
-`changeboard` (which uses `firebase` and `filesystem`) are provider packages: only the web backend
+`filesystem`; `causal` is used by `record`, `storage`, and the root. The Google service clients,
+`changeboard` (which uses `firebase` and `filesystem`), and `drivebackend` (which uses `drive` and `filesystem`) are provider packages: only the web backend
 behind the file-system boundary will use them, and no core package imports them. Tests live beside the
 code they test.
 
@@ -549,9 +550,10 @@ response to D-056 to D-059 and applies D-061 to D-081.
   causal metadata in Event records (D-064), reading other devices' logs (D-073), causal delivery with
   `ConcurrentChange` and `HistoryMissing` reporting (D-070, D-074), live state convergence (D-075), the
   generic file-change SSE transport at the file-system boundary (D-063), the change board source that
-  reads the board into it (D-083), the Google service clients (D-079 to D-081), and the Google services
+  reads the board into it (D-083), the Drive backend for the log folder (D-085), the Google service
+  clients (D-079 to D-081), and the Google services
   emulator (D-078).
-- **Not built:** the `Web` storage option and its settings file (D-076), the Drive backend, writing this
+- **Not built:** the `Web` storage option and its settings file (D-076), sign-in for the Drive backend, writing this
   device's board entries, `internal/storage` consuming change events to wake Readers, and the
   `AuthorizationRequired` and `ChangeEventsUnavailable` errors.
 
@@ -666,6 +668,38 @@ browser).
   single-writer format. No file has two writers, so storage without append or compare-and-swap stays safe.
 - On Drive, an append re-uploads the segment, so Drive segments are small (1 MiB), and every upload is
   durable when it returns.
+
+### Drive backend (D-085)
+
+`internal/drivebackend` implements the file-system boundary's `Backend` for the `eventlog` folder on Drive.
+The store opens it as its log folder (`storage.OpenFolders`), with the device state folder, its identity,
+and its one-process lock on the local OS backend, so the Drive backend takes no locks.
+
+- **Folder.** Found by tag and owner, the oldest winning; only the owner's devices create it; any other
+  account that cannot see it is rejected at start with a "not shared" error (D-065). The found ID is cached
+  in the device state directory and checked with one call at the next start.
+- **Names.** Paths resolve to Drive file IDs one name at a time, the oldest untrashed file winning when a
+  name is duplicated (D-077). IDs are kept for the life of the process: storage never reuses a file name,
+  and an ID whose file another device trashed still reads, so reads in progress finish (D-067).
+- **Exclusive create and lost races.** Drive has no exclusive create, so a create is followed by a lookup
+  of the name. When an older file with the name exists, another device won: this device trashes its own
+  file and reports `fs.ErrExist`, and for a replace of a missing file too, rather than overwrite the
+  winner. Storage then reads the winner, so two devices starting together use one `log.json` (D-077).
+- **Writes.** Appends and truncates re-upload the whole file, which is why Drive segments are small;
+  every upload is durable when it returns, so sync does nothing more. Replace uploads a new revision of the
+  existing file, which readers see whole or not at all. The backend keeps the current bytes of files it
+  wrote, since each has one writer, and downloads the files of other devices.
+- **Rename.** Without a target it renames the file. Over an existing target, which Drive cannot do
+  atomically, it uploads the source's content as the target's new revision and then trashes the source,
+  so readers never find the target missing.
+- **Remove** moves the file to the Drive trash (D-067).
+- **Errors.** Drive's 404 is `fs.ErrNotExist` and 403 other than a rate limit is `fs.ErrPermission`, so a
+  Viewer is storage that refuses writes (D-072) and creates no device folder.
+- **Ownership handover (D-069).** A device not signed in as the owner offers each file and folder it
+  creates to the owner right after creating it; the owner's devices accept every pending offer at start.
+  Accepting when a change event names a new file comes with the board writer.
+- **Not yet:** sign-in and its expiry (the backend takes a signed-in Drive client), the board writer, and
+  the `Web` storage option that wires these together.
 
 ### Causal metadata (D-064)
 

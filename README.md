@@ -151,6 +151,7 @@ CI ([Go verification](.github/workflows/go.yml)) runs gofmt, the test traceabili
 | `internal/causal` | Hybrid logical clock |
 | `internal/googleauth`, `internal/drive`, `internal/firebase` | Google service clients for the future web storage backend |
 | `internal/changeboard` | Reads the Firebase change board as file-system change events (D-083) |
+| `internal/drivebackend` | The file-system backend for the log folder on Google Drive (D-085) |
 | `internal/googletest` | Test-only emulator of the Google services |
 | `docs/` | Specifications, standards, research, and the code notes (`docs/code/`) |
 | `scripts/`, `.github/workflows/` | CI helper scripts and workflows |

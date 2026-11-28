@@ -21,7 +21,7 @@ Component responsibilities are defined in [architecture.md](architecture.md). Th
 | Runtime lifecycle | Public preparation API | RT-01–RT-13 | Initialization, caller-Context cancellation, process termination, and recovery | No public shutdown control; test process-termination recovery without adding public controls |
 | Public API and integration | Library consumers | API-01–API-13 | Consumer-defined Event/Channel end-to-end tests | Public API compatibility is an explicit acceptance concern |
 | Multi-device and refused writes | Storage, Reader, transaction processor | MD-01–MD-17, WP-01–WP-04 | Causal delivery, conflicts, convergence, other devices' logs, read-only storage | Several devices share one local directory |
-| Web storage | Consumers using `Web` storage | WS-01–WS-20 | Drive backend and change notifications against the Google services emulator | Partly built: the service clients, the emulator, and the change board source exist |
+| Web storage | Consumers using `Web` storage | WS-01–WS-22 | Drive backend and change notifications against the Google services emulator | Partly built: the service clients, the emulator, the change board source, and the Drive backend exist |
 | Repository checks | Contributors and CI | RC-01–RC-03 | The comment check against fixture repositories | Repository tooling, not product behavior; the test-ID check is exercised on every CI run against the real repository |
 
 ## Test suites and tiers
@@ -74,9 +74,9 @@ This section is the project format that the Testing Standard's [traceability rul
 | Runtime lifecycle (RT-*) | `runtime_test.go`, `process_test.go` (subprocess Config contract and process termination) |
 | Public API and integration (API-*) | `example_test.go` (external consumer compile check), `publicapi_test.go` (the exported surface against the approved `testdata/public-api.golden`), `process_test.go`, `runtime_test.go` |
 | Multi-device and refused writes (MD-*, WP-*) | `multidevice_test.go`, `permission_test.go`, `internal/causal/hlc_test.go`, `internal/storage/{causal,delivered,layout,otherdevices,permission}_test.go` |
-| Web storage (WS-*): service clients, emulator, and change board source | `internal/changeboard/source_test.go` (WS-15, WS-16, through the file-system server and client), `internal/googleauth/googleauth_test.go`, `internal/drive/drive_test.go`, `internal/firebase/firebase_test.go`, `internal/googletest/*_test.go` |
+| Web storage (WS-*): service clients, emulator, change board source, and Drive backend | `internal/drivebackend/backend_test.go` (the file contract, folder discovery, duplicate names, handover, trash, and a Viewer on Drive), `internal/drivebackend/storage_test.go` (the store with its log on Drive), `internal/changeboard/source_test.go` (WS-15, WS-16, through the file-system server and client), `internal/googleauth/googleauth_test.go`, `internal/drive/drive_test.go`, `internal/firebase/firebase_test.go`, `internal/googletest/*_test.go` |
 | Repository checks (RC-*) | `scripts/checkcomments/checkcomments_test.go` |
-| Benchmarks (smoke set) | `internal/filesystem/client_bench_test.go`, `internal/changeboard/source_bench_test.go`, `internal/record/record_bench_test.go`, `internal/storage/store_bench_test.go`, `benchmark_test.go`, `publicapi_bench_test.go` |
+| Benchmarks (smoke set) | `internal/filesystem/client_bench_test.go`, `internal/changeboard/source_bench_test.go`, `internal/drivebackend/backend_bench_test.go`, `internal/record/record_bench_test.go`, `internal/storage/store_bench_test.go`, `benchmark_test.go`, `publicapi_bench_test.go` |
 
 Test-only controls (closing an in-process runtime, delivery fault injection, lowered storage and batch thresholds, a failing store wrapper injected through the runtime's storage interface) are unexported and are not part of the public API. All tests, including subprocess children, change live instances only through transactions and run clean under the race detector.
 

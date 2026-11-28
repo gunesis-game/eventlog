@@ -83,7 +83,9 @@ func ensureIdentity(files *filesystem.Client, name string, read func(*filesystem
 	if err != nil {
 		return identity.UUID{}, err
 	}
-	if err := files.Replace(name, raw); err != nil {
+	if err := files.Replace(name, raw); errors.Is(err, fs.ErrExist) {
+		return read(files)
+	} else if err != nil {
 		return identity.UUID{}, fmt.Errorf("write %s: %w", name, err)
 	}
 	return value, nil
