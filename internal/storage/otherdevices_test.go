@@ -118,7 +118,7 @@ func otherPayloads(t *testing.T, reader *Store, writer identity.UUID, channel by
 	}
 }
 
-// D-073: each device reads the other's log, by Channel and position, sees
+// MD-13, D-073: each device reads the other's log, by Channel and position, sees
 // what was appended after a refresh, and finds devices that appear later.
 func TestDevicesReadEachOthersLogs(t *testing.T) {
 	log := newSharedLog(t)
@@ -166,7 +166,7 @@ func TestDevicesReadEachOthersLogs(t *testing.T) {
 	}
 }
 
-// A refresh reads only the bytes appended since the last read, continuing
+// MD-13: A refresh reads only the bytes appended since the last read, continuing
 // into segments the other device has rotated to.
 func TestRefreshReadsOnlyNewBytes(t *testing.T) {
 	log := newSharedLog(t)
@@ -209,7 +209,7 @@ func TestRefreshReadsOnlyNewBytes(t *testing.T) {
 	}
 }
 
-// Positions stay valid when the other device compacts its log: the files
+// MD-14: Positions stay valid when the other device compacts its log: the files
 // read before are gone, and the log is read again from its manifest.
 func TestOtherDevicePositionsSurviveCompaction(t *testing.T) {
 	log := newSharedLog(t)
@@ -243,7 +243,7 @@ func TestOtherDevicePositionsSurviveCompaction(t *testing.T) {
 	}
 }
 
-// An incomplete transaction at the end of another device's log is not yet
+// MD-13: An incomplete transaction at the end of another device's log is not yet
 // committed, and its file is left untouched.
 func TestOtherDeviceIncompleteTransactionIsNotCommitted(t *testing.T) {
 	log := newSharedLog(t)
@@ -279,7 +279,7 @@ func TestOtherDeviceIncompleteTransactionIsNotCommitted(t *testing.T) {
 	}
 }
 
-// D-073: damage in another device's log never stops a device from opening.
+// MD-15, D-073: damage in another device's log never stops a device from opening.
 // The readable prefix is kept, the rest is missing from the damaged
 // transaction on, and a refresh that finds the log readable again restores it.
 func TestOtherDeviceDamageKeepsReadablePrefix(t *testing.T) {
@@ -359,7 +359,7 @@ func writeLines(t *testing.T, path string, lines [][]byte) {
 	}
 }
 
-// A device that may not write, and so has no log of its own, still reads every
+// WP-01: A device that may not write, and so has no log of its own, still reads every
 // other device's log.
 func TestReadOnlyDeviceReadsOtherDevices(t *testing.T) {
 	dir := t.TempDir()

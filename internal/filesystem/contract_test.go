@@ -33,6 +33,7 @@ func openClient(t *testing.T) (*Client, string) {
 	return client, dir
 }
 
+// D-01, D-02, D-03, D-04, D-05, D-06: files are created exclusively, appended, read in ranges, truncated, and synced through client, server, and OS backend.
 func TestCreateAppendReadTruncateSync(t *testing.T) {
 	c, dir := openClient(t)
 	if err := c.MakeDirectory("segments"); err != nil {
@@ -81,6 +82,7 @@ func TestCreateAppendReadTruncateSync(t *testing.T) {
 	}
 }
 
+// D-07, D-10: files are replaced and renamed atomically, removed, and listed; a missing file is fs.ErrNotExist.
 func TestReplaceRenameRemoveList(t *testing.T) {
 	c, _ := openClient(t)
 	if err := c.Replace("manifest.json", []byte("one")); err != nil {
@@ -126,6 +128,7 @@ func TestReplaceRenameRemoveList(t *testing.T) {
 	}
 }
 
+// D-14: an ownership lock has one holder at a time; a held lock is refused until released.
 func TestOwnershipLock(t *testing.T) {
 	c, dir := openClient(t)
 	if err := c.Lock("lock"); err != nil {
@@ -150,6 +153,7 @@ func TestOwnershipLock(t *testing.T) {
 	}
 }
 
+// D-15: the server refuses invalid paths, ranges, and operations, and requests without the token.
 func TestServerRejectsBadRequests(t *testing.T) {
 	c, _ := openClient(t)
 	intruder := NewClient(c.base, "wrong")
@@ -173,6 +177,7 @@ func TestServerRejectsBadRequests(t *testing.T) {
 	}
 }
 
+// D-04, D-15: byte ranges parse only in the form the client sends.
 func TestParseRange(t *testing.T) {
 	cases := map[string][2]int64{"": {0, -1}, "bytes=0-0": {0, 1}, "bytes=5-9": {5, 5}, "bytes=7-": {7, -1}}
 	for header, want := range cases {
@@ -223,7 +228,7 @@ func TestReopenAndMissingFolder(t *testing.T) {
 	}
 }
 
-// D-055: the server speaks only HTTP/2 with prior knowledge, and the client
+// D-16, D-055: the server speaks only HTTP/2 with prior knowledge, and the client
 // carries every concurrent request on one connection.
 func TestSingleHTTP2Connection(t *testing.T) {
 	c, _ := openClient(t)
@@ -272,7 +277,7 @@ func TestSingleHTTP2Connection(t *testing.T) {
 	}
 }
 
-// A Sub client works inside its folder: paths and lock names are relative to
+// D-15: A Sub client works inside its folder: paths and lock names are relative to
 // it, and paths cannot leave it.
 func TestSubClient(t *testing.T) {
 	client, dir := openClient(t)

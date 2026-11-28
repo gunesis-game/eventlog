@@ -123,7 +123,7 @@ func amounts(events []Event) []int64 {
 	return values
 }
 
-// D-057: another device's occurrences are delivered after a refresh, and an
+// MD-06, MD-17, D-057: another device's occurrences are delivered after a refresh, and an
 // occurrence written after delivering them counts them in its version
 // vector, so it is not a conflict on the device that wrote them.
 func TestOtherDevicesOccurrencesAreDelivered(t *testing.T) {
@@ -149,7 +149,7 @@ func TestOtherDevicesOccurrencesAreDelivered(t *testing.T) {
 	expectNoError(t, ordersA, 100*time.Millisecond)
 }
 
-// D-058, D-074: changes of one Event made on two devices, each without knowing
+// MD-07, MD-08, D-058, D-074: changes of one Event made on two devices, each without knowing
 // of the other, are reported as ConcurrentChange on both; every device, a new
 // one and a restarted one included, settles on the same current state and
 // replays the occurrences in the same order.
@@ -193,7 +193,7 @@ func TestConcurrentChangesConverge(t *testing.T) {
 	}
 }
 
-// D-070: when another device's history is missing, the occurrences that
+// MD-16, D-070: when another device's history is missing, the occurrences that
 // depend on it are held, never skipped, HistoryMissing is reported once,
 // unrelated occurrences keep flowing, and delivery resumes in order when the
 // history returns.
@@ -258,7 +258,7 @@ func increment(event *OrderPlaced) {
 	}
 }
 
-// D-059, D-075: another device's commit sets the live Event and Channel to
+// MD-09, D-059, D-075: another device's commit sets the live Event and Channel to
 // the converged state, and local transactions interleaved with remote ones
 // start from it.
 func TestLiveInstancesTakeOtherDevicesChanges(t *testing.T) {
@@ -294,7 +294,7 @@ func TestLiveInstancesTakeOtherDevicesChanges(t *testing.T) {
 	expectNoError(t, ordersB, 50*time.Millisecond)
 }
 
-// D-075: a device's own delivered occurrences never take its live Event back
+// MD-10, D-075: a device's own delivered occurrences never take its live Event back
 // to an older state while later local transactions are being committed. The
 // Reader is slowed so it lags behind the transaction processor.
 func TestOwnDeliveriesKeepLaterLocalChanges(t *testing.T) {
@@ -318,7 +318,7 @@ func TestOwnDeliveriesKeepLaterLocalChanges(t *testing.T) {
 	}
 }
 
-// D-075: after a restart, live instances hold the persisted current state
+// MD-11, D-075: after a restart, live instances hold the persisted current state
 // instead of their constructor values, whether prepared before or after
 // replay reaches them.
 func TestLiveInstancesTakePersistedStateAfterRestart(t *testing.T) {
@@ -354,7 +354,7 @@ func TestLiveInstancesTakePersistedStateAfterRestart(t *testing.T) {
 	})
 }
 
-// D-058, D-075: after concurrent changes, both devices' live Events hold the
+// MD-08, MD-09, D-058, D-075: after concurrent changes, both devices' live Events hold the
 // same current state.
 func TestConcurrentChangesConvergeLiveInstances(t *testing.T) {
 	shared := newSharedStorage(t)
@@ -378,7 +378,7 @@ func TestConcurrentChangesConvergeLiveInstances(t *testing.T) {
 	}
 }
 
-// D-075: applying the converged state never writes an identity field, even
+// MD-12, D-075: applying the converged state never writes an identity field, even
 // from a snapshot holding a different identity, and writes only the other
 // fields whose values differ. A nullable field holds a pointer, so
 // rewriting it with an equal value would replace the pointer; it must stay
@@ -407,7 +407,7 @@ func TestConvergedStateNeverWritesIdentity(t *testing.T) {
 	}
 }
 
-// D-075: reading identity fields outside a transaction while other devices'
+// MD-12, D-075: reading identity fields outside a transaction while other devices'
 // changes are applied to the live Event and Channel never races with a
 // write; the race detector, which CI runs on Linux, reports any write.
 func TestConvergedStateNeverRacesWithIdentityReads(t *testing.T) {

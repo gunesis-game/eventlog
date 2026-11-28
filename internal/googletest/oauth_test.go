@@ -11,7 +11,7 @@ import (
 	"github.com/gunesis-game/eventlog/internal/googleauth"
 )
 
-// The browser step redirects to the loopback address with a code and the
+// WS-20: The browser step redirects to the loopback address with a code and the
 // state; the code is exchanged once for an access token and, as for every
 // installed app, a refresh token; the access token makes Drive calls.
 func TestSignInIssuesTokens(t *testing.T) {
@@ -44,7 +44,7 @@ func TestSignInIssuesTokens(t *testing.T) {
 	}
 }
 
-// Only test users may sign in; any other account is sent back with
+// WS-20: Only test users may sign in; any other account is sent back with
 // access_denied.
 func TestSignInRefusesAccountsNotListedAsTestUsers(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
@@ -59,7 +59,7 @@ func TestSignInRefusesAccountsNotListedAsTestUsers(t *testing.T) {
 	}
 }
 
-// A code exchange is refused for a wrong client secret, another redirect
+// WS-20: A code exchange is refused for a wrong client secret, another redirect
 // address, or a wrong PKCE verifier; these are requests no correct client
 // sends, so they are made raw.
 func TestCodeExchangeChecksTheRequest(t *testing.T) {
@@ -90,7 +90,7 @@ func TestCodeExchangeChecksTheRequest(t *testing.T) {
 	}
 }
 
-// An access token lasts an hour, after which Drive refuses it with 401
+// WS-20: An access token lasts an hour, after which Drive refuses it with 401
 // authError and a refresh issues a new one.
 func TestAccessTokenExpiresAfterAnHour(t *testing.T) {
 	clock := newTestClock()
@@ -114,7 +114,7 @@ func TestAccessTokenExpiresAfterAnHour(t *testing.T) {
 	}
 }
 
-// In Testing status a refresh token expires seven days after consent, and a
+// WS-20: In Testing status a refresh token expires seven days after consent, and a
 // new sign-in is needed.
 func TestRefreshTokenExpiresSevenDaysAfterConsent(t *testing.T) {
 	clock := newTestClock()
@@ -135,7 +135,7 @@ func TestRefreshTokenExpiresSevenDaysAfterConsent(t *testing.T) {
 	}
 }
 
-// Every Drive call needs the full drive scope; a token for drive.file alone
+// WS-20: Every Drive call needs the full drive scope; a token for drive.file alone
 // is refused, as the feasibility check found, and an unknown token is not
 // authenticated.
 func TestDriveNeedsTheFullDriveScope(t *testing.T) {

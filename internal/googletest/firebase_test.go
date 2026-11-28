@@ -22,7 +22,7 @@ const (
 	members = "eventlog/" + logID + "/members"
 )
 
-// A sign-in with the openid scope also returns a Google ID token naming the
+// WS-20: A sign-in with the openid scope also returns a Google ID token naming the
 // account, for the OAuth client; without it there is none.
 func TestGoogleIDTokenWithOpenIDScope(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
@@ -45,7 +45,7 @@ func firebaseCode(err error) string {
 	return ""
 }
 
-// D-066: a Google ID token is exchanged for a Firebase session in the
+// WS-20, D-066: a Google ID token is exchanged for a Firebase session in the
 // owner's project, which records the account on its first exchange with a
 // stable user ID; a wrong API key, a tampered token, or an expired one is
 // refused.
@@ -82,7 +82,7 @@ func TestFirebaseExchangesGoogleSignIn(t *testing.T) {
 	}
 }
 
-// A Firebase ID token lasts an hour, after which the database refuses it;
+// WS-20: A Firebase ID token lasts an hour, after which the database refuses it;
 // the refresh token, which does not expire, gets a new one. An unknown or
 // missing refresh token is refused with its code, and a request with
 // another grant type, which no correct client sends, too.
@@ -144,7 +144,7 @@ func boardUsers(t *testing.T, e *Emulator) (ownerSession, editorSession, viewerS
 	return
 }
 
-// Until the owner installs the rules, the database refuses every request,
+// WS-20: Until the owner installs the rules, the database refuses every request,
 // as a new database's locked mode does.
 func TestDatabaseIsLockedUntilRulesAreInstalled(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
@@ -162,7 +162,7 @@ func TestDatabaseIsLockedUntilRulesAreInstalled(t *testing.T) {
 	}
 }
 
-// D-066: the security rules. Only the owner writes the members list; each
+// WS-20, D-066: the security rules. Only the owner writes the members list; each
 // account reads its own entry; writers write the board only under their own
 // user ID; members read the board; a non-member may only write its own
 // membership request, which the owner reads; nothing is open to an
@@ -217,7 +217,7 @@ func TestSecurityRules(t *testing.T) {
 	}
 }
 
-// Writes: PATCH merges children and accepts paths as keys, DELETE removes,
+// WS-20: Writes: PATCH merges children and accepts paths as keys, DELETE removes,
 // empty objects vanish; malformed JSON, which no correct client sends, is
 // refused.
 func TestDatabaseWrites(t *testing.T) {
@@ -308,7 +308,7 @@ func openStream(t *testing.T, e *Emulator, path, token string) *firebase.Stream 
 	return s
 }
 
-// D-063: a stream starts with the location's whole value, then carries a
+// WS-20, D-063: a stream starts with the location's whole value, then carries a
 // put for each changed value and a patch for each PATCH, with paths
 // relative to the location; writes that change nothing, or elsewhere, send
 // nothing; a write above the location sends its new value.
@@ -345,7 +345,7 @@ func TestStreamEvents(t *testing.T) {
 	expectEvent(t, own, firebase.Put, "/", `"writer"`)
 }
 
-// A stream is redirected once to the server holding the data; the client
+// WS-20: A stream is redirected once to the server holding the data; the client
 // follows it, so this is checked with a raw request that does not.
 func TestStreamIsRedirected(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
@@ -364,7 +364,7 @@ func TestStreamIsRedirected(t *testing.T) {
 	}
 }
 
-// An idle stream gets keep-alive, which the client skips; it shows in the
+// WS-20: An idle stream gets keep-alive, which the client skips; it shows in the
 // streamed bytes.
 func TestStreamKeepAlive(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{KeepAlive: 20 * time.Millisecond})
@@ -378,7 +378,7 @@ func TestStreamKeepAlive(t *testing.T) {
 	}
 }
 
-// When the rules stop allowing a stream's read, as when the owner removes
+// WS-20: When the rules stop allowing a stream's read, as when the owner removes
 // the account from the members list, the stream sends cancel and ends.
 func TestStreamCancelledWhenAccessIsRemoved(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
@@ -398,7 +398,7 @@ func TestStreamCancelledWhenAccessIsRemoved(t *testing.T) {
 	expectDatabaseError(t, "reopening", err, http.StatusUnauthorized)
 }
 
-// When a stream's sign-in expires, it sends auth_revoked and ends.
+// WS-20: When a stream's sign-in expires, it sends auth_revoked and ends.
 func TestStreamAuthRevokedWhenTokenExpires(t *testing.T) {
 	clock := newTestClock()
 	e := startEmulator(t, t.TempDir(), Options{Now: clock.Now, KeepAlive: 20 * time.Millisecond})
@@ -415,7 +415,7 @@ func TestStreamAuthRevokedWhenTokenExpires(t *testing.T) {
 	expectEnded(t, s)
 }
 
-// A dropped connection ends the stream without an event; reconnecting
+// WS-20: A dropped connection ends the stream without an event; reconnecting
 // starts again with the whole current value, changes made meanwhile
 // included.
 func TestDroppedStreamsReconnect(t *testing.T) {
@@ -432,7 +432,7 @@ func TestDroppedStreamsReconnect(t *testing.T) {
 	expectEvent(t, again, firebase.Put, "/", `{"`+editorS.UID+`":{"d1":{"size":5}}}`)
 }
 
-// The free plan allows 100 connections at once; beyond that a connection is
+// WS-20: The free plan allows 100 connections at once; beyond that a connection is
 // refused until one closes.
 func TestConnectionLimit(t *testing.T) {
 	if e := startEmulator(t, t.TempDir(), Options{}); e.options.MaxConnections != 100 {
@@ -462,7 +462,7 @@ func TestConnectionLimit(t *testing.T) {
 	}
 }
 
-// When the database is switched off, as for exceeding the free plan,
+// WS-20: When the database is switched off, as for exceeding the free plan,
 // streams are dropped and requests refused until it is switched on.
 func TestDatabaseSwitchedOff(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
@@ -482,7 +482,7 @@ func TestDatabaseSwitchedOff(t *testing.T) {
 	}
 }
 
-// Board writes, connections, and streamed bytes are counted per account,
+// WS-20: Board writes, connections, and streamed bytes are counted per account,
 // a stream's bytes while it is still open.
 func TestDatabaseCallsAreCounted(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
@@ -503,7 +503,7 @@ func TestDatabaseCallsAreCounted(t *testing.T) {
 	}
 }
 
-// The database is kept on the real file system as a JSON file, with the
+// WS-20: The database is kept on the real file system as a JSON file, with the
 // rules and Firebase sign-ins in the metadata, so a restart keeps them.
 func TestDatabaseSurvivesRestart(t *testing.T) {
 	dir := t.TempDir()

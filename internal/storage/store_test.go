@@ -251,6 +251,7 @@ func TestOpenInitializesMissingStorage(t *testing.T) {
 	}
 }
 
+// D-14, RT-06: one store holds the storage lock; a second open of the same storage is refused until the first closes.
 func TestStorageLockIsExclusive(t *testing.T) {
 	dir := t.TempDir()
 	openTestStore(t, dir, fastStoreOptions())
@@ -267,7 +268,7 @@ func smallSegmentOptions() Options {
 	return options
 }
 
-// Segments rotate at transaction boundaries and sequences stay global.
+// L-07: Segments rotate at transaction boundaries and sequences stay global.
 func TestSegmentRotationKeepsGlobalSequence(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, smallSegmentOptions())
@@ -285,7 +286,7 @@ func TestSegmentRotationKeepsGlobalSequence(t *testing.T) {
 	}
 }
 
-// A missing manifest is rebuilt only from an unambiguous segment chain.
+// M-02, M-03: A missing manifest is rebuilt only from an unambiguous segment chain.
 func TestMissingManifestRecovery(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, smallSegmentOptions())
@@ -313,7 +314,7 @@ func TestMissingManifestRecovery(t *testing.T) {
 	}
 }
 
-// Compaction consolidates finalized segments, preserves every record and
+// M-10: Compaction consolidates finalized segments, preserves every record and
 // sequence byte-for-byte, and survives restart.
 func TestCompactionPreservesHistory(t *testing.T) {
 	dir := t.TempDir()
@@ -352,7 +353,7 @@ func TestCompactionPreservesHistory(t *testing.T) {
 	}
 }
 
-// Readers pin segments: a retired segment is deleted only after release.
+// M-10, R-06: Readers pin segments: a retired segment is deleted only after release.
 func TestCompactionRespectsReaderPins(t *testing.T) {
 	dir := t.TempDir()
 	options := fastStoreOptions()
@@ -380,7 +381,7 @@ func TestCompactionRespectsReaderPins(t *testing.T) {
 	}
 }
 
-// Orphans and temporary files are cleaned after validation.
+// M-04: Orphans and temporary files are cleaned after validation.
 func TestRecoveryCleansOrphans(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, fastStoreOptions())
@@ -430,7 +431,7 @@ func TestConcurrentAppends(t *testing.T) {
 	}
 }
 
-// A multi-occurrence transaction recovers with every occurrence, and a Channel
+// T-04, L-06: A multi-occurrence transaction recovers with every occurrence, and a Channel
 // record is written only where the Channel snapshot changed.
 func TestMultiOccurrenceTransactionRecovers(t *testing.T) {
 	dir := t.TempDir()
@@ -521,7 +522,7 @@ func readOneOccurrence(s *Store, channelID identity.UUID, position int) ([]byte,
 	return frames[0], nil
 }
 
-// Batched reads return consecutive occurrences in order, within one segment.
+// R-01: Batched reads return consecutive occurrences in order, within one segment.
 func TestReadOccurrencesBatches(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, fastStoreOptions())
@@ -549,7 +550,7 @@ func TestReadOccurrencesBatches(t *testing.T) {
 	}
 }
 
-// A batch never crosses a segment boundary.
+// R-01: A batch never crosses a segment boundary.
 func TestReadOccurrencesStaysInOneSegment(t *testing.T) {
 	dir := t.TempDir()
 	s := openTestStore(t, dir, smallSegmentOptions())

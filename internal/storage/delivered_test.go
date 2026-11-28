@@ -32,7 +32,7 @@ func sharedEvents(t *testing.T, l *sharedLog, s *Store) []record.Event {
 	return events
 }
 
-// D-064: occurrences of other devices that this device delivered are counted
+// MD-17, D-064: occurrences of other devices that this device delivered are counted
 // in the version vectors of its later occurrences of the Channel, its clock
 // readings come after theirs even when its wall clock is behind, and both
 // survive a restart.

@@ -25,7 +25,7 @@ func appendFramed(out []byte, s string) []byte {
 	return append(out, s...)
 }
 
-// The canonical identity input matches the approved byte layout exactly.
+// L-05: The canonical identity input matches the approved byte layout exactly.
 func TestCanonicalInputLayout(t *testing.T) {
 	value := filled(9)
 	got, err := CanonicalInput(EventDomain, shippedDescriptor(), value)
@@ -86,6 +86,7 @@ func TestDeriveRules(t *testing.T) {
 	}
 }
 
+// L-05: the canonical identity input refuses names and values beyond its limits.
 func TestCanonicalInputLimits(t *testing.T) {
 	cases := map[string]func(*Descriptor){
 		"over-long package path": func(d *Descriptor) { d.PackagePath = strings.Repeat("p", MaxComponentBytes+1) },
@@ -107,7 +108,7 @@ func TestCanonicalInputLimits(t *testing.T) {
 	}
 }
 
-// NewRandom returns distinct version 4, RFC 4122 variant UUIDs.
+// L-05, MD-01: NewRandom returns distinct version 4, RFC 4122 variant UUIDs.
 func TestNewRandom(t *testing.T) {
 	seen := make(map[UUID]bool)
 	for i := 0; i < 1000; i++ {

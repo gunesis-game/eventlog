@@ -43,7 +43,7 @@ func TestTransactionsBecomeOrderedNotifications(t *testing.T) {
 	}
 }
 
-// D-050: every changing transaction is its own occurrence, so nothing between
+// L-01, L-06, D-050: every changing transaction is its own occurrence, so nothing between
 // sends is lost (A-B-A stays three occurrences); a no-op persists nothing.
 func TestEveryTransactionIsAnOccurrence(t *testing.T) {
 	rt := openTestRuntime(t, t.TempDir(), fastStoreOptions(), fastPolicy())
@@ -61,7 +61,7 @@ func TestEveryTransactionIsAnOccurrence(t *testing.T) {
 	}
 }
 
-// D-050: queued transactions are group-committed in one persisted transaction.
+// T-02, L-07, D-050: queued transactions are group-committed in one persisted transaction.
 func TestQueuedTransactionsAreGroupCommitted(t *testing.T) {
 	rt := openTestRuntime(t, t.TempDir(), fastStoreOptions(), fastPolicy())
 	event, channel := prepareOrder(t, rt, testUUID(1), testUUID(2))
@@ -79,7 +79,7 @@ func TestQueuedTransactionsAreGroupCommitted(t *testing.T) {
 	}
 }
 
-// D-050: the batch limit bounds a group commit.
+// T-02, D-050: the batch limit bounds a group commit.
 func TestBatchLimitSplitsCommits(t *testing.T) {
 	policy := fastPolicy()
 	policy.batchLimit = 2
@@ -105,7 +105,7 @@ func countCommits(t *testing.T, rt *logRuntime) int {
 	return countRecords(runtimeDirectory(rt), "commit")
 }
 
-// The car scenario (D-051): when a transaction fails, the accepted prefix is
+// L-02, T-02: The car scenario (D-051): when a transaction fails, the accepted prefix is
 // kept, the failed one is rolled back, and everything queued behind it is
 // rejected, so an impossible sequence is never recorded.
 func TestFailureKeepsPrefixAndRejectsQueued(t *testing.T) {
@@ -150,7 +150,7 @@ func TestFailureKeepsPrefixAndRejectsQueued(t *testing.T) {
 	}
 }
 
-// A first failing transaction rejects the whole queued sequence.
+// L-02: A first failing transaction rejects the whole queued sequence.
 func TestFailureOfFirstTransactionRejectsSequence(t *testing.T) {
 	rt := openTestRuntime(t, t.TempDir(), fastStoreOptions(), fastPolicy())
 	car, channel := prepareOrder(t, rt, testUUID(1), testUUID(2))
@@ -167,7 +167,7 @@ func TestFailureOfFirstTransactionRejectsSequence(t *testing.T) {
 	}
 }
 
-// D-051: panics and invalid state are rejected and rolled back.
+// L-02, L-04, D-051: panics and invalid state are rejected and rolled back.
 func TestInvalidTransactionsRollBack(t *testing.T) {
 	rt := openTestRuntime(t, t.TempDir(), fastStoreOptions(), fastPolicy())
 	event, channel := prepareOrder(t, rt, testUUID(1), testUUID(2))
@@ -202,6 +202,7 @@ func TestInvalidTransactionsRollBack(t *testing.T) {
 	}
 }
 
+// L-09, L-10: a NaN field value is rejected as InvalidState and rolled back, and nothing is persisted.
 func TestFloatValidation(t *testing.T) {
 	rt := openTestRuntime(t, t.TempDir(), fastStoreOptions(), fastPolicy())
 	reading, channel, err := prepareInRuntime[*Reading, *Orders](context.Background(), rt, func(tx chan<- func() error) *Reading {
@@ -236,7 +237,7 @@ func (r *Reading) Fields() Fields {
 
 func (r *Reading) Transaction() chan<- func() error { return r.tx }
 
-// D-052: a rejection pauses the Channel until its error is received; anything
+// API-05, N-14, D-052: a rejection pauses the Channel until its error is received; anything
 // sent before receipt is rejected, later sends proceed.
 func TestRejectionPausesUntilReceived(t *testing.T) {
 	rt := openTestRuntime(t, t.TempDir(), fastStoreOptions(), fastPolicy())
@@ -255,7 +256,7 @@ func TestRejectionPausesUntilReceived(t *testing.T) {
 	}
 }
 
-// D-051: a failed commit rolls back every transaction in the batch.
+// T-02, D-09, D-051: a failed commit rolls back every transaction in the batch.
 func TestCommitFailureRollsBackBatch(t *testing.T) {
 	dir := t.TempDir()
 	store, err := storage.Open(dir, fastStoreOptions())
@@ -288,7 +289,7 @@ func TestCommitFailureRollsBackBatch(t *testing.T) {
 	expectAmount(t, channel, 3)
 }
 
-// D-050: a Channel change travels with the Event change it was made with, and
+// L-03, D-050: a Channel change travels with the Event change it was made with, and
 // a Channel record is written only when the Channel snapshot changed.
 func TestChannelChangesTravelWithEvents(t *testing.T) {
 	rt := openTestRuntime(t, t.TempDir(), fastStoreOptions(), fastPolicy())
@@ -309,7 +310,7 @@ func TestChannelChangesTravelWithEvents(t *testing.T) {
 	}
 }
 
-// Concurrent senders on many goroutines are serialized race-free.
+// L-11: Concurrent senders on many goroutines are serialized race-free.
 func TestConcurrentTransactions(t *testing.T) {
 	rt := openTestRuntime(t, t.TempDir(), fastStoreOptions(), fastPolicy())
 	event, channel := prepareOrder(t, rt, testUUID(1), testUUID(2))
@@ -385,7 +386,7 @@ func (c *conflictingOrder) Transaction() chan<- func() error { return c.tx }
 
 var conflictSchemaB atomic.Bool
 
-// D-016: the same type with a different schema fails with ErrSchemaConflict.
+// RT-04, API-03, D-016: the same type with a different schema fails with ErrSchemaConflict.
 func TestSchemaConflict(t *testing.T) {
 	rt := openTestRuntime(t, t.TempDir(), fastStoreOptions(), fastPolicy())
 	factory := func(tx chan<- func() error) *conflictingOrder { return &conflictingOrder{ID: testUUID(2), tx: tx} }
@@ -399,7 +400,7 @@ func TestSchemaConflict(t *testing.T) {
 	}
 }
 
-// D-007/D-008, D-045/D-049: invalid preparations fail before exposing values.
+// API-03, RT-02, D-007/D-008, D-045/D-049: invalid preparations fail before exposing values.
 func TestPreparationRejectsInvalidArguments(t *testing.T) {
 	rt := openTestRuntime(t, t.TempDir(), fastStoreOptions(), fastPolicy())
 	ctx := context.Background()
@@ -511,7 +512,7 @@ func TestHeterogeneousEventsOnOneChannel(t *testing.T) {
 	}
 }
 
-// One transaction may change several Events; each becomes an occurrence.
+// L-06, T-02: One transaction may change several Events; each becomes an occurrence.
 func TestTransactionChangingSeveralEvents(t *testing.T) {
 	rt := openTestRuntime(t, t.TempDir(), fastStoreOptions(), fastPolicy())
 	placed, channel := prepareOrder(t, rt, testUUID(1), testUUID(2))
@@ -648,7 +649,7 @@ func TestDeliveryRetryExhaustionTerminatesOnlyThatChannel(t *testing.T) {
 	expectAmount(t, channel, 2)
 }
 
-// A consumer closing its own notification stream is a delivery failure.
+// N-09: A consumer closing its own notification stream is a delivery failure.
 func TestConsumerClosedStreamIsDeliveryFailure(t *testing.T) {
 	rt := openTestRuntime(t, t.TempDir(), fastStoreOptions(), fastPolicy())
 	event, channel := prepareOrder(t, rt, testUUID(1), testUUID(2))
@@ -720,7 +721,7 @@ func TestBurstOfCommitsDeliversEveryOccurrence(t *testing.T) {
 	}
 }
 
-// ChannelError messages name the Channel, kind, Event, and cause.
+// API-05: ChannelError messages name the Channel, kind, Event, and cause.
 func TestChannelErrorMessage(t *testing.T) {
 	attempted := &OrderPlaced{ID: testUUID(2)}
 	failure := &ChannelError{Kind: TransactionRefused, Cause: errors.New("door jammed"), Events: []Event{attempted}, channelID: identity.UUID(testUUID(1))}

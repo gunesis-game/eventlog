@@ -96,7 +96,7 @@ func database(e *googletest.Emulator) *firebase.Database {
 	return firebase.NewDatabase(http.DefaultClient, url)
 }
 
-// A Google sign-in becomes a Firebase session, which a refresh renews; an
+// WS-19: A Google sign-in becomes a Firebase session, which a refresh renews; an
 // unknown refresh token is refused with its error code.
 func TestSessions(t *testing.T) {
 	e := emulator(t, googletest.Options{})
@@ -115,7 +115,7 @@ func TestSessions(t *testing.T) {
 	}
 }
 
-// Locations are written, merged, read, and deleted; the rules' refusal is
+// WS-19, WS-11: Locations are written, merged, read, and deleted; the rules' refusal is
 // a 401 database error.
 func TestReadsAndWrites(t *testing.T) {
 	e := emulator(t, googletest.Options{})
@@ -147,7 +147,7 @@ func TestReadsAndWrites(t *testing.T) {
 	}
 }
 
-// A stream starts with the whole data, then carries puts and patches with
+// WS-19: A stream starts with the whole data, then carries puts and patches with
 // paths relative to the location; it ends with cancel when the rules stop
 // allowing the read.
 func TestStream(t *testing.T) {
@@ -191,7 +191,7 @@ func TestStream(t *testing.T) {
 	}
 }
 
-// When the ID token expires, an open stream gets auth_revoked and ends.
+// WS-19: When the ID token expires, an open stream gets auth_revoked and ends.
 func TestStreamAuthRevoked(t *testing.T) {
 	c := &clock{now: time.Now()}
 	e := emulator(t, googletest.Options{Now: c.Now, KeepAlive: 20 * time.Millisecond})
@@ -217,7 +217,7 @@ func TestStreamAuthRevoked(t *testing.T) {
 	}
 }
 
-// A switched-off database answers 503, reported as unavailable.
+// WS-19: A switched-off database answers 503, reported as unavailable.
 func TestUnavailable(t *testing.T) {
 	e := emulator(t, googletest.Options{})
 	_, session := signIn(t, e, owner)

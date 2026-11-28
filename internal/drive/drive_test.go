@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"net/http"
 	"path/filepath"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/gunesis-game/eventlog/internal/drive"
 	"github.com/gunesis-game/eventlog/internal/googleauth"
@@ -47,9 +49,23 @@ func signedIn(t *testing.T, e *googletest.Emulator, email string) *drive.Client 
 	return drive.New(http.DefaultClient, e.URL(), func(context.Context) (string, error) { return token.AccessToken, nil })
 }
 
+// steppingClock returns a strictly later time on every reading, so files the
+// emulator creates have distinct creation times however coarse the wall
+// clock is; equal times would be ordered by random file ID, as on Drive.
+func steppingClock() func() time.Time {
+	var mu sync.Mutex
+	now := time.Date(2026, 11, 27, 9, 0, 0, 0, time.UTC)
+	return func() time.Time {
+		mu.Lock()
+		defer mu.Unlock()
+		now = now.Add(time.Millisecond)
+		return now
+	}
+}
+
 func emulator(t *testing.T) *googletest.Emulator {
 	t.Helper()
-	e, err := googletest.New(t.TempDir(), googletest.Options{})
+	e, err := googletest.New(t.TempDir(), googletest.Options{Now: steppingClock()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -61,7 +77,7 @@ func emulator(t *testing.T) *googletest.Emulator {
 
 var ctx = context.Background()
 
-// Files are created, read whole or in ranges, replaced, renamed, moved,
+// WS-18: Files are created, read whole or in ranges, replaced, renamed, moved,
 // and trashed, with their metadata decoded, sizes included.
 func TestFileCalls(t *testing.T) {
 	e := emulator(t)
@@ -106,7 +122,7 @@ func TestFileCalls(t *testing.T) {
 	}
 }
 
-// A file moved to the owner's trash remains readable by another account
+// WS-12, WS-18: A file moved to the owner's trash remains readable by another account
 // that has access through the shared parent folder.
 func TestTrashedFileRemainsReadableBySharedEditor(t *testing.T) {
 	e := emulator(t)
@@ -132,7 +148,7 @@ func TestTrashedFileRemainsReadableBySharedEditor(t *testing.T) {
 	}
 }
 
-// List follows every page and keeps the requested order.
+// WS-18: List follows every page and keeps the requested order.
 func TestListFollowsPages(t *testing.T) {
 	e := emulator(t)
 	d := signedIn(t, e, owner)
@@ -148,7 +164,7 @@ func TestListFollowsPages(t *testing.T) {
 	}
 }
 
-// Drive errors are decoded with their status and reason.
+// WS-18: Drive errors are decoded with their status and reason.
 func TestErrorsCarryTheReason(t *testing.T) {
 	e := emulator(t)
 	d := signedIn(t, e, owner)
@@ -170,7 +186,7 @@ func TestErrorsCarryTheReason(t *testing.T) {
 	}
 }
 
-// The permission calls: sharing, an ownership offer, and its acceptance.
+// WS-18: The permission calls: sharing, an ownership offer, and its acceptance.
 func TestPermissionCalls(t *testing.T) {
 	e := emulator(t)
 	ownerDrive, editorDrive := signedIn(t, e, owner), signedIn(t, e, editor)

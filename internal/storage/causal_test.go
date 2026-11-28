@@ -38,7 +38,7 @@ func deviceOf(t *testing.T, dir string) string {
 	return readIdentityFromDisk(t, diskPath(dir, "../../../device/device.json"), "device_id").String()
 }
 
-// D-064: every Event occurrence names the writing device, carries the
+// MD-03, D-064: every Event occurrence names the writing device, carries the
 // Channel's version vector, counted per Channel, and a strictly increasing
 // hybrid logical clock reading.
 func TestEventsCarryCausalMetadata(t *testing.T) {
@@ -75,7 +75,7 @@ func TestEventsCarryCausalMetadata(t *testing.T) {
 	}
 }
 
-// After a restart the vector counts continue per Channel and the clock keeps
+// MD-03, MD-05: After a restart the vector counts continue per Channel and the clock keeps
 // increasing, even when the wall clock has been set back.
 func TestCausalStateSurvivesRestart(t *testing.T) {
 	dir := t.TempDir()
@@ -144,7 +144,7 @@ func rewriteEvents(t *testing.T, path string, validator *record.Validator, chang
 	}
 }
 
-// Recovery fails closed when this device's own occurrences carry causal
+// MD-04: Recovery fails closed when this device's own occurrences carry causal
 // metadata it cannot have written.
 func TestRecoveryRejectsInconsistentCausalMetadata(t *testing.T) {
 	other := identity.NewRandom().String()

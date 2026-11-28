@@ -41,7 +41,7 @@ func runHelper(t *testing.T, scenario, dir string, args ...string) []string {
 	return lines
 }
 
-// TestHelperProcess is the child-process body; it is a no-op in normal runs.
+// RT-08/09/10/13, API-11: TestHelperProcess is the child-process body; it is a no-op in normal runs.
 func TestHelperProcess(t *testing.T) {
 	scenario := os.Getenv(helperScenarioEnv)
 	if scenario == "" {
@@ -193,6 +193,7 @@ func scenarioReplay(dir string, args []int64) error {
 	return nil
 }
 
+// RT-02, RT-03, API-02: in a fresh process, Config accepts the first valid configuration and follows the once-per-process contract.
 func TestProcessConfigContract(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "log")
 	if got := runHelper(t, "config", dir); strings.Join(got, ",") != "ok" {
@@ -200,7 +201,7 @@ func TestProcessConfigContract(t *testing.T) {
 	}
 }
 
-// RT-08..RT-13, API-08, API-09, API-11, N-11, N-13: committed history survives
+// RT-08/09/10/11/12/13, API-08, API-09, API-11, N-11, N-13: committed history survives
 // process termination and is replayed before newer occurrences; an interrupted
 // trailing transaction is discarded; repeated lifetimes stay consistent; and
 // re-delivery after a restart demonstrates possible duplicates.

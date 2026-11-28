@@ -31,7 +31,7 @@ func readIdentityFromDisk(t *testing.T, path string, field string) identity.UUID
 	return id
 }
 
-// D-060, D-062: the first start creates the device state folder with the
+// MD-01, D-060, D-062: the first start creates the device state folder with the
 // device's identity and lock, and the eventlog folder with the log's identity
 // and this device's log; later starts keep both identities.
 func TestLayoutCreatesIdentitiesOnce(t *testing.T) {
@@ -70,7 +70,7 @@ func TestLayoutCreatesIdentitiesOnce(t *testing.T) {
 	}
 }
 
-// Losing the device state makes the machine a new device with its own log
+// MD-02: Losing the device state makes the machine a new device with its own log
 // folder; the log's identity and the earlier device's log are untouched.
 func TestLostDeviceStateMakesANewDevice(t *testing.T) {
 	dir := t.TempDir()
@@ -104,7 +104,7 @@ func TestLostDeviceStateMakesANewDevice(t *testing.T) {
 	}
 }
 
-// An unreadable identity fails closed rather than replacing the identity.
+// MD-02: An unreadable identity fails closed rather than replacing the identity.
 func TestCorruptIdentityFailsClosed(t *testing.T) {
 	for _, name := range []string{"device/device.json", "eventlog/log.json"} {
 		t.Run(name, func(t *testing.T) {

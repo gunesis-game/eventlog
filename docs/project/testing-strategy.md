@@ -12,16 +12,16 @@ Component responsibilities are defined in [architecture.md](architecture.md). Th
 
 | Component / boundary | Direct dependants / consumers | Focused tests | Contract / integration tests | Notes |
 |---|---|---|---|---|
-| Disk and storage | Persistence and transaction layer | D-01–D-11 | Platform storage tests | Filesystem behavior, I/O errors, Linux and Windows parity |
+| Disk and storage | Persistence and transaction layer | D-01–D-16 | Platform storage tests | Filesystem behavior, I/O errors, Linux and Windows parity |
 | Persistence format and transactions | Recovery and metadata | F-01–F-06, T-01–T-06 | Interrupted transaction recovery | Distinguish incomplete trailing transactions from complete malformed records |
-| Metadata and recovery | Event-log runtime | M-01–M-09 | Restart and reconstruction tests | Committed append history remains authoritative |
+| Metadata and recovery | Event-log runtime | M-01–M-10 | Restart and reconstruction tests | Committed append history remains authoritative |
 | Core Event/Channel behavior | Channel Reader | L-01–L-12 | Append, identity, concurrency and restart | Preserve transaction atomicity and sequence order |
 | Channel and Reader | Notification delivery | R-01–R-14 | Replay-to-live continuity | Each Reader progresses independently |
 | Notification delivery | Consumer Channel interface | N-01–N-14 | FIFO, retry, backpressure and error reporting | Validate bounded memory and the documented at-least-once/duplicate boundary |
 | Runtime lifecycle | Public preparation API | RT-01–RT-13 | Initialization, caller-Context cancellation, process termination, and recovery | No public shutdown control; test process-termination recovery without adding public controls |
 | Public API and integration | Library consumers | API-01–API-13 | Consumer-defined Event/Channel end-to-end tests | Public API compatibility is an explicit acceptance concern |
 | Multi-device and refused writes | Storage, Reader, transaction processor | MD-01–MD-17, WP-01–WP-04 | Causal delivery, conflicts, convergence, other devices' logs, read-only storage | Several devices share one local directory |
-| Web storage | Consumers using `Web` storage | WS-01–WS-16 | Drive backend and change notifications against the Google services emulator | Partly built: the service clients, the emulator, and the change board source exist |
+| Web storage | Consumers using `Web` storage | WS-01–WS-20 | Drive backend and change notifications against the Google services emulator | Partly built: the service clients, the emulator, and the change board source exist |
 
 ## Test suites and tiers
 
@@ -54,7 +54,7 @@ This section is the project format that the Testing Standard's [traceability rul
 - **Format.** The first line of the comment directly above each `func TestXxx(t *testing.T)` starts with a comma-separated list of IDs and a colon, then says what the test verifies: `// MD-07, R-02: changes made on two devices converge.` At least one ID must be an acceptance ID that exists in [acceptance.md](acceptance.md) (requirements.md has no IDs of its own, so the acceptance ID stands for the requirement). `API-03/04/06` is shorthand for `API-03, API-04, API-06`. Decision IDs (`D-050`) may follow but do not satisfy the rule.
 - **Both directions.** The test names the ID in its comment, and acceptance.md names the test in the scenario's row. Neither replaces the other.
 - **Check.** `bash scripts/check-test-ids.sh` enforces the format against acceptance.md and is a blocking CI step ([commands.md](commands.md#ci)). `--list` prints every test that does not comply.
-- **Backlog.** Tests written before the rule that do not yet comply are listed in [test-traceability-backlog.md](test-traceability-backlog.md), with each one's classification and the list's end condition. The check fails if the backlog grows or keeps an entry that no longer applies, so it can only shrink.
+- **Backlog.** [test-traceability-backlog.md](test-traceability-backlog.md) held the tests written before the rule that did not yet comply; it has been empty since 2026-11-28, when every test was traced. The check fails if the backlog grows or keeps an entry that no longer applies, so it can only shrink.
 
 ## Suite locations
 

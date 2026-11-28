@@ -12,7 +12,7 @@ import (
 	"github.com/gunesis-game/eventlog/internal/drive"
 )
 
-// The creating account owns a file, with its size and parent.
+// WS-20: The creating account owns a file, with its size and parent.
 func TestCreatorOwnsFiles(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	_, editorDrive, _, folder := sharedFolder(t, e)
@@ -26,7 +26,7 @@ func TestCreatorOwnsFiles(t *testing.T) {
 	}
 }
 
-// A folder that is not shared with an account is not found, nor is anything
+// WS-20: A folder that is not shared with an account is not found, nor is anything
 // in it, and listing it finds nothing.
 func TestUnsharedFolderIsNotFound(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
@@ -45,7 +45,7 @@ func TestUnsharedFolderIsNotFound(t *testing.T) {
 	}
 }
 
-// A Viewer reads the folder's files but is refused every write.
+// WS-20: A Viewer reads the folder's files but is refused every write.
 func TestViewerIsRefusedWrites(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	ownerDrive, _, viewerDrive, folder := sharedFolder(t, e)
@@ -65,17 +65,19 @@ func TestViewerIsRefusedWrites(t *testing.T) {
 	}
 }
 
-// Roles are inherited from the folder: an Editor changes the owner's files
+// WS-20: Roles are inherited from the folder: an Editor changes the owner's files
 // in it, and the folder's owner holds writer on files the Editor creates
 // there.
 func TestRolesAreInheritedFromTheFolder(t *testing.T) {
-	e := startEmulator(t, t.TempDir(), Options{})
+	clock := newTestClock()
+	e := startEmulator(t, t.TempDir(), Options{Now: clock.Now})
 	ownerDrive, editorDrive, viewerDrive, folder := sharedFolder(t, e)
 	devices, err := ownerDrive.CreateFolder(ctx, "devices", folder, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	ownerFile := mustCreate(t, ownerDrive, "manifest.json", devices.ID, []byte("owner"))
+	clock.Advance(time.Millisecond) // distinct creation times, so the listing order is fixed
 	editorFile := mustCreate(t, editorDrive, "segment-1", devices.ID, []byte("editor"))
 	if _, err := editorDrive.UpdateContent(ctx, ownerFile, []byte("edited")); err != nil {
 		t.Fatalf("editor upload to the owner's file: %v", err)
@@ -92,7 +94,7 @@ func TestRolesAreInheritedFromTheFolder(t *testing.T) {
 	}
 }
 
-// Reads take a byte range: a range past the end is cut to the end, and one
+// WS-20: Reads take a byte range: a range past the end is cut to the end, and one
 // starting past it is refused with 416; a folder has no content.
 func TestRangedReads(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
@@ -112,7 +114,7 @@ func TestRangedReads(t *testing.T) {
 	expectDriveError(t, "download a folder", err, http.StatusForbidden, "fileNotDownloadable")
 }
 
-// Content is always uploaded whole: an upload replaces all of it.
+// WS-20: Content is always uploaded whole: an upload replaces all of it.
 func TestUploadsReplaceTheWholeContent(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
 	_, editorDrive, _, folder := sharedFolder(t, e)
@@ -129,7 +131,7 @@ func TestUploadsReplaceTheWholeContent(t *testing.T) {
 	}
 }
 
-// A file is renamed and moved with addParents and removeParents; writing
+// WS-20: A file is renamed and moved with addParents and removeParents; writing
 // parents directly, which no correct client does, is refused.
 func TestRenameAndMove(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
@@ -158,7 +160,7 @@ func TestRenameAndMove(t *testing.T) {
 	}
 }
 
-// Trashed files stay readable by ID and are listed unless the query asks
+// WS-20: Trashed files stay readable by ID and are listed unless the query asks
 // for trashed = false; only the owner may trash.
 func TestTrashedFilesStayReadableByID(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
@@ -192,7 +194,7 @@ func TestTrashedFilesStayReadableByID(t *testing.T) {
 	}
 }
 
-// The folder is found by its tag and its owner, whose address compares
+// WS-20: The folder is found by its tag and its owner, whose address compares
 // without regard to case, the oldest first; others' folders with the same
 // tag are not.
 func TestFolderFoundByTagAndOwner(t *testing.T) {
@@ -221,12 +223,16 @@ func TestFolderFoundByTagAndOwner(t *testing.T) {
 	}
 }
 
-// A listing larger than the page size spans pages, which the client
+// WS-20: A listing larger than the page size spans pages, which the client
 // follows; an unsupported query is refused.
 func TestListingPagesAndRefusals(t *testing.T) {
-	e := startEmulator(t, t.TempDir(), Options{MaxPageSize: 2})
+	clock := newTestClock()
+	e := startEmulator(t, t.TempDir(), Options{MaxPageSize: 2, Now: clock.Now})
 	ownerDrive, _, _, folder := sharedFolder(t, e)
 	for i := 0; i < 5; i++ {
+		// Distinct creation times: on a coarse wall clock, files created in one
+		// tick tie and are ordered by their random IDs, as on Drive.
+		clock.Advance(time.Millisecond)
 		mustCreate(t, ownerDrive, fmt.Sprintf("file-%d", i), folder, nil)
 	}
 	e.ResetStats()
@@ -243,7 +249,7 @@ func TestListingPagesAndRefusals(t *testing.T) {
 	}
 }
 
-// Content larger than a simple upload allows is refused by the client
+// WS-20: Content larger than a simple upload allows is refused by the client
 // before it is sent.
 func TestLargeContentNeedsResumableUpload(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})

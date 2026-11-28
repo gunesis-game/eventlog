@@ -80,7 +80,7 @@ func signIn(t *testing.T, e *googletest.Emulator, client googleauth.Client, emai
 	return token
 }
 
-// A Desktop-app client file names the client and, in a full download, the
+// WS-17: A Desktop-app client file names the client and, in a full download, the
 // endpoints; Google's are used when it names none.
 func TestReadClientFile(t *testing.T) {
 	dir := t.TempDir()
@@ -103,7 +103,7 @@ func TestReadClientFile(t *testing.T) {
 	}
 }
 
-// The authorization URL carries the documented parameters, PKCE with S256,
+// WS-17: The authorization URL carries the documented parameters, PKCE with S256,
 // and a state.
 func TestAuthorizationURL(t *testing.T) {
 	client := googleauth.Client{ID: "id", AuthURI: "https://accounts.google.com/o/oauth2/v2/auth"}
@@ -119,7 +119,7 @@ func TestAuthorizationURL(t *testing.T) {
 	}
 }
 
-// The whole sign-in against the emulator gives an access token, a refresh
+// WS-17: The whole sign-in against the emulator gives an access token, a refresh
 // token, and a Google ID token; a refresh gives a new access token and keeps
 // the refresh token.
 func TestSignInAndRefresh(t *testing.T) {
@@ -138,7 +138,7 @@ func TestSignInAndRefresh(t *testing.T) {
 	}
 }
 
-// An account that is not a test user is refused at the browser; a redirect
+// WS-17: An account that is not a test user is refused at the browser; a redirect
 // whose state differs is rejected.
 func TestSignInRefusals(t *testing.T) {
 	e, client := emulated(t, googletest.Options{})
@@ -157,7 +157,7 @@ func TestSignInRefusals(t *testing.T) {
 	}
 }
 
-// Seven days after consent, in Testing status, the refresh token stops
+// WS-17: Seven days after consent, in Testing status, the refresh token stops
 // working and the person must sign in again.
 func TestReapprovalAfterSevenDays(t *testing.T) {
 	c := &clock{now: time.Now()}

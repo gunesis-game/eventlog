@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// The emulator's own code uses only the Go standard library, so the
+// WS-14, WS-20: The emulator's own code uses only the Go standard library, so the
 // yardstick shares no code with eventlog, which it measures; its tests use
 // eventlog's service clients (D-081).
 func TestEmulatorImportsOnlyTheStandardLibrary(t *testing.T) {

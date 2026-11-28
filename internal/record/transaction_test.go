@@ -6,6 +6,7 @@ func makeTestCommit(records []interface{}, frames [][]byte, first, commitSeq uin
 	return Commit{SchemaVersion: 1, Sequence: commitSeq, Kind: KindCommit, TransactionID: first, RecordCount: uint64(len(records)), Checksum: Checksum(frames)}
 }
 
+// L-03: a transaction with a new Channel and its Event validates.
 func TestValidateTransactionChannelEvent(t *testing.T) {
 	channel := Channel{Sequence: 7, Kind: KindChannel}
 	event := Event{Sequence: 8, Kind: KindEvent}
@@ -16,6 +17,7 @@ func TestValidateTransactionChannelEvent(t *testing.T) {
 	}
 }
 
+// L-01: a transaction with only an Event validates.
 func TestValidateTransactionEventOnly(t *testing.T) {
 	event := Event{Sequence: 20, Kind: KindEvent}
 	records := []interface{}{event}
@@ -25,6 +27,7 @@ func TestValidateTransactionEventOnly(t *testing.T) {
 	}
 }
 
+// L-02, L-04: a transaction that breaks the record contract is rejected.
 func TestValidateTransactionRejectsContractViolations(t *testing.T) {
 	channel := Channel{Sequence: 1, Kind: KindChannel}
 	event := Event{Sequence: 2, Kind: KindEvent}
@@ -56,6 +59,7 @@ func TestValidateTransactionRejectsContractViolations(t *testing.T) {
 	}
 }
 
+// L-06: a transaction with several occurrences validates.
 func TestValidateTransactionMultipleOccurrences(t *testing.T) {
 	records := []interface{}{
 		Channel{Sequence: 1, Kind: KindChannel, ID: "c"},
@@ -70,6 +74,7 @@ func TestValidateTransactionMultipleOccurrences(t *testing.T) {
 	}
 }
 
+// L-04: a transaction mixing Channels is rejected.
 func TestValidateTransactionRejectsMixedChannels(t *testing.T) {
 	frames := [][]byte{[]byte("1\n"), []byte("2\n")}
 	cases := map[string][]interface{}{

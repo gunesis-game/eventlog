@@ -68,7 +68,7 @@ func expectNoError(t *testing.T, channel Channel, wait time.Duration) {
 	}
 }
 
-// D-068, D-072: on storage that refuses this device's writes, a transaction
+// WP-02, D-068, D-072: on storage that refuses this device's writes, a transaction
 // that changes an Event is rolled back and refused with WriteNotPermitted,
 // together with everything queued behind it; a transaction that changes
 // nothing still runs, so live fields can be read safely; replay continues.
@@ -117,7 +117,7 @@ func TestStorageRefusingWritesRefusesChanges(t *testing.T) {
 	}
 }
 
-// D-068, D-072: a commit refused while running is CommitFailed and rolled
+// WP-03, D-068, D-072: a commit refused while running is CommitFailed and rolled
 // back; later changes are refused with WriteNotPermitted.
 func TestWriteRefusedWhileRunningSwitchesToWriteNotPermitted(t *testing.T) {
 	rt, refusing := openRefusingRuntime(t, t.TempDir())

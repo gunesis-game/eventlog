@@ -23,7 +23,7 @@ func permissionOf(t *testing.T, d *drive.Client, file, email string) drive.Permi
 	return drive.Permission{}
 }
 
-// D-069: the ownership check's steps, as observed on real Drive. The editor
+// WS-20, D-069: the ownership check's steps, as observed on real Drive. The editor
 // creates a file and owns it; sharing it with the owner returns the owner's
 // inherited writer permission unchanged; updating that permission with
 // pendingOwner offers ownership; the owner accepts with role owner and
@@ -66,7 +66,7 @@ func TestOwnershipHandover(t *testing.T) {
 	expectDriveError(t, "editor trash after the transfer", err, http.StatusForbidden, drive.ReasonInsufficientFilePermissions)
 }
 
-// Ownership moves only when the pending owner accepts; nobody else can
+// WS-20: Ownership moves only when the pending owner accepts; nobody else can
 // offer or take it, and a reader cannot list permissions.
 func TestOwnershipTransferRefusals(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
@@ -95,7 +95,7 @@ func TestOwnershipTransferRefusals(t *testing.T) {
 	}
 }
 
-// Accepting needs transferOwnership; a request without it, which no correct
+// WS-20: Accepting needs transferOwnership; a request without it, which no correct
 // client sends, is refused.
 func TestOwnershipTransferNeedsAcknowledgement(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
@@ -118,7 +118,7 @@ func TestOwnershipTransferNeedsAcknowledgement(t *testing.T) {
 	}
 }
 
-// Sharing through the API gives an account access, also to the folder's
+// WS-20: Sharing through the API gives an account access, also to the folder's
 // files, whatever capitals its address is written with; sharing with an
 // address that is no Google account is refused.
 func TestSharingThroughTheAPI(t *testing.T) {

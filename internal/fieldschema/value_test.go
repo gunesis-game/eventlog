@@ -100,6 +100,7 @@ func TestFieldValuesRoundTripPreservingTypesAndNullability(t *testing.T) {
 	}
 }
 
+// L-09, L-10: non-finite floats and invalid UTF-8 are rejected when values are captured.
 func TestCaptureRejectsNonFiniteFloatsAndInvalidUTF8(t *testing.T) {
 	for name, source := range map[string]*allKinds{
 		"NaN":       {F64: math.NaN()},
@@ -113,6 +114,7 @@ func TestCaptureRejectsNonFiniteFloatsAndInvalidUTF8(t *testing.T) {
 	}
 }
 
+// L-09: persisted values are validated against their type's range.
 func TestPersistedValueValidationEnforcesRanges(t *testing.T) {
 	invalid := []Value{
 		{Type: "int8", Value: "128"},
@@ -137,6 +139,7 @@ func TestPersistedValueValidationEnforcesRanges(t *testing.T) {
 	}
 }
 
+// L-09, R-12: decoding rejects a value whose type or nullability does not match the schema.
 func TestDecodeRejectsTypeAndNullabilityMismatch(t *testing.T) {
 	schema, _ := Resolve(&allKinds{}, (&allKinds{}).selections())
 	target := reflect.New(schema.Type)

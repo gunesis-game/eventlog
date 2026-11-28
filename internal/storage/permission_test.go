@@ -157,7 +157,7 @@ func expectPermission(t *testing.T, err error) {
 	}
 }
 
-// Storage that refuses writes opens read-only: committed history is readable,
+// WP-01: Storage that refuses writes opens read-only: committed history is readable,
 // appends fail with the permission error, and nothing is written.
 func TestReadOnlyStorageOpensForReading(t *testing.T) {
 	dir := t.TempDir()
@@ -190,7 +190,7 @@ func TestReadOnlyStorageOpensForReading(t *testing.T) {
 	}
 }
 
-// Read-only storage ignores an incomplete trailing transaction instead of
+// WP-01: Read-only storage ignores an incomplete trailing transaction instead of
 // truncating it.
 func TestReadOnlyStorageLeavesIncompleteTransaction(t *testing.T) {
 	dir := t.TempDir()
@@ -216,7 +216,7 @@ func TestReadOnlyStorageLeavesIncompleteTransaction(t *testing.T) {
 	}
 }
 
-// Fresh storage that refuses writes opens as an empty log and creates nothing.
+// WP-01: Fresh storage that refuses writes opens as an empty log and creates nothing.
 func TestReadOnlyFreshStorageIsEmpty(t *testing.T) {
 	dir := t.TempDir()
 	s, _ := openRefusingStore(t, dir, true)
@@ -230,7 +230,7 @@ func TestReadOnlyFreshStorageIsEmpty(t *testing.T) {
 	}
 }
 
-// A write refused while running fails the append and every later one, even
+// WP-03: A write refused while running fails the append and every later one, even
 // if the storage would permit writes again; committed history stays readable.
 func TestWriteRefusedWhileRunning(t *testing.T) {
 	dir := t.TempDir()
@@ -252,7 +252,7 @@ func TestWriteRefusedWhileRunning(t *testing.T) {
 	}
 }
 
-// Storage the operating system does not let this process write opens
+// WP-01, D-09: Storage the operating system does not let this process write opens
 // read-only. Every file is made read-only, and on Unix every directory too.
 // Windows keeps its directories writable: there a directory's read-only
 // attribute does not stop creating files in it, and Go's os.Chmod sets only

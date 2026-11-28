@@ -17,7 +17,7 @@ func stringsReader(s string) io.Reader {
 	return strings.NewReader(s)
 }
 
-// Calls are counted per account and per call, with the bytes of each request
+// WS-20: Calls are counted per account and per call, with the bytes of each request
 // and response, so benchmarks can report Google calls and bytes.
 func TestCallsAreCountedPerAccountAndCall(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{})
@@ -55,7 +55,7 @@ func TestCallsAreCountedPerAccountAndCall(t *testing.T) {
 	}
 }
 
-// Every call is delayed by the configured latency.
+// WS-20: Every call is delayed by the configured latency.
 func TestLatencyIsAddedToEveryCall(t *testing.T) {
 	e := startEmulator(t, t.TempDir(), Options{Latency: 50 * time.Millisecond})
 	e.AddTestUser(owner)
@@ -71,7 +71,7 @@ func TestLatencyIsAddedToEveryCall(t *testing.T) {
 	}
 }
 
-// The state is kept on a real file system: each file's content as a file
+// WS-20: The state is kept on a real file system: each file's content as a file
 // named by its ID, and the metadata beside them, so an emulator restarted
 // over the same folder keeps its files, accounts, and tokens.
 func TestRestartKeepsTheState(t *testing.T) {

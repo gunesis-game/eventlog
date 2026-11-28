@@ -2,6 +2,7 @@ package identity
 
 import "testing"
 
+// L-05: a UUID's text form parses back to the same UUID, and malformed text is rejected.
 func TestUUIDTextRoundTrip(t *testing.T) {
 	u := UUID{0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef, 0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef}
 	if u.String() != "01234567-89ab-cdef-0123-456789abcdef" {
