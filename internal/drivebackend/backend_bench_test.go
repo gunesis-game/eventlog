@@ -54,7 +54,6 @@ func BenchmarkDriveAppend(b *testing.B) {
 	}
 }
 
-
 // B-WS03
 func BenchmarkDriveCreateExclusive(b *testing.B) {
 	f := newFixture(b, googletest.Options{})
