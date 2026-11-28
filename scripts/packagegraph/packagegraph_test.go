@@ -184,7 +184,6 @@ func F(s Store, w io.Writer, hook func(), get func() func()) {
 	}
 }
 
-
 // RC-06
 func TestDiagramIncludesUnconnectedPackages(t *testing.T) {
 	g := buildGraph(module, []modulePackage{{ImportPath: module}, {ImportPath: module + "/internal/isolated"}}, nil, nil)
