@@ -17,6 +17,9 @@ type graphLayout struct {
 	cyclic    map[string]bool
 	width     int
 	height    int
+	gapX      int
+	nodeWidth int
+	nodeHeight int
 }
 
 type graphComponent struct {
@@ -110,7 +113,37 @@ func layoutGraph(g *graph) graphLayout {
 			reorderLayer(orders[rank], nodes, orders, rank, false)
 		}
 	}
-	const nodeWidth, nodeHeight, gapX, gapY, margin = 280, 42, 72, 28, 40
+	const nodeWidth, nodeHeight, gapY, margin = 280, 42, 28, 40
+	// Give each edge between adjacent depths its own vertical routing lane.
+	// Longer edges use reserved lanes above the nodes instead.
+	adjacentCounts := map[int]int{}
+	longEdgeCount := 0
+	ranks := map[string]int{}
+	for name, point := range map[string]graphPoint{} {
+		_ = name
+		_ = point
+	}
+	for pair := range g.pairs() {
+		from, to, _ := strings.Cut(pair, ">")
+		a, b := nodes[componentOf[from]].rank, nodes[componentOf[to]].rank
+		ranks[from], ranks[to] = a, b
+		if b-a == 1 {
+			adjacentCounts[a]++
+		} else if b-a > 1 {
+			longEdgeCount++
+		}
+	}
+	maxAdjacent := 0
+	for _, count := range adjacentCounts {
+		if count > maxAdjacent {
+			maxAdjacent = count
+		}
+	}
+	gapX := max(120, (maxAdjacent+1)*12+24)
+	routeTop := 0
+	if longEdgeCount > 0 {
+		routeTop = 80 + longEdgeCount*10
+	}
 	maxHeight := 0
 	for rank := 0; rank <= maxRank; rank++ {
 		layer := orders[rank]
@@ -127,7 +160,7 @@ func layoutGraph(g *graph) graphLayout {
 		layer := orders[rank]
 		total := len(layer)*nodeHeight + max(0, len(layer)-1)*gapY
 		x := 58 + rank*(nodeWidth+gapX)
-		y := margin + (maxHeight-total)/2
+		y := margin + routeTop + (maxHeight-total)/2
 		for _, component := range layer {
 			for _, name := range nodes[component].nodes {
 				positions[name] = graphPoint{x: x, y: y}
@@ -138,9 +171,10 @@ func layoutGraph(g *graph) graphLayout {
 	}
 	return graphLayout{
 		positions: positions,
-		cyclic:    cyclic,
-		width:     58 + (maxRank+1)*(nodeWidth+gapX) + margin,
-		height:    maxHeight + margin*2,
+		cyclic: cyclic,
+		width: 58 + (maxRank+1)*(nodeWidth+gapX) + margin,
+		height: maxHeight + margin*2 + routeTop,
+		gapX: gapX, nodeWidth: nodeWidth, nodeHeight: nodeHeight,
 	}
 }
 

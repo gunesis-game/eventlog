@@ -159,7 +159,7 @@ compareDiagram reports missing or extra package nodes, a dependency the diagram 
 
 ### `renderDiagram`
 
-Draws packages in computed topological depths, uses barycentric ordering to reduce edge crossings, and routes dependencies as curves between depth columns. Edge kinds are exposed in SVG metadata and tooltips instead of repeated labels. Cyclic packages are highlighted without collapsing or hiding any package or dependency.
+Draws packages in computed topological depths, uses barycentric ordering to reduce edge crossings, and routes adjacent-depth dependencies through dedicated orthogonal lanes in the column gaps. Dependencies that skip one or more depths use reserved orthogonal tracks above the nodes. Source and destination ports are distributed along package boundaries to reduce overlapping connectors. Edge kinds are exposed in SVG metadata and tooltips instead of repeated labels. Cyclic packages are highlighted without collapsing or hiding any package or dependency.
 
 ## layout_test.go
 
