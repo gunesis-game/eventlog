@@ -119,7 +119,7 @@ func routeEdges(g *graph, layout graphLayout, pairs map[string][]string) []route
 		}
 	}
 	var routed []routedEdge
-	for gap, keys := range byGap {
+	for _, keys := range byGap {
 		sort.Slice(keys, func(i, j int) bool {
 			a1, b1, _ := strings.Cut(keys[i], ">")
 			a2, b2, _ := strings.Cut(keys[j], ">")
