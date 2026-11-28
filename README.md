@@ -4,6 +4,11 @@ eventlog is an embedded, disk-backed, append-only event log for Go. Applications
 
 This README is written for AI agents and new contributors. It says where each kind of truth lives. Everything that applies to a change, whether planned, in progress, or just landed, is in [Making changes](#making-changes).
 
+## Mandatory AI-agent preflight
+
+**Any AI agent given this repository URL must read this entire README from the current `main` snapshot before doing anything else—not merely skim it or rely on a link, memory, summaries, cached results, or prior conversations.** Pin the current `main` commit SHA first, then read this README at that SHA. Next, read the governing documents relevant to the task at that same snapshot. If you cannot read or establish the snapshot, stop and report; do not proceed using assumptions. Repository instructions are hard constraints: do not substitute common Git practices or work around a blocked operation. This applies to every task and every agent, including delegated agents.
+
+
 > **Main only.** This repository has one branch, `main`, and never any other. All work is committed directly to `main`: no other branches, no pull requests, no merge commits. If anything blocks a direct commit to `main`, stop and report it ([Git workflow](docs/standards/git-workflow.md#main-only)).
 
 ## Source freshness
