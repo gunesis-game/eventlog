@@ -12,9 +12,13 @@ This standard defines the repository collaboration and evidence workflow for AI-
 
 ## Repository interaction
 
-When GitHub MCP is available for the repository, agents use it to inspect repository state, read and write files, publish commits, and retrieve commit, workflow-run, job, log, and artifact evidence. Do not substitute assumptions, chat recollection, or an unverified local view for repository state. If the connector is unavailable or lacks permission, report the limitation; do not claim the protocol was followed.
+**GitHub MCP is mandatory for all agent operations against this repository and GitHub.** Agents must use GitHub MCP to resolve refs and commit SHAs; inspect repository metadata, files, history, commits, and diffs; create or update files; commit and publish changes directly to `main`; and retrieve GitHub Actions workflow runs, jobs, logs, and artifacts. This requirement is unconditional: it applies whenever GitHub MCP is available for the repository, and agents must not substitute Git, GitHub CLI, direct GitHub API/HTTP requests, browser interaction, another connector, or a local clone for any GitHub operation.
 
-GitHub MCP is the agent's interaction and evidence interface; GitHub Actions is the CI execution environment. A workflow trigger or successful write response does not establish that checks passed.
+Local shell commands may be used to run project tooling (formatters, generators, builds, tests, and other documented checks). They must not be used to inspect or mutate Git repository state, create commits, push changes, or retrieve GitHub-hosted CI evidence.
+
+If GitHub MCP is unavailable, lacks permission, or cannot perform a required operation, stop and report the precise limitation. Do not fall back to another GitHub access method, and do not claim the protocol was followed. This rule applies to delegated agents as well.
+
+GitHub MCP is the agent's exclusive repository interaction and evidence interface; GitHub Actions is the CI execution environment. A workflow trigger or successful write response does not establish that checks passed.
 
 ## Implementation and verification loop
 
