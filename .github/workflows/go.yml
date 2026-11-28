@@ -52,13 +52,6 @@ jobs:
         if: runner.os == 'Linux'
         run: go run ./scripts/packagegraph
 
-      - name: Upload generated diagram
-        if: runner.os == 'Linux'
-        uses: actions/upload-artifact@v4
-        with:
-          name: package-layer-diagram
-          path: docs/project/diagrams/package-layers.svg
-
       - name: Test
         shell: bash
         run: scripts/go-test-verbose.sh "Tests (${{ runner.os }})"
@@ -73,6 +66,41 @@ jobs:
 
       - name: Vet
         run: go vet ./...
+
+  update-package-diagram:
+    if: github.ref == 'refs/heads/main'
+    needs: verify
+    name: Commit generated package diagram
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.4'
+          cache: true
+
+      - name: Generate package diagram
+        run: go run ./scripts/packagegraph
+
+      - name: Commit diagram if changed
+        shell: bash
+        run: |
+          if git diff --quiet -- docs/project/diagrams/package-layers.svg; then
+            echo "Package diagram is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/project/diagrams/package-layers.svg
+          git commit -m "Update generated package layer diagram"
+          git push origin main
 
   cleanup:
     if: github.ref == 'refs/heads/main'
