@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/gunesis-game/eventlog/internal/drive"
 )
@@ -50,6 +51,7 @@ func findRoot(ctx context.Context, client *drive.Client, options Options) (strin
 		if _, err := client.CreateFolder(ctx, rootName, "root", map[string]string{rootTagKey: rootTagValue}); err != nil {
 			return "", fmt.Errorf("drive backend: create the eventlog folder: %w", err)
 		}
+		time.Sleep(createReconciliationDelay)
 		if root, found, err = searchRoot(ctx, client, owner); err != nil {
 			return "", err
 		}
