@@ -1,291 +1,109 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="930" viewBox="0 0 1420 930" role="img" aria-labelledby="title desc">
-<title id="title">eventlog package layers and every dependency between packages</title>
-<desc id="desc">Every package of the module in its layer, with every dependency between packages as computed from the code by scripts/packagegraph (listed in docs/project/package-graph.md). Code outside the module (the application, or tests) is at the top. Layer 1 is the root package eventlog; layer 2 internal/storage; layer 3 internal/record, internal/fieldschema and internal/filesystem; layer 4 the third-party jsonschema module, internal/drivebackend and internal/changeboard; layer 5 internal/googleauth, internal/drive and internal/firebase; layer 6 the network: the loopback network, Google sign-in, Google Drive and Firebase. Not in the product: internal/googletest, scripts/checkcomments and scripts/packagegraph. On the left, a shared foundation holds internal/identity and internal/causal, and a local disk block receives every disk access. Each line's kind is given in the legend; planned connections that the code does not make yet are marked as planned.</desc>
-<defs>
-<marker id="down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0 0 L10 5 L0 10 z"/></marker>
-<marker id="up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mkup" d="M0 0 L10 5 L0 10 z"/></marker>
-<marker id="cb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mkcb" d="M0 0 L10 5 L0 10 z"/></marker>
-<marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mkopen" d="M0 0 L10 5 L0 10"/></marker>
-</defs>
-<style>
-.bg{fill:#ffffff}
-.t{font:600 16px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1f1e1d}
-.s{font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#5f5e5a}
-.lt{font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#444441}
-.e{font:500 10.5px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#5f5e5a}
-.eup{font:600 10.5px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#993C1D}
-.ecb{font:500 10.5px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#185FA5}
-.epl{font:italic 500 10.5px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#888780}
-.p{font:600 12px ui-monospace,"SFMono-Regular",Consolas,monospace}
-.d{font:400 10.5px system-ui,-apple-system,"Segoe UI",sans-serif}
-.band{fill:#f7f6f2;stroke:#e0ded6}
-.shared{fill:#FAEEDA;stroke:#BA7517;stroke-dasharray:6 3}
-.core rect{fill:#EEEDFE;stroke:#534AB7}
-.core .p{fill:#3C3489}
-.core .d{fill:#534AB7}
-.base rect{fill:#FFF6E6;stroke:#BA7517}
-.base .p{fill:#633806}
-.base .d{fill:#854F0B}
-.web rect{fill:#E1F5EE;stroke:#0F6E56}
-.web .p{fill:#085041}
-.web .d{fill:#0F6E56}
-.ext rect{fill:#F1EFE8;stroke:#888780;stroke-dasharray:4 3}
-.ext .p{fill:#444441}
-.ext .d{fill:#5F5E5A}
-.tool rect{fill:#ffffff;stroke:#888780}
-.tool .p{fill:#444441}
-.tool .d{fill:#5F5E5A}
-.dep{fill:none;stroke:#5f5e5a;stroke-width:1.4}
-.imp{fill:none;stroke:#5f5e5a;stroke-width:1.1}
-.upw{fill:none;stroke:#D85A30;stroke-width:1.6}
-.cbk{fill:none;stroke:#185FA5;stroke-width:1.4;stroke-dasharray:2 3}
-.assoc{fill:none;stroke:#BA7517;stroke-width:1.3;stroke-dasharray:5 3}
-.plan{fill:none;stroke:#b4b2a9;stroke-width:1.2;stroke-dasharray:8 5}
-.emu{fill:none;stroke:#888780;stroke-width:1.2;stroke-dasharray:3 3}
-.mk{fill:#5f5e5a}
-.mkup{fill:#D85A30}
-.mkcb{fill:#185FA5}
-.mkopen{fill:none;stroke:#5f5e5a;stroke-width:1.4}
-@media (prefers-color-scheme: dark){
-.bg{fill:#1f1e1d}
-.t{fill:#f1efe8}
-.s,.e{fill:#b4b2a9}
-.lt{fill:#d3d1c7}
-.eup{fill:#F0997B}
-.ecb{fill:#85B7EB}
-.epl{fill:#888780}
-.band{fill:#2a2927;stroke:#3a3936}
-.shared{fill:#412402;stroke:#EF9F27}
-.core rect{fill:#3C3489;stroke:#AFA9EC}
-.core .p{fill:#EEEDFE}
-.core .d{fill:#CECBF6}
-.base rect{fill:#633806;stroke:#EF9F27}
-.base .p{fill:#FAEEDA}
-.base .d{fill:#FAC775}
-.web rect{fill:#085041;stroke:#5DCAA5}
-.web .p{fill:#E1F5EE}
-.web .d{fill:#9FE1CB}
-.ext rect{fill:#444441;stroke:#B4B2A9}
-.ext .p{fill:#F1EFE8}
-.ext .d{fill:#D3D1C7}
-.tool rect{fill:#1f1e1d;stroke:#888780}
-.tool .p{fill:#F1EFE8}
-.tool .d{fill:#B4B2A9}
-.dep,.imp{stroke:#b4b2a9}
-.mk{fill:#b4b2a9}
-.mkopen{stroke:#b4b2a9}
-.upw{stroke:#F0997B}
-.mkup{fill:#F0997B}
-.cbk{stroke:#85B7EB}
-.mkcb{fill:#85B7EB}
-.assoc{stroke:#EF9F27}
-.plan{stroke:#5f5e5a}
-.emu{stroke:#888780}
-}
-</style>
-<rect class="bg" width="1420" height="930"/>
-<text class="t" x="20" y="30">eventlog package layers and every dependency between packages</text>
-<text class="s" x="20" y="50">Every line is a dependency the code has, computed by scripts/packagegraph and listed in docs/project/package-graph.md; CI fails when they differ. Planned lines are the exception and say so.</text>
-
-<rect class="band" x="270" y="66" width="960" height="56" rx="6"/>
-<text class="lt" x="1242" y="84">Outside the module</text>
-<g class="ext"><rect x="420" y="72" width="800" height="44" rx="5"/>
-<text class="p" x="432" y="91">code outside the module: the application, and today's tests</text>
-<text class="d" x="432" y="107">calls Config and PrepareLog; supplies Event and Channel types, factories, transactions, selectors, Storage, tokens, change sources</text></g>
-
-<rect class="band" x="270" y="136" width="960" height="64" rx="6"/>
-<text class="lt" x="1242" y="154">1 · Public API</text>
-<g class="core"><rect x="420" y="145" width="800" height="46" rx="5"/>
-<text class="p" x="432" y="165">eventlog (root package)</text>
-<text class="d" x="432" y="182">Config, PrepareLog, field selectors, Event, Channel, ChannelError; Channel runtimes, Readers, transaction processors, delivery</text></g>
-
-<rect class="band" x="270" y="214" width="960" height="64" rx="6"/>
-<text class="lt" x="1242" y="232">2 · Storage engine</text>
-<g class="core"><rect x="460" y="223" width="760" height="46" rx="5"/>
-<text class="p" x="472" y="243">/internal/storage</text>
-<text class="d" x="472" y="260">segments, manifest, index, recovery, compaction, other devices' logs; eventlog calls it directly and through its occurrenceStore interface</text></g>
-
-<rect class="band" x="270" y="292" width="960" height="64" rx="6"/>
-<text class="lt" x="1242" y="310">3 · Formats | boundary</text>
-<g class="core"><rect x="460" y="301" width="180" height="46" rx="5"/>
-<text class="p" x="470" y="321">/internal/record</text>
-<text class="d" x="470" y="338">records, framing, schemas</text></g>
-<g class="core"><rect x="655" y="301" width="180" height="46" rx="5"/>
-<text class="p" x="665" y="321">/internal/fieldschema</text>
-<text class="d" x="665" y="338">selections, typed values</text></g>
-<g class="core"><rect x="880" y="301" width="340" height="46" rx="5"/>
-<text class="p" x="890" y="321">/internal/filesystem</text>
-<text class="d" x="890" y="338">HTTP/2 client · localhost server · OS backend · locks</text></g>
-
-<rect class="band" x="270" y="370" width="960" height="64" rx="6"/>
-<text class="lt" x="1242" y="388">4 · Library | backends</text>
-<g class="ext"><rect x="460" y="379" width="375" height="46" rx="5"/>
-<text class="p" x="470" y="399">santhosh-tekuri/jsonschema/v6</text>
-<text class="d" x="470" y="416">third-party module, the one approved dependency (D-046)</text></g>
-<g class="web"><rect x="880" y="379" width="165" height="46" rx="5"/>
-<text class="p" x="888" y="399">/internal/drivebackend</text>
-<text class="d" x="888" y="416">log folder on Drive</text></g>
-<g class="web"><rect x="1055" y="379" width="165" height="46" rx="5"/>
-<text class="p" x="1063" y="399">/internal/changeboard</text>
-<text class="d" x="1063" y="416">board → change events</text></g>
-
-<rect class="band" x="270" y="448" width="960" height="64" rx="6"/>
-<text class="lt" x="1242" y="466">5 · Service clients</text>
-<g class="web"><rect x="655" y="457" width="180" height="46" rx="5"/>
-<text class="p" x="665" y="477">/internal/googleauth</text>
-<text class="d" x="665" y="494">sign-in, PKCE, tokens</text></g>
-<g class="web"><rect x="880" y="457" width="165" height="46" rx="5"/>
-<text class="p" x="888" y="477">/internal/drive</text>
-<text class="d" x="888" y="494">Drive v3 client</text></g>
-<g class="web"><rect x="1055" y="457" width="165" height="46" rx="5"/>
-<text class="p" x="1063" y="477">/internal/firebase</text>
-<text class="d" x="1063" y="494">Auth, Realtime Database</text></g>
-
-<rect class="band" x="270" y="526" width="960" height="64" rx="6"/>
-<text class="lt" x="1242" y="544">6 · Network</text>
-<g class="ext"><rect x="460" y="535" width="180" height="46" rx="5"/>
-<text class="p" x="470" y="555">loopback network</text>
-<text class="d" x="470" y="572">127.0.0.1: filesystem, emulator</text></g>
-<g class="ext"><rect x="655" y="535" width="180" height="46" rx="5"/>
-<text class="p" x="665" y="555">Google sign-in</text>
-<text class="d" x="665" y="572">OAuth, ID tokens</text></g>
-<g class="ext"><rect x="880" y="535" width="165" height="46" rx="5"/>
-<text class="p" x="888" y="555">Google Drive</text>
-<text class="d" x="888" y="572">the eventlog folder</text></g>
-<g class="ext"><rect x="1055" y="535" width="165" height="46" rx="5"/>
-<text class="p" x="1063" y="555">Firebase</text>
-<text class="d" x="1063" y="572">Auth, the change board</text></g>
-
-<rect class="band" x="270" y="620" width="960" height="64" rx="6"/>
-<text class="lt" x="1242" y="638">Not in the product</text>
-<g class="tool"><rect x="460" y="629" width="300" height="46" rx="5"/>
-<text class="p" x="470" y="649">/internal/googletest</text>
-<text class="d" x="470" y="666">emulates the Google services; only tests use it</text></g>
-<g class="tool"><rect x="770" y="629" width="220" height="46" rx="5"/>
-<text class="p" x="780" y="649">/scripts/checkcomments</text>
-<text class="d" x="780" y="666">CI check of the comment rule</text></g>
-<g class="tool"><rect x="1000" y="629" width="220" height="46" rx="5"/>
-<text class="p" x="1010" y="649">/scripts/packagegraph</text>
-<text class="d" x="1010" y="666">this diagram's CI check</text></g>
-
-<rect class="shared" x="20" y="214" width="230" height="220" rx="8"/>
-<text class="lt" x="32" y="234">Shared foundation</text>
-<text class="e" x="32" y="250">used by layers 1 to 3; imports nothing</text>
-<g class="base"><rect x="32" y="262" width="206" height="54" rx="5"/>
-<text class="p" x="42" y="282">/internal/identity</text>
-<text class="d" x="42" y="299">UUIDs, canonical identity,</text>
-<text class="d" x="42" y="311">UUID v5 derivation</text></g>
-<g class="base"><rect x="32" y="352" width="206" height="54" rx="5"/>
-<text class="p" x="42" y="372">/internal/causal</text>
-<text class="d" x="42" y="389">hybrid logical clock,</text>
-<text class="d" x="42" y="401">timestamps; reads time.Now</text></g>
-
-<g class="ext"><rect x="20" y="470" width="230" height="150" rx="8"/>
-<text class="p" x="32" y="490">local disk</text>
-<text class="d" x="32" y="507">every file read or written on</text>
-<text class="d" x="32" y="520">this machine, on any drive:</text>
-<text class="d" x="32" y="538">· log files, device state, locks</text>
-<text class="d" x="32" y="551">· Drive folder-ID cache</text>
-<text class="d" x="32" y="564">· OAuth client file</text>
-<text class="d" x="32" y="577">· emulator state (tests only)</text>
-<text class="d" x="32" y="590">· sources and docs; runs git,</text>
-<text class="d" x="32" y="603">  go, and callgraph (scripts)</text></g>
-
-<path class="assoc" data-edge="eventlog>internal/identity" data-kinds="call" d="M420 182 H330 V280 H238"/>
-<path class="assoc" data-edge="eventlog>internal/causal" data-kinds="call" d="M420 186 H320 V384 H238"/>
-<path class="assoc" data-edge="internal/storage>internal/identity" data-kinds="call" d="M460 260 H340 V290 H238"/>
-<path class="assoc" data-edge="internal/storage>internal/causal" data-kinds="call" d="M460 264 H350 V394 H238"/>
-<path class="assoc" data-edge="internal/record>internal/causal" data-kinds="import" d="M460 340 H360 V376 H238"/>
-<path class="assoc" data-edge="internal/fieldschema>internal/identity" data-kinds="call" d="M745 347 V362 H310 V302 H238"/>
-
-<path class="dep" d="M760 116 V143" marker-end="url(#down)"/>
-<text class="e" x="768" y="133">Config, PrepareLog</text>
-<path class="cbk" data-edge="eventlog>outside" data-kinds="callback,interface" d="M700 145 V118" marker-end="url(#cb)"/>
-<text class="ecb" x="462" y="133">factories, transactions, Fields(), Storage</text>
-<path class="cbk" data-edge="internal/fieldschema>outside" data-kinds="callback" d="M700 347 V368 H452 V197 H412 V100 H418" marker-end="url(#cb)"/>
-<text class="ecb" x="282" y="104">selectors (fieldschema)</text>
-
-<path class="dep" data-edge="eventlog>internal/storage" data-kinds="call,interface" d="M900 191 V221" marker-end="url(#down)"/>
-<text class="e" x="908" y="210">calls the store</text>
-<path class="imp" data-edge="eventlog>internal/record" data-kinds="import" d="M435 191 V318 H458" marker-end="url(#open)"/>
-<path class="dep" data-edge="eventlog>internal/fieldschema" data-kinds="call" d="M445 191 V289 H720 V299" marker-end="url(#down)"/>
-<text class="e" x="560" y="282">eventlog → record (types), fieldschema</text>
-
-<path class="dep" data-edge="internal/storage>internal/record" data-kinds="call" d="M550 269 V299" marker-end="url(#down)"/>
-<path class="dep" data-edge="internal/storage>internal/fieldschema" data-kinds="call" d="M780 269 V299" marker-end="url(#down)"/>
-<path class="dep" data-edge="internal/storage>internal/filesystem" data-kinds="call" d="M1150 269 V299" marker-end="url(#down)"/>
-
-<path class="dep" data-edge="internal/record>github.com/santhosh-tekuri/jsonschema/v6" data-kinds="call" d="M550 347 V377" marker-end="url(#down)"/>
-
-<path class="plan" data-edge="internal/filesystem>internal/drivebackend" data-planned="true" d="M920 347 V377" marker-end="url(#down)"/>
-<text class="epl" x="926" y="366">Backend</text>
-<path class="upw" data-edge="internal/drivebackend>internal/filesystem" data-kinds="import" d="M1010 379 V349" marker-end="url(#up)"/>
-<text class="eup" x="1015" y="366">imports</text>
-<path class="plan" data-edge="internal/filesystem>internal/changeboard" data-planned="true" d="M1090 347 V377" marker-end="url(#down)"/>
-<text class="epl" x="1096" y="366">ChangeEventSource</text>
-<path class="upw" data-edge="internal/changeboard>internal/filesystem" data-kinds="call" d="M1200 379 V349" marker-end="url(#up)"/>
-<text class="eup" x="1242" y="358">↑ both import filesystem;</text>
-<text class="eup" x="1242" y="371">changeboard calls IsFilePath</text>
-
-<path class="cbk" data-edge="internal/filesystem>outside" data-kinds="interface" d="M1220 318 H1236 V94 H1222" marker-end="url(#cb)"/>
-<path class="cbk" data-edge="internal/changeboard>outside" data-kinds="callback" d="M1220 412 H1236 V94 H1222" marker-end="url(#cb)"/>
-<path class="cbk" data-edge="internal/drive>outside" data-kinds="callback" d="M1030 457 V438 H1236 V94 H1222" marker-end="url(#cb)"/>
-<text class="ecb" x="1242" y="420">↑ change source (filesystem),</text>
-<text class="ecb" x="1242" y="433">token functions (changeboard,</text>
-<text class="ecb" x="1242" y="446">drive): only tests supply them</text>
-
-<path class="dep" data-edge="internal/drivebackend>internal/drive" data-kinds="call" d="M962 425 V455" marker-end="url(#down)"/>
-<path class="dep" data-edge="internal/changeboard>internal/firebase" data-kinds="call" d="M1137 425 V455" marker-end="url(#down)"/>
-<path class="plan" data-edge="internal/googleauth>internal/drive" data-planned="true" d="M835 470 H878" marker-end="url(#down)"/>
-<path class="plan" data-edge="internal/googleauth>internal/changeboard" data-planned="true" d="M835 488 H845 V446 H1180 V427" marker-end="url(#down)"/>
-<text class="epl" x="466" y="474">planned: googleauth supplies</text>
-<text class="epl" x="466" y="488">tokens to drive, changeboard</text>
-
-<path class="dep" data-edge="internal/googleauth>network" data-kinds="network" d="M745 503 V533" marker-end="url(#down)"/>
-<path class="dep" data-edge="internal/drive>network" data-kinds="network" d="M962 503 V533" marker-end="url(#down)"/>
-<path class="dep" data-edge="internal/firebase>network" data-kinds="network" d="M1137 503 V533" marker-end="url(#down)"/>
-<path class="dep" data-edge="internal/filesystem>network" data-kinds="network" d="M880 326 H856 V523 H600 V533" marker-end="url(#down)"/>
-
-<path class="dep" data-edge="internal/googletest>network" data-kinds="network" d="M520 629 V583" marker-end="url(#down)"/>
-<text class="e" x="526" y="612">listens</text>
-
-<path class="dep" data-edge="internal/filesystem>disk" data-kinds="disk" d="M880 340 H864 V600 H252" marker-end="url(#down)"/>
-<text class="e" x="270" y="597">filesystem: files, locks</text>
-<path class="dep" data-edge="internal/drivebackend>disk" data-kinds="disk" d="M880 418 H872 V585 H252" marker-end="url(#down)"/>
-<text class="e" x="270" y="582">drivebackend: folder-ID cache</text>
-<path class="dep" data-edge="internal/googleauth>disk" data-kinds="disk" d="M700 503 V519 H252" marker-end="url(#down)"/>
-<text class="e" x="270" y="516">googleauth: OAuth client file</text>
-<path class="dep" data-edge="internal/googletest>disk" data-kinds="disk" d="M460 652 H135 V622" marker-end="url(#down)"/>
-<text class="e" x="300" y="646">emulator state</text>
-<path class="dep" data-edge="scripts/checkcomments>disk" data-kinds="disk,program" d="M880 675 V696 H110 V622" marker-end="url(#down)"/>
-<text class="e" x="300" y="692">checkcomments: reads sources and docs, runs git</text>
-<path class="dep" data-edge="scripts/packagegraph>disk" data-kinds="disk,program" d="M1110 675 V704 H90 V622" marker-end="url(#down)"/>
-<text class="e" x="560" y="716">packagegraph: reads sources, runs go and the callgraph tool</text>
-
-<path class="emu" d="M745 629 V583"/>
-<path class="emu" d="M700 629 V612 H962 V583"/>
-<path class="emu" d="M720 629 V616 H1137 V583"/>
-<text class="e" x="1145" y="612">emulates</text>
-
-<rect x="20" y="730" width="1380" height="186" rx="6" class="band"/>
-<text class="lt" x="32" y="752">Legend</text>
-<path class="dep" d="M36 774 H96" marker-end="url(#down)"/>
-<text class="s" x="108" y="778">direct call, downward (also disk and network access)</text>
-<path class="imp" d="M36 796 H96" marker-end="url(#open)"/>
-<text class="s" x="108" y="800">import used only for types and constants</text>
-<path class="upw" d="M36 818 H96" marker-end="url(#up)"/>
-<text class="s" x="108" y="822">upward import or call (the only ones in the module)</text>
-<path class="cbk" d="M36 840 H96" marker-end="url(#cb)"/>
-<text class="s" x="108" y="844">calls code supplied from outside the module (a function value or an interface it implements)</text>
-<path class="plan" d="M36 862 H96" marker-end="url(#down)"/>
-<text class="s" x="108" y="866">planned: not in the code yet; the check fails once the code has it</text>
-<path class="assoc" d="M700 774 H760"/>
-<text class="s" x="772" y="778">uses the shared foundation (calls it, or imports it for types)</text>
-<path class="emu" d="M700 796 H760"/>
-<text class="s" x="772" y="800">test-only stand-in for a service (a role, not a call)</text>
-<rect x="700" y="810" width="26" height="14" rx="3" class="shared"/>
-<text class="s" x="738" y="822">shared foundation: imports nothing from the module</text>
-<text class="s" x="700" y="844">Dashed boxes are outside the module. Test files are not drawn. /internal/record embeds</text>
-<text class="s" x="700" y="860">its JSON Schemas at build time and reads no file at run time.</text>
-<text class="s" x="36" y="890">Calls of error.Error and other standard-library interfaces that VTA cannot resolve precisely, and calls within one package, are not drawn; docs/project/package-graph.md lists the ones that reach this module.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="840" viewBox="0 0 920 840">
+<title>Package dependency graph generated from source</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#777"/></marker></defs>
+<style>text{font-family:system-ui,sans-serif;fill:#242424}.node{fill:#f3f1ec;stroke:#777;stroke-width:1.2}.edge{fill:none;stroke:#777;stroke-width:1.1;marker-end:url(#arrow)}.label{font-size:11px;fill:#555}.name{font-size:13px;font-weight:600}@media(prefers-color-scheme:dark){text{fill:#eee}.node{fill:#353432;stroke:#aaa}.edge{stroke:#aaa}.label{fill:#bbb}}</style>
+<text x="20" y="28" font-size="18" font-weight="bold">Package dependency graph</text>
+<path class="edge" d="M460 71 L140 181"/>
+<text class="label" x="300" y="122" text-anchor="middle">call</text>
+<path class="edge" d="M460 71 L460 291"/>
+<text class="label" x="460" y="177" text-anchor="middle">call</text>
+<path class="edge" d="M460 71 L140 511"/>
+<text class="label" x="300" y="287" text-anchor="middle">call</text>
+<path class="edge" d="M460 71 L460 511"/>
+<text class="label" x="460" y="287" text-anchor="middle">import</text>
+<path class="edge" d="M460 71 L780 511"/>
+<text class="label" x="620" y="287" text-anchor="middle">call, interface</text>
+<path class="edge" d="M460 71 L460 621"/>
+<text class="label" x="460" y="342" text-anchor="middle">callback, interface</text>
+<path class="edge" d="M460 181 L780 291"/>
+<text class="label" x="620" y="232" text-anchor="middle">call</text>
+<path class="edge" d="M460 181 L140 401"/>
+<text class="label" x="300" y="287" text-anchor="middle">call</text>
+<path class="edge" d="M460 181 L460 621"/>
+<text class="label" x="460" y="397" text-anchor="middle">callback</text>
+<path class="edge" d="M780 181 L140 621"/>
+<text class="label" x="460" y="397" text-anchor="middle">network</text>
+<path class="edge" d="M780 181 L460 621"/>
+<text class="label" x="620" y="397" text-anchor="middle">callback</text>
+<path class="edge" d="M140 291 L140 71"/>
+<text class="label" x="140" y="177" text-anchor="middle">disk</text>
+<path class="edge" d="M140 291 L780 181"/>
+<text class="label" x="460" y="232" text-anchor="middle">call</text>
+<path class="edge" d="M140 291 L780 291"/>
+<text class="label" x="460" y="287" text-anchor="middle">import</text>
+<path class="edge" d="M460 291 L140 511"/>
+<text class="label" x="300" y="397" text-anchor="middle">call</text>
+<path class="edge" d="M460 291 L460 621"/>
+<text class="label" x="460" y="452" text-anchor="middle">callback</text>
+<path class="edge" d="M780 291 L140 71"/>
+<text class="label" x="460" y="177" text-anchor="middle">disk</text>
+<path class="edge" d="M780 291 L140 621"/>
+<text class="label" x="460" y="452" text-anchor="middle">network</text>
+<path class="edge" d="M780 291 L460 621"/>
+<text class="label" x="620" y="452" text-anchor="middle">interface</text>
+<path class="edge" d="M140 401 L140 621"/>
+<text class="label" x="140" y="507" text-anchor="middle">network</text>
+<path class="edge" d="M460 401 L140 71"/>
+<text class="label" x="300" y="232" text-anchor="middle">disk</text>
+<path class="edge" d="M460 401 L140 621"/>
+<text class="label" x="300" y="507" text-anchor="middle">network</text>
+<path class="edge" d="M780 401 L140 71"/>
+<text class="label" x="460" y="232" text-anchor="middle">disk</text>
+<path class="edge" d="M780 401 L140 621"/>
+<text class="label" x="460" y="507" text-anchor="middle">network</text>
+<path class="edge" d="M460 511 L780 71"/>
+<text class="label" x="620" y="287" text-anchor="middle">call</text>
+<path class="edge" d="M460 511 L140 181"/>
+<text class="label" x="300" y="342" text-anchor="middle">import</text>
+<path class="edge" d="M780 511 L140 181"/>
+<text class="label" x="460" y="342" text-anchor="middle">call</text>
+<path class="edge" d="M780 511 L460 291"/>
+<text class="label" x="620" y="397" text-anchor="middle">call</text>
+<path class="edge" d="M780 511 L780 291"/>
+<text class="label" x="780" y="397" text-anchor="middle">call</text>
+<path class="edge" d="M780 511 L140 511"/>
+<text class="label" x="460" y="507" text-anchor="middle">call</text>
+<path class="edge" d="M780 511 L460 511"/>
+<text class="label" x="620" y="507" text-anchor="middle">call</text>
+<path class="edge" d="M780 621 L140 71"/>
+<text class="label" x="460" y="342" text-anchor="middle">disk, program</text>
+<path class="edge" d="M140 731 L140 71"/>
+<text class="label" x="140" y="397" text-anchor="middle">disk, program</text>
+<rect class="node" x="20" y="50" width="240" height="42" rx="6"/>
+<text class="name" x="32" y="76">disk</text>
+<rect class="node" x="340" y="50" width="240" height="42" rx="6"/>
+<text class="name" x="352" y="76">eventlog</text>
+<rect class="node" x="660" y="50" width="240" height="42" rx="6"/>
+<text class="name" x="672" y="76">github.com/santhosh-tekuri/jsonschema/v6</text>
+<rect class="node" x="20" y="160" width="240" height="42" rx="6"/>
+<text class="name" x="32" y="186">internal/causal</text>
+<rect class="node" x="340" y="160" width="240" height="42" rx="6"/>
+<text class="name" x="352" y="186">internal/changeboard</text>
+<rect class="node" x="660" y="160" width="240" height="42" rx="6"/>
+<text class="name" x="672" y="186">internal/drive</text>
+<rect class="node" x="20" y="270" width="240" height="42" rx="6"/>
+<text class="name" x="32" y="296">internal/drivebackend</text>
+<rect class="node" x="340" y="270" width="240" height="42" rx="6"/>
+<text class="name" x="352" y="296">internal/fieldschema</text>
+<rect class="node" x="660" y="270" width="240" height="42" rx="6"/>
+<text class="name" x="672" y="296">internal/filesystem</text>
+<rect class="node" x="20" y="380" width="240" height="42" rx="6"/>
+<text class="name" x="32" y="406">internal/firebase</text>
+<rect class="node" x="340" y="380" width="240" height="42" rx="6"/>
+<text class="name" x="352" y="406">internal/googleauth</text>
+<rect class="node" x="660" y="380" width="240" height="42" rx="6"/>
+<text class="name" x="672" y="406">internal/googletest</text>
+<rect class="node" x="20" y="490" width="240" height="42" rx="6"/>
+<text class="name" x="32" y="516">internal/identity</text>
+<rect class="node" x="340" y="490" width="240" height="42" rx="6"/>
+<text class="name" x="352" y="516">internal/record</text>
+<rect class="node" x="660" y="490" width="240" height="42" rx="6"/>
+<text class="name" x="672" y="516">internal/storage</text>
+<rect class="node" x="20" y="600" width="240" height="42" rx="6"/>
+<text class="name" x="32" y="626">network</text>
+<rect class="node" x="340" y="600" width="240" height="42" rx="6"/>
+<text class="name" x="352" y="626">outside</text>
+<rect class="node" x="660" y="600" width="240" height="42" rx="6"/>
+<text class="name" x="672" y="626">scripts/checkcomments</text>
+<rect class="node" x="20" y="710" width="240" height="42" rx="6"/>
+<text class="name" x="32" y="736">scripts/packagegraph</text>
 </svg>
