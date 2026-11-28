@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/gunesis-game/eventlog/internal/drive"
 	"github.com/gunesis-game/eventlog/internal/filesystem"
@@ -188,6 +189,22 @@ func (b *Backend) createLocked(p string, data []byte) (string, error) {
 	winner, ok, err := b.childLocked(parentPath, name)
 	if err != nil {
 		return "", err
+	}
+	// Drive's list results may lag behind a successful create. Recheck once,
+	// after a short delay, when the first lookup doesn't show a competing file.
+	// This bounds the additional quota cost to one list request per create.
+	if !ok || winner.ID == created.ID {
+		timer := time.NewTimer(100 * time.Millisecond)
+		select {
+		case <-b.ctx.Done():
+			timer.Stop()
+			return "", b.ctx.Err()
+		case <-timer.C:
+		}
+		winner, ok, err = b.childLocked(parentPath, name)
+		if err != nil {
+			return "", err
+		}
 	}
 	if ok && winner.ID != created.ID {
 		trashed := true
