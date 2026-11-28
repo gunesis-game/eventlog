@@ -224,6 +224,50 @@ func TestCreateReconciliationBounded(t *testing.T) {
 }
 
 // WS-06, D-077
+func TestRacingFolderCreatesKeepOneFolder(t *testing.T) {
+	f := newFixture(t, googletest.Options{Latency: 5 * time.Millisecond})
+	_, editorBackend, _ := f.sharedLog()
+	ownerBackend := f.mustOpen(owner)
+	clients := map[string]*filesystem.Client{owner: serve(t, ownerBackend), editor: serve(t, editorBackend)}
+	var wg sync.WaitGroup
+	for _, c := range clients {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if err := c.MakeDirectory("devices"); err != nil {
+				t.Errorf("make devices folder: %v", err)
+			}
+		}()
+	}
+	wg.Wait()
+
+	results := make(chan error, len(clients))
+	for _, c := range clients {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			results <- c.CreateExclusive("devices/probe")
+		}()
+	}
+	wg.Wait()
+	close(results)
+	created, exists := 0, 0
+	for err := range results {
+		switch {
+		case err == nil:
+			created++
+		case errors.Is(err, fs.ErrExist):
+			exists++
+		default:
+			t.Fatalf("create probe: %v", err)
+		}
+	}
+	if created != 1 || exists != 1 {
+		t.Fatalf("create results = %d success, %d already exists; both clients must resolve one shared devices folder", created, exists)
+	}
+}
+
+// WS-06, D-077
 func TestRacingCreatesKeepOneFile(t *testing.T) {
 	f := newFixture(t, googletest.Options{Latency: 15 * time.Millisecond})
 	_, editorBackend, _ := f.sharedLog()

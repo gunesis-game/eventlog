@@ -243,6 +243,13 @@ func (b *Backend) MakeDirectory(p string) error {
 		if err != nil {
 			return err
 		}
+		if !ok || winner.ID == created.ID {
+			time.Sleep(createReconciliationDelay)
+			winner, ok, err = b.childLocked(parentPath, name)
+			if err != nil {
+				return err
+			}
+		}
 		if !ok {
 			winner = created
 		}
