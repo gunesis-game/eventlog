@@ -28,7 +28,7 @@ func TestLayoutDerivesDepthAndCyclesFromEdges(t *testing.T) {
 	beta := layout.positions["beta"]
 	terminal := layout.positions["terminal"]
 	isolated := layout.positions["isolated"]
-	if source.x >= alpha.x || alpha.x != beta.x || beta.x >= terminal.x {
+	if source.x >= alpha.x || alpha.x != beta.x || alpha.y == beta.y || beta.x >= terminal.x {
 		t.Fatalf("derived horizontal positions do not follow the graph: source=%v alpha=%v beta=%v terminal=%v", source, alpha, beta, terminal)
 	}
 	if !layout.cyclic["alpha"] || !layout.cyclic["beta"] || layout.cyclic["source"] || layout.cyclic["terminal"] {
