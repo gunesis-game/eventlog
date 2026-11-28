@@ -13,8 +13,8 @@ type graphPoint struct {
 }
 
 type graphLayout struct {
-	positions map[string]graphPoint
-	cyclic    map[string]bool
+	positions  map[string]graphPoint
+	cyclic     map[string]bool
 	width      int
 	height     int
 	gapX       int
