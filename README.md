@@ -74,7 +74,7 @@ This section is the complete list of what applies to a change. It covers decidin
 
 Tests, acceptance scenarios, benchmarks, and specifications grow with the code. Update them in the same commit as the code change:
 
-1. **Acceptance:** add or update scenarios in [acceptance.md](docs/project/acceptance.md) for the new or changed behavior, in the layer it belongs to, and name the tests that cover each one. When a planned feature is built, add its tests to the scenarios that already exist for it.
+1. **Acceptance:** add or update scenarios in [acceptance.md](docs/project/acceptance.md) for the new or changed behavior, in the layer it belongs to, and list the tests that cover each one in its Tests column; `bash scripts/check-test-ids.sh` fails when the column and the tests' ID lines differ. When a planned feature is built, add its tests to the scenarios that already exist for it.
 2. **Tests:** write the tests and update the suite locations in [testing-strategy.md](docs/project/testing-strategy.md).
 3. **Benchmarks:** if the change adds or alters a performance-relevant path (storage, recovery, transactions, Readers, delivery, preparation, or web storage), add or update its workloads in [benchmarks.md](docs/project/benchmarks.md) with a `B-` ID.
    - Add a smoke benchmark for it, or update the existing one, and list it in the [smoke suite](docs/project/benchmarks.md#smoke-suite) table.

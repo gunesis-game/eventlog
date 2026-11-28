@@ -22,6 +22,7 @@ Component responsibilities are defined in [architecture.md](architecture.md). Th
 | Public API and integration | Library consumers | API-01–API-13 | Consumer-defined Event/Channel end-to-end tests | Public API compatibility is an explicit acceptance concern |
 | Multi-device and refused writes | Storage, Reader, transaction processor | MD-01–MD-17, WP-01–WP-04 | Causal delivery, conflicts, convergence, other devices' logs, read-only storage | Several devices share one local directory |
 | Web storage | Consumers using `Web` storage | WS-01–WS-20 | Drive backend and change notifications against the Google services emulator | Partly built: the service clients, the emulator, and the change board source exist |
+| Repository checks | Contributors and CI | RC-01–RC-03 | The comment check against fixture repositories | Repository tooling, not product behavior; the test-ID check is exercised on every CI run against the real repository |
 
 ## Test suites and tiers
 
@@ -52,8 +53,8 @@ Package dependencies point one way (see [architecture.md](architecture.md#packag
 This section is the project format that the Testing Standard's [traceability rule](../standards/testing.md#traceability) requires.
 
 - **Format.** The comment directly above each `func TestXxx(t *testing.T)` is one line holding only a comma-separated list of IDs: `// MD-07, R-02`. What the test verifies is said by the scenarios it names and, for detail specific to the test, by its section in the [code notes](../code/) ([coding standard](../standards/coding.md#comments)). Benchmarks use the same form with their `B-` workload IDs from [benchmarks.md](benchmarks.md). At least one ID must be an acceptance ID that exists in [acceptance.md](acceptance.md) (requirements.md has no IDs of its own, so the acceptance ID stands for the requirement). `API-03/04/06` is shorthand for `API-03, API-04, API-06`. Decision IDs (`D-050`) may follow but do not satisfy the rule.
-- **Both directions.** The test names the ID in its comment, and acceptance.md names the test in the scenario's row. Neither replaces the other.
-- **Check.** `bash scripts/check-test-ids.sh` enforces the format against acceptance.md and is a blocking CI step ([commands.md](commands.md#ci)). `--list` prints every test that does not comply.
+- **Both directions.** The test names the ID in its comment, and every acceptance table has a Tests column listing, for each scenario, exactly the tests that name it (`—` when none does yet). Update both in the same commit; the check fails when they differ, so neither can drift from the other. `bash scripts/check-test-ids.sh --pairs` prints every scenario and test pair from the ID lines.
+- **Check.** `bash scripts/check-test-ids.sh` enforces the format against acceptance.md, and that each scenario's Tests column matches the tests that name it, and is a blocking CI step ([commands.md](commands.md#ci)). `--list` prints every test that does not comply.
 - **Backlog.** [test-traceability-backlog.md](test-traceability-backlog.md) held the tests written before the rule that did not yet comply; it has been empty since 2026-11-28, when every test was traced. The check fails if the backlog grows or keeps an entry that no longer applies, so it can only shrink.
 
 ## Comment check
@@ -74,6 +75,7 @@ This section is the project format that the Testing Standard's [traceability rul
 | Public API and integration (API-*) | `example_test.go` (external consumer compile check), `process_test.go`, `runtime_test.go` |
 | Multi-device and refused writes (MD-*, WP-*) | `multidevice_test.go`, `permission_test.go`, `internal/causal/hlc_test.go`, `internal/storage/{causal,delivered,layout,otherdevices,permission}_test.go` |
 | Web storage (WS-*): service clients, emulator, and change board source | `internal/changeboard/source_test.go` (WS-15, WS-16, through the file-system server and client), `internal/googleauth/googleauth_test.go`, `internal/drive/drive_test.go`, `internal/firebase/firebase_test.go`, `internal/googletest/*_test.go` |
+| Repository checks (RC-*) | `scripts/checkcomments/checkcomments_test.go` |
 | Benchmarks (smoke set) | `internal/filesystem/client_bench_test.go`, `internal/changeboard/source_bench_test.go`, `internal/record/record_bench_test.go`, `internal/storage/store_bench_test.go`, `benchmark_test.go`, `publicapi_bench_test.go` |
 
 Test-only controls (closing an in-process runtime, delivery fault injection, lowered storage and batch thresholds, a failing store wrapper injected through the runtime's storage interface) are unexported and are not part of the public API. All tests, including subprocess children, change live instances only through transactions and run clean under the race detector.

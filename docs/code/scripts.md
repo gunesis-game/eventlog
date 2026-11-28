@@ -10,13 +10,16 @@ A test complies when the comment directly above its `func TestXxx(t *testing.T)`
 
 Tests that do not comply must be listed in [test-traceability-backlog.md](../project/test-traceability-backlog.md). The check fails when a non-compliant test is missing from the backlog, or when the backlog lists a test that now complies or no longer exists, so the backlog only shrinks.
 
-Usage: `scripts/check-test-ids.sh` checks and exits 1 on failure; `scripts/check-test-ids.sh --list` prints every non-compliant test.
+It also checks the other direction: every acceptance table has a fourth column, Tests, and for each scenario the backticked test names there must be exactly the tests whose ID line names that scenario. It reports scenarios without four columns, tests that name a scenario whose column does not list them, and listed tests that do not name the scenario or do not exist.
+
+Usage: `scripts/check-test-ids.sh` checks and exits 1 on failure; `--list` prints every non-compliant test; `--pairs` prints every `scenario test` pair taken from the ID lines, which is what the Tests columns must hold.
 
 Steps:
 
 - Acceptance IDs are the first column of the acceptance tables.
-- For every test file, it prints `path TestName` for every test whose comment does not comply.
+- For every test file, tracked or new, it records `path TestName` for every test whose comment does not comply, and a `scenario TestName` pair for every acceptance ID a complying test names, expanding the `/` shorthand.
 - Backlog rows have the form ``| `path` | `TestName` | classification |``.
+- Tests columns are the fourth cell of each scenario row; the names are the backticked words in it, and `—` stands for none.
 
 ## checkcomments
 
@@ -27,6 +30,22 @@ Steps:
 - in a `_test.go` file, the one-line doc comment of a `Test`, `Benchmark`, `Fuzz`, or `Example` function holding only IDs that exist in acceptance.md, decisions.md, or benchmarks.md.
 
 It also checks the full-line comments of the shell and Python scripts under `scripts/`: apart from the first line's `#!` interpreter line, each must be a reference line `# docs/<path>.md#<anchor>`. Python docstrings count as comments.
+
+## checkcomments_test.go
+
+The tests build a small repository in a temporary directory: acceptance, decision, and benchmark tables with known IDs, and a code-notes document whose headings cover a plain file heading, a repeated heading (anchors `twice` and `twice-1`), a heading-like line inside a code fence (not a heading), and a heading with backticks and a dash. Each case writes one Go file or script and runs `checkFile` or `checkScript` on it directly, so no `git` listing is involved.
+
+### `TestAllowedCommentsPass`
+
+A build constraint, an embed directive, a reference with and without an anchor, the anchors of repeated and punctuated headings, ID lines on a test, a benchmark, and an example (with a decision range), and a `//` inside a string literal all pass; so do a shell and a Python script holding only their `#!` line, a reference, and a `#` inside a string.
+
+### `TestOtherCommentsFail`
+
+Every other kind of comment is reported: doc and package comments, comments inside a function, trailing and block comments, a reference followed by text, ID lines on a helper, a method, or in a non-test file, an ID line with a description, a two-line test comment, commented-out code, and an empty comment; in scripts, full-line and indented comments, a comment before the `#!` line, and a Python docstring.
+
+### `TestBrokenReferencesAndUnknownIDsFail`
+
+References to a missing document, a missing heading, a third repeat of a heading that exists twice, and a heading-like line inside a code fence are reported as missing targets; ID lines naming an unknown acceptance ID (also inside the `/` shorthand), an unknown decision in a range, an unknown benchmark, or a malformed ID are reported; a script reference to a missing heading is reported.
 
 ## go-test-verbose.sh
 

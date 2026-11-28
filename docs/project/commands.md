@@ -18,7 +18,7 @@
 | `go build ./...` | Build all packages |
 | `gofmt -l .` | List files needing formatting; must print nothing (CI checks on Linux). On a Windows checkout with `core.autocrlf=true` it lists every file because of CRLF line endings; check committed content instead, for example `git ls-files '*.go' \| while read f; do git cat-file -p HEAD:$f \| gofmt -l \| sed "s#<standard input>#$f#"; done` |
 | `go run ./scripts/checkcomments` | Comment rule: fails on any comment in a Go file or script that is not a reference to markdown documentation, a `//go:` directive, or a test or benchmark ID line ([coding standard](../standards/coding.md#comments)). CI checks on Linux |
-| `bash scripts/check-test-ids.sh` | Test traceability: fails if a test names no acceptance ID and is not on the [backlog](test-traceability-backlog.md), or if the backlog lists a test that no longer needs to be there; `--list` prints every non-compliant test ([testing-strategy.md](testing-strategy.md#test-traceability)). CI checks on Linux |
+| `bash scripts/check-test-ids.sh` | Test traceability: fails if a test names no acceptance ID and is not on the [backlog](test-traceability-backlog.md), if the backlog lists a test that no longer needs to be there, or if a scenario's Tests column in acceptance.md differs from the tests that name it; `--list` prints every non-compliant test, `--pairs` every scenario and test pair ([testing-strategy.md](testing-strategy.md#test-traceability)). CI checks on Linux |
 | `go test -run '^$' -bench . -benchtime=3x ./...` | Run the benchmark smoke set ([benchmarks.md](benchmarks.md#smoke-suite)); not run in CI |
 
 ## CI
