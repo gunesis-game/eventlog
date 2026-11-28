@@ -3,6 +3,7 @@
 package main
 
 import (
+	"html"
 	"strings"
 	"testing"
 )
@@ -29,7 +30,7 @@ func TestDiagramUsesOrthogonalEdges(t *testing.T) {
 		}
 	}
 	for _, pair := range []string{"source>middle", "source>last", "middle>target", "middle>source"} {
-		if !strings.Contains(svg, "data-edge=\""+pair+"\"") {
+		if !strings.Contains(svg, "data-edge=\""+html.EscapeString(pair)+"\"") {
 			t.Errorf("orthogonal rendering omitted dependency %s", pair)
 		}
 	}
