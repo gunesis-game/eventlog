@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/gunesis-game/eventlog/internal/drive"
 	"github.com/gunesis-game/eventlog/internal/filesystem"
@@ -34,6 +35,8 @@ type Backend struct {
 	folders map[string]bool
 	content map[string][]byte
 }
+
+const createReconciliationDelay = 100 * time.Millisecond
 
 var _ filesystem.Backend = (*Backend)(nil)
 
@@ -188,6 +191,13 @@ func (b *Backend) createLocked(p string, data []byte) (string, error) {
 	winner, ok, err := b.childLocked(parentPath, name)
 	if err != nil {
 		return "", err
+	}
+	if !ok || winner.ID == created.ID {
+		time.Sleep(createReconciliationDelay)
+		winner, ok, err = b.childLocked(parentPath, name)
+		if err != nil {
+			return "", err
+		}
 	}
 	if ok && winner.ID != created.ID {
 		trashed := true

@@ -38,7 +38,7 @@ childLocked looks up the untrashed child of a folder by name, the oldest if ther
 
 ### `(*Backend).createLocked`
 
-createLocked creates a file with its content in one upload, then looks the name up again. If an older file with that name exists, another device's create won: this one trashes its own file, adopts the winner's ID, and reports `fs.ErrExist`, so the caller reads the winner instead (D-077). A device not signed in as the owner then offers the new file to the owner (D-069).
+createLocked creates a file with its content in one upload, then looks the name up again. When the lookup sees only the newly created file or no file, it waits 100 ms and performs exactly one additional lookup to allow a concurrent create to become visible. If another file wins by creation time and ID (D-077), this one trashes its own file, adopts the winner's ID, and reports `fs.ErrExist`, so the caller reads the winner instead. This reconciliation is bounded to one additional Drive list call per create. A device not signed in as the owner then offers the new file to the owner (D-069).
 
 ### `(*Backend).MakeDirectory`
 
@@ -126,6 +126,10 @@ Every operation of the boundary's file contract through the file-system server o
 
 With two files of one name, reads see the oldest, the listing shows the name once, and an exclusive create of it reports `fs.ErrExist`.
 
+### `TestCreateReconciliationBounded`
+
+A single file creation makes exactly three Drive list calls: the initial existence check, immediate post-create reconciliation, and one bounded recheck. The created content is readable and only one live file remains.
+
 ### `TestRacingCreatesKeepOneFile`
 
 The owner's and the editor's backends replace a new name at the same moment, with call latency so both see it missing: each either wins or gets `fs.ErrExist`, both then read the same content, which a winner wrote, and exactly one untrashed file has the name.
@@ -159,3 +163,7 @@ A Viewer's device opens as storage that refuses writes, reads the writer's log, 
 ### `BenchmarkDriveAppend`
 
 B-WS02: one 128-byte append to a segment on Drive through the file-system server, checking each returned size and the segment's final content, and reporting Google calls and bytes per append. Each append re-uploads the whole segment, so bytes per append grow with the segment.
+
+### `BenchmarkDriveCreateExclusive`
+
+B-WS03: creates a uniquely named empty file exclusively in Drive through the file-system boundary, checks the final listing count, and reports Google calls, list calls, and transferred bytes per create. The bounded reconciliation adds at most one Drive list call per create.

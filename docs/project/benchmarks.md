@@ -185,6 +185,7 @@ Web-storage workloads run against the in-process Google services emulator (`inte
 |---|---|---|
 | B-WS01 | One change board entry reaches another device's file-system client as a change event | Latency, allocations, Google calls and bytes per event |
 | B-WS02 | One 128-byte append to a segment on Drive through the file-system boundary | Latency, allocations, Google calls and bytes per append (each append re-uploads the segment) |
+| B-WS03 | Create one empty file exclusively on Drive through the file-system boundary | Latency, allocations, Google calls, list calls, and bytes per create (includes one bounded recheck) |
 
 ## Benchmark execution strategy
 
@@ -195,7 +196,7 @@ The execution strategy fits the resource limits of free GitHub-hosted runners fo
 
 ### Smoke suite
 
-The smoke suite contains one representative scenario from each of the eight layers, plus five extra workloads. Every smoke benchmark checks the correctness of its workload and fails rather than hangs when a commit or notification does not arrive.
+The smoke suite contains one representative scenario from each of the eight layers, plus six extra workloads. Every smoke benchmark checks the correctness of its workload and fails rather than hangs when a commit or notification does not arrive.
 
 | Layer | Scenario | Benchmark |
 |---|---|---|
@@ -212,6 +213,7 @@ The smoke suite contains one representative scenario from each of the eight laye
 | Extra | B-T03 / B-M06 Recover 1,000 and 10,000 committed transactions | `BenchmarkRecoverHistory` (`internal/storage`) |
 | Extra | B-WS01 Change board entry to file-system change event | `BenchmarkBoardChangeEvent` (`internal/changeboard`) |
 | Extra | B-WS02 Append to a segment on Drive | `BenchmarkDriveAppend` (`internal/drivebackend`) |
+| Extra | B-WS03 Exclusive file creation on Drive | `BenchmarkDriveCreateExclusive` (`internal/drivebackend`) |
 
 B-T01 measures commits without a per-commit sync; the store's periodic sync is the durability boundary, so durable commit latency is not measured yet. `BenchmarkPublicAppendAndReceive` calls the one-time `Config` once per process and leaves its storage directory in the system temporary directory, because the process-lifetime runtime holds it until exit.
 Constraints for the smoke suite:

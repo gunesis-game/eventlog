@@ -4,6 +4,7 @@ package drivebackend_test
 
 import (
 	"bytes"
+	"fmt"
 	"testing"
 
 	"github.com/gunesis-game/eventlog/internal/googletest"
@@ -50,5 +51,43 @@ func BenchmarkDriveAppend(b *testing.B) {
 	if n > 0 {
 		b.ReportMetric(float64(calls)/float64(n), "google-calls/op")
 		b.ReportMetric(float64(transferred)/float64(n), "google-bytes/op")
+	}
+}
+
+
+// B-WS03
+func BenchmarkDriveCreateExclusive(b *testing.B) {
+	f := newFixture(b, googletest.Options{})
+	c := serve(b, f.mustOpen(owner))
+	if err := c.MakeDirectory("devices/d1"); err != nil {
+		b.Fatal(err)
+	}
+	f.emulator.ResetStats()
+	b.ReportAllocs()
+	n := 0
+	for b.Loop() {
+		n++
+		if err := c.CreateExclusive(fmt.Sprintf("devices/d1/%08d", n)); err != nil {
+			b.Fatal(err)
+		}
+	}
+	var calls, listCalls, transferred int64
+	for _, account := range f.emulator.Stats() {
+		for method, call := range account {
+			calls += int64(call.Requests)
+			transferred += call.RequestBytes + call.ResponseBytes
+			if method == "drive.files.list" {
+				listCalls += int64(call.Requests)
+			}
+		}
+	}
+	if n > 0 {
+		b.ReportMetric(float64(calls)/float64(n), "google-calls/op")
+		b.ReportMetric(float64(listCalls)/float64(n), "google-list-calls/op")
+		b.ReportMetric(float64(transferred)/float64(n), "google-bytes/op")
+	}
+	entries, err := c.List("devices/d1")
+	if err != nil || len(entries) != n {
+		b.Fatalf("created %d files, list has %d, %v", n, len(entries), err)
 	}
 }

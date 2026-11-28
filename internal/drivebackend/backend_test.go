@@ -201,6 +201,29 @@ func TestDuplicateNamesOldestWins(t *testing.T) {
 }
 
 // WS-06, D-077
+func TestCreateReconciliationBounded(t *testing.T) {
+	f := newFixture(t, googletest.Options{})
+	backend := f.mustOpen(owner)
+	c := serve(t, backend)
+	f.emulator.ResetStats()
+	data := []byte("identity")
+	if err := c.Replace("identity.json", data); err != nil {
+		t.Fatal(err)
+	}
+	calls := f.emulator.Stats()[owner]["drive.files.list"].Requests
+	if calls != 3 {
+		t.Fatalf("create made %d list calls, want 3 (precheck, initial reconciliation, one bounded recheck)", calls)
+	}
+	got, err := c.Read("identity.json", 0, -1)
+	if err != nil || !slices.Equal(got, data) {
+		t.Fatalf("read created identity = %q, %v; want %q", got, err, data)
+	}
+	if files := f.find(owner, "identity.json", backend.RootID()); len(slices.DeleteFunc(files, func(file drive.File) bool { return file.Trashed })) != 1 {
+		t.Fatalf("got %d live identity files, want 1", len(files))
+	}
+}
+
+// WS-06, D-077
 func TestRacingCreatesKeepOneFile(t *testing.T) {
 	f := newFixture(t, googletest.Options{Latency: 15 * time.Millisecond})
 	_, editorBackend, _ := f.sharedLog()
