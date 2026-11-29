@@ -67,8 +67,8 @@ type Storage interface {
 }
 
 type Web struct {
-	SettingsFile         string
-	DeviceStateDirectory string
+	SettingsFile		string
+	DeviceStateDirectory	string
 }
 
 var (
