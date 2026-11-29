@@ -1,80 +1,576 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="auto" viewBox="0 0 1698 690">
-<title>Package dependency graph generated from source</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#777"/></marker></defs>
-<style>svg{max-width:100%;height:auto}text{font-family:system-ui,sans-serif;fill:#242424}.node{fill:#f3f1ec;stroke:#777;stroke-width:1.2}.node.cyclic{stroke:#c65b48;stroke-width:2.4}.edge{fill:none;stroke:#777;stroke-width:1;opacity:.16;marker-end:url(#arrow);stroke-linejoin:round;transition:opacity .12s,stroke-width .12s}.edge:hover{opacity:.95;stroke-width:2.2}.rank{font-size:11px;fill:#888}.name{font-size:13px;font-weight:600}@media(prefers-color-scheme:dark){text{fill:#eee}.node{fill:#353432;stroke:#aaa}.node.cyclic{stroke:#ff927d}.edge{stroke:#aaa}.rank{fill:#aaa}}</style>
-<text x="20" y="28" font-size="18" font-weight="bold">Package dependency hierarchy</text>
-<text class="rank" x="58" y="48">DEPTH 0</text>
-<text class="rank" x="458" y="48">DEPTH 1</text>
-<text class="rank" x="858" y="48">DEPTH 2</text>
-<text class="rank" x="1258" y="48">DEPTH 3</text>
-<path class="edge" data-edge="eventlog&gt;internal/causal" data-from="eventlog" data-to="internal/causal" data-kinds="call" d="M333 188 V104 H1263 V573"><title>eventlog → internal/causal: call</title></path>
-<path class="edge" data-edge="eventlog&gt;internal/fieldschema" data-from="eventlog" data-to="internal/fieldschema" data-kinds="call" d="M198 188 V84 H998 V328"><title>eventlog → internal/fieldschema: call</title></path>
-<path class="edge" data-edge="eventlog&gt;internal/identity" data-from="eventlog" data-to="internal/identity" data-kinds="call" d="M63 188 V64 H1263 V223"><title>eventlog → internal/identity: call</title></path>
-<path class="edge" data-edge="eventlog&gt;internal/record" data-from="eventlog" data-to="internal/record" data-kinds="import" d="M265 188 V94 H998 V468"><title>eventlog → internal/record: import</title></path>
-<path class="edge" data-edge="eventlog&gt;internal/storage" data-from="eventlog" data-to="internal/storage" data-kinds="call,interface" d="M338 209 H368 V349 H458"><title>eventlog → internal/storage: call, interface</title></path>
-<path class="edge" data-edge="eventlog&gt;outside" data-from="eventlog" data-to="outside" data-kinds="callback,interface" d="M130 188 V74 H1263 V293"><title>eventlog → outside: callback, interface</title></path>
-<path class="edge" data-edge="internal/changeboard&gt;internal/filesystem" data-from="internal/changeboard" data-to="internal/filesystem" data-kinds="call" d="M333 258 V124 H863 V398"><title>internal/changeboard → internal/filesystem: call</title></path>
-<path class="edge" data-edge="internal/changeboard&gt;internal/firebase" data-from="internal/changeboard" data-to="internal/firebase" data-kinds="call" d="M338 279 H398 V419 H458"><title>internal/changeboard → internal/firebase: call</title></path>
-<path class="edge" data-edge="internal/changeboard&gt;outside" data-from="internal/changeboard" data-to="outside" data-kinds="callback" d="M63 258 V114 H1398 V293"><title>internal/changeboard → outside: callback</title></path>
-<path class="edge" data-edge="internal/drive&gt;network" data-from="internal/drive" data-to="network" data-kinds="network" d="M733 468 V224 H1443 V433"><title>internal/drive → network: network</title></path>
-<path class="edge" data-edge="internal/drive&gt;outside" data-from="internal/drive" data-to="outside" data-kinds="callback" d="M463 468 V204 H1533 V293"><title>internal/drive → outside: callback</title></path>
-<path class="edge" data-edge="internal/drivebackend&gt;disk" data-from="internal/drivebackend" data-to="disk" data-kinds="disk" d="M63 328 V144 H1263 V363"><title>internal/drivebackend → disk: disk</title></path>
-<path class="edge" data-edge="internal/drivebackend&gt;internal/drive" data-from="internal/drivebackend" data-to="internal/drive" data-kinds="call" d="M338 349 H428 V489 H458"><title>internal/drivebackend → internal/drive: call</title></path>
-<path class="edge" data-edge="internal/drivebackend&gt;internal/filesystem" data-from="internal/drivebackend" data-to="internal/filesystem" data-kinds="import" d="M333 328 V154 H1133 V398"><title>internal/drivebackend → internal/filesystem: import</title></path>
-<path class="edge" data-edge="internal/fieldschema&gt;internal/identity" data-from="internal/fieldschema" data-to="internal/identity" data-kinds="call" d="M1138 333 H1153 V244 H1258"><title>internal/fieldschema → internal/identity: call</title></path>
-<path class="edge" data-edge="internal/fieldschema&gt;outside" data-from="internal/fieldschema" data-to="outside" data-kinds="callback" d="M1138 365 H1168 V298 H1258"><title>internal/fieldschema → outside: callback</title></path>
-<path class="edge" data-edge="internal/filesystem&gt;disk" data-from="internal/filesystem" data-to="disk" data-kinds="disk" d="M1138 419 H1198 V384 H1258"><title>internal/filesystem → disk: disk</title></path>
-<path class="edge" data-edge="internal/filesystem&gt;network" data-from="internal/filesystem" data-to="network" data-kinds="network" d="M1138 435 H1213 V454 H1258"><title>internal/filesystem → network: network</title></path>
-<path class="edge" data-edge="internal/filesystem&gt;outside" data-from="internal/filesystem" data-to="outside" data-kinds="interface" d="M1138 403 H1183 V330 H1258"><title>internal/filesystem → outside: interface</title></path>
-<path class="edge" data-edge="internal/firebase&gt;network" data-from="internal/firebase" data-to="network" data-kinds="network" d="M598 398 V184 H1263 V433"><title>internal/firebase → network: network</title></path>
-<path class="edge" data-edge="internal/googleauth&gt;disk" data-from="internal/googleauth" data-to="disk" data-kinds="disk" d="M63 398 V174 H1330 V363"><title>internal/googleauth → disk: disk</title></path>
-<path class="edge" data-edge="internal/googleauth&gt;network" data-from="internal/googleauth" data-to="network" data-kinds="network" d="M333 398 V194 H1353 V433"><title>internal/googleauth → network: network</title></path>
-<path class="edge" data-edge="internal/googletest&gt;disk" data-from="internal/googletest" data-to="disk" data-kinds="disk" d="M63 468 V214 H1398 V363"><title>internal/googletest → disk: disk</title></path>
-<path class="edge" data-edge="internal/googletest&gt;network" data-from="internal/googletest" data-to="network" data-kinds="network" d="M333 468 V234 H1533 V433"><title>internal/googletest → network: network</title></path>
-<path class="edge" data-edge="internal/record&gt;github.com/santhosh-tekuri/jsonschema/v6" data-from="internal/record" data-to="github.com/santhosh-tekuri/jsonschema/v6" data-kinds="call" d="M1138 473 H1228 V524 H1258"><title>internal/record → github.com/santhosh-tekuri/jsonschema/v6: call</title></path>
-<path class="edge" data-edge="internal/record&gt;internal/causal" data-from="internal/record" data-to="internal/causal" data-kinds="import" d="M1138 505 H1243 V594 H1258"><title>internal/record → internal/causal: import</title></path>
-<path class="edge" data-edge="internal/storage&gt;internal/causal" data-from="internal/storage" data-to="internal/causal" data-kinds="call" d="M733 328 V164 H1533 V573"><title>internal/storage → internal/causal: call</title></path>
-<path class="edge" data-edge="internal/storage&gt;internal/fieldschema" data-from="internal/storage" data-to="internal/fieldschema" data-kinds="call" d="M738 333 H768 V349 H858"><title>internal/storage → internal/fieldschema: call</title></path>
-<path class="edge" data-edge="internal/storage&gt;internal/filesystem" data-from="internal/storage" data-to="internal/filesystem" data-kinds="call" d="M738 349 H798 V419 H858"><title>internal/storage → internal/filesystem: call</title></path>
-<path class="edge" data-edge="internal/storage&gt;internal/identity" data-from="internal/storage" data-to="internal/identity" data-kinds="call" d="M463 328 V134 H1533 V223"><title>internal/storage → internal/identity: call</title></path>
-<path class="edge" data-edge="internal/storage&gt;internal/record" data-from="internal/storage" data-to="internal/record" data-kinds="call" d="M738 365 H828 V489 H858"><title>internal/storage → internal/record: call</title></path>
-<path class="edge" data-edge="scripts/checkcomments&gt;disk" data-from="scripts/checkcomments" data-to="disk" data-kinds="disk,program" d="M198 538 V244 H1465 V363"><title>scripts/checkcomments → disk: disk, program</title></path>
-<path class="edge" data-edge="scripts/packagegraph&gt;disk" data-from="scripts/packagegraph" data-to="disk" data-kinds="disk,program" d="M198 608 V254 H1533 V363"><title>scripts/packagegraph → disk: disk, program</title></path>
-<rect class="node" data-package="disk" x="1258" y="363" width="280" height="42" rx="7"><title>disk</title></rect>
-<text class="name" x="1270" y="389">disk</text>
-<rect class="node" data-package="eventlog" x="58" y="188" width="280" height="42" rx="7"><title>eventlog</title></rect>
-<text class="name" x="70" y="214">eventlog</text>
-<rect class="node" data-package="github.com/santhosh-tekuri/jsonschema/v6" x="1258" y="503" width="280" height="42" rx="7"><title>github.com/santhosh-tekuri/jsonschema/v6</title></rect>
-<text class="name" x="1270" y="529">github.com/santhosh-tekuri/jsonschema/v6</text>
-<rect class="node" data-package="internal/causal" x="1258" y="573" width="280" height="42" rx="7"><title>internal/causal</title></rect>
-<text class="name" x="1270" y="599">internal/causal</text>
-<rect class="node" data-package="internal/changeboard" x="58" y="258" width="280" height="42" rx="7"><title>internal/changeboard</title></rect>
-<text class="name" x="70" y="284">internal/changeboard</text>
-<rect class="node" data-package="internal/drive" x="458" y="468" width="280" height="42" rx="7"><title>internal/drive</title></rect>
-<text class="name" x="470" y="494">internal/drive</text>
-<rect class="node" data-package="internal/drivebackend" x="58" y="328" width="280" height="42" rx="7"><title>internal/drivebackend</title></rect>
-<text class="name" x="70" y="354">internal/drivebackend</text>
-<rect class="node" data-package="internal/fieldschema" x="858" y="328" width="280" height="42" rx="7"><title>internal/fieldschema</title></rect>
-<text class="name" x="870" y="354">internal/fieldschema</text>
-<rect class="node" data-package="internal/filesystem" x="858" y="398" width="280" height="42" rx="7"><title>internal/filesystem</title></rect>
-<text class="name" x="870" y="424">internal/filesystem</text>
-<rect class="node" data-package="internal/firebase" x="458" y="398" width="280" height="42" rx="7"><title>internal/firebase</title></rect>
-<text class="name" x="470" y="424">internal/firebase</text>
-<rect class="node" data-package="internal/googleauth" x="58" y="398" width="280" height="42" rx="7"><title>internal/googleauth</title></rect>
-<text class="name" x="70" y="424">internal/googleauth</text>
-<rect class="node" data-package="internal/googletest" x="58" y="468" width="280" height="42" rx="7"><title>internal/googletest</title></rect>
-<text class="name" x="70" y="494">internal/googletest</text>
-<rect class="node" data-package="internal/identity" x="1258" y="223" width="280" height="42" rx="7"><title>internal/identity</title></rect>
-<text class="name" x="1270" y="249">internal/identity</text>
-<rect class="node" data-package="internal/record" x="858" y="468" width="280" height="42" rx="7"><title>internal/record</title></rect>
-<text class="name" x="870" y="494">internal/record</text>
-<rect class="node" data-package="internal/storage" x="458" y="328" width="280" height="42" rx="7"><title>internal/storage</title></rect>
-<text class="name" x="470" y="354">internal/storage</text>
-<rect class="node" data-package="network" x="1258" y="433" width="280" height="42" rx="7"><title>network</title></rect>
-<text class="name" x="1270" y="459">network</text>
-<rect class="node" data-package="outside" x="1258" y="293" width="280" height="42" rx="7"><title>outside</title></rect>
-<text class="name" x="1270" y="319">outside</text>
-<rect class="node" data-package="scripts/checkcomments" x="58" y="538" width="280" height="42" rx="7"><title>scripts/checkcomments</title></rect>
-<text class="name" x="70" y="564">scripts/checkcomments</text>
-<rect class="node" data-package="scripts/packagegraph" x="58" y="608" width="280" height="42" rx="7"><title>scripts/packagegraph</title></rect>
-<text class="name" x="70" y="634">scripts/packagegraph</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="auto" viewBox="0 0 998 720">
+<title>Package dependency matrix generated from source</title>
+<style>svg{max-width:100%;height:auto}text{font-family:system-ui,sans-serif;fill:#242424}.title{font-size:18px;font-weight:700}.subtitle{font-size:12px;fill:#666}.axis{font-size:11px;fill:#444}.column{font-size:10px;fill:#666}.depth{font-size:10px;fill:#888}.row-label{font-size:12px;font-weight:600}.row-marker{fill:#777}.grid{fill:#f6f6f4;stroke:#e1e1de;stroke-width:.7}.cell{cursor:help}.cell-bg{fill:#fff;stroke:#d2d2ce;stroke-width:.8}.kind-call{fill:#4779a8}.kind-import{fill:#8795a5}.kind-interface{fill:#8a68a8}.kind-callback{fill:#b17a3d}.kind-disk{fill:#4c9272}.kind-network{fill:#398f9c}.kind-program{fill:#b45d55}.kind-other{fill:#777}.separator{stroke:#999;stroke-width:1.2;stroke-dasharray:3 3}.legend-text{font-size:10px;fill:#555}.cell:hover .cell-bg{stroke:#222;stroke-width:1.8}.cell:hover{filter:brightness(.92)}@media(prefers-color-scheme:dark){text{fill:#eee}.subtitle,.axis,.column,.depth,.legend-text{fill:#bbb}.grid{fill:#292929;stroke:#444}.cell-bg{fill:#383838;stroke:#666}.separator{stroke:#aaa}.cell:hover .cell-bg{stroke:#fff}}</style>
+<text class="title" x="20" y="28">Package dependencies</text>
+<text class="subtitle" x="20" y="48">Rows depend on columns. Each filled cell is a direct dependency; hover for its exact relationship.</text>
+<rect class="kind-call" x="20" y="66" width="10" height="10" rx="2"/><text class="legend-text" x="34" y="75">call</text>
+<rect class="kind-import" x="72" y="66" width="10" height="10" rx="2"/><text class="legend-text" x="86" y="75">import</text>
+<rect class="kind-interface" x="138" y="66" width="10" height="10" rx="2"/><text class="legend-text" x="152" y="75">interface</text>
+<rect class="kind-callback" x="225" y="66" width="10" height="10" rx="2"/><text class="legend-text" x="239" y="75">callback</text>
+<rect class="kind-disk" x="305" y="66" width="10" height="10" rx="2"/><text class="legend-text" x="319" y="75">disk</text>
+<rect class="kind-network" x="357" y="66" width="10" height="10" rx="2"/><text class="legend-text" x="371" y="75">network</text>
+<rect class="kind-program" x="430" y="66" width="10" height="10" rx="2"/><text class="legend-text" x="444" y="75">program</text>
+<text class="axis" x="290" y="220">DEPENDS ON →</text>
+<text class="axis" x="20" y="215">PACKAGE ↓</text>
+<text class="depth" x="292" y="105">D0</text>
+<text class="column" transform="translate(308 222) rotate(-55)" text-anchor="start"><title>eventlog</title>eventlog</text>
+<rect class="row-marker" data-package="eventlog" x="283" y="239" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="246" text-anchor="end">eventlog</text>
+<text class="column" transform="translate(344 222) rotate(-55)" text-anchor="start"><title>internal/changeboard</title>changeboard</text>
+<rect class="row-marker" data-package="internal/changeboard" x="283" y="263" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="270" text-anchor="end">internal/changeboard</text>
+<text class="column" transform="translate(380 222) rotate(-55)" text-anchor="start"><title>internal/drivebackend</title>drivebackend</text>
+<rect class="row-marker" data-package="internal/drivebackend" x="283" y="287" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="294" text-anchor="end">internal/drivebackend</text>
+<text class="column" transform="translate(416 222) rotate(-55)" text-anchor="start"><title>internal/googleauth</title>googleauth</text>
+<rect class="row-marker" data-package="internal/googleauth" x="283" y="311" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="318" text-anchor="end">internal/googleauth</text>
+<text class="column" transform="translate(452 222) rotate(-55)" text-anchor="start"><title>internal/googletest</title>googletest</text>
+<rect class="row-marker" data-package="internal/googletest" x="283" y="335" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="342" text-anchor="end">internal/googletest</text>
+<text class="column" transform="translate(488 222) rotate(-55)" text-anchor="start"><title>scripts/checkcomments</title>checkcomments</text>
+<rect class="row-marker" data-package="scripts/checkcomments" x="283" y="359" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="366" text-anchor="end">scripts/checkcomments</text>
+<text class="column" transform="translate(524 222) rotate(-55)" text-anchor="start"><title>scripts/packagegraph</title>packagegraph</text>
+<rect class="row-marker" data-package="scripts/packagegraph" x="283" y="383" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="390" text-anchor="end">scripts/packagegraph</text>
+<text class="depth" x="544" y="105">D1</text>
+<path class="separator" d="M542 226 V696 M20 398 H974"/>
+<text class="column" transform="translate(560 222) rotate(-55)" text-anchor="start"><title>internal/storage</title>storage</text>
+<rect class="row-marker" data-package="internal/storage" x="283" y="407" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="414" text-anchor="end">internal/storage</text>
+<text class="column" transform="translate(596 222) rotate(-55)" text-anchor="start"><title>internal/firebase</title>firebase</text>
+<rect class="row-marker" data-package="internal/firebase" x="283" y="431" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="438" text-anchor="end">internal/firebase</text>
+<text class="column" transform="translate(632 222) rotate(-55)" text-anchor="start"><title>internal/drive</title>drive</text>
+<rect class="row-marker" data-package="internal/drive" x="283" y="455" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="462" text-anchor="end">internal/drive</text>
+<text class="depth" x="652" y="105">D2</text>
+<path class="separator" d="M650 226 V696 M20 470 H974"/>
+<text class="column" transform="translate(668 222) rotate(-55)" text-anchor="start"><title>internal/fieldschema</title>fieldschema</text>
+<rect class="row-marker" data-package="internal/fieldschema" x="283" y="479" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="486" text-anchor="end">internal/fieldschema</text>
+<text class="column" transform="translate(704 222) rotate(-55)" text-anchor="start"><title>internal/filesystem</title>filesystem</text>
+<rect class="row-marker" data-package="internal/filesystem" x="283" y="503" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="510" text-anchor="end">internal/filesystem</text>
+<text class="column" transform="translate(740 222) rotate(-55)" text-anchor="start"><title>internal/record</title>record</text>
+<rect class="row-marker" data-package="internal/record" x="283" y="527" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="534" text-anchor="end">internal/record</text>
+<text class="depth" x="760" y="105">D3</text>
+<path class="separator" d="M758 226 V696 M20 542 H974"/>
+<text class="column" transform="translate(776 222) rotate(-55)" text-anchor="start"><title>internal/identity</title>identity</text>
+<rect class="row-marker" data-package="internal/identity" x="283" y="551" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="558" text-anchor="end">internal/identity</text>
+<text class="column" transform="translate(812 222) rotate(-55)" text-anchor="start"><title>outside</title>outside</text>
+<rect class="row-marker" data-package="outside" x="283" y="575" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="582" text-anchor="end">outside</text>
+<text class="column" transform="translate(848 222) rotate(-55)" text-anchor="start"><title>disk</title>disk</text>
+<rect class="row-marker" data-package="disk" x="283" y="599" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="606" text-anchor="end">disk</text>
+<text class="column" transform="translate(884 222) rotate(-55)" text-anchor="start"><title>network</title>network</text>
+<rect class="row-marker" data-package="network" x="283" y="623" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="630" text-anchor="end">network</text>
+<text class="column" transform="translate(920 222) rotate(-55)" text-anchor="start"><title>github.com/santhosh-tekuri/jsonschema/v6</title>v6</text>
+<rect class="row-marker" data-package="github.com/santhosh-tekuri/jsonschema/v6" x="283" y="647" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="654" text-anchor="end">github.com/santhosh-tekuri/jsonschema/v6</text>
+<text class="column" transform="translate(956 222) rotate(-55)" text-anchor="start"><title>internal/causal</title>causal</text>
+<rect class="row-marker" data-package="internal/causal" x="283" y="671" width="5" height="5" rx="1"/>
+<text class="row-label" x="278" y="678" text-anchor="end">internal/causal</text>
+<rect class="grid" x="290" y="230" width="36" height="24"/>
+<rect class="grid" x="326" y="230" width="36" height="24"/>
+<rect class="grid" x="362" y="230" width="36" height="24"/>
+<rect class="grid" x="398" y="230" width="36" height="24"/>
+<rect class="grid" x="434" y="230" width="36" height="24"/>
+<rect class="grid" x="470" y="230" width="36" height="24"/>
+<rect class="grid" x="506" y="230" width="36" height="24"/>
+<rect class="grid" x="542" y="230" width="36" height="24"/>
+<g class="cell" data-edge="eventlog&gt;internal/storage" data-from="eventlog" data-to="internal/storage" data-kinds="call,interface"><title>eventlog → internal/storage: call, interface</title>
+<rect class="cell-bg" x="544" y="232" width="32" height="20" rx="3"/>
+<rect class="kind-call" x="546.00" y="234" width="14.00" height="16" rx="1"/>
+<rect class="kind-interface" x="560.00" y="234" width="14.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="578" y="230" width="36" height="24"/>
+<rect class="grid" x="614" y="230" width="36" height="24"/>
+<rect class="grid" x="650" y="230" width="36" height="24"/>
+<g class="cell" data-edge="eventlog&gt;internal/fieldschema" data-from="eventlog" data-to="internal/fieldschema" data-kinds="call"><title>eventlog → internal/fieldschema: call</title>
+<rect class="cell-bg" x="652" y="232" width="32" height="20" rx="3"/>
+<rect class="kind-call" x="654.00" y="234" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="686" y="230" width="36" height="24"/>
+<rect class="grid" x="722" y="230" width="36" height="24"/>
+<g class="cell" data-edge="eventlog&gt;internal/record" data-from="eventlog" data-to="internal/record" data-kinds="import"><title>eventlog → internal/record: import</title>
+<rect class="cell-bg" x="724" y="232" width="32" height="20" rx="3"/>
+<rect class="kind-import" x="726.00" y="234" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="758" y="230" width="36" height="24"/>
+<g class="cell" data-edge="eventlog&gt;internal/identity" data-from="eventlog" data-to="internal/identity" data-kinds="call"><title>eventlog → internal/identity: call</title>
+<rect class="cell-bg" x="760" y="232" width="32" height="20" rx="3"/>
+<rect class="kind-call" x="762.00" y="234" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="794" y="230" width="36" height="24"/>
+<g class="cell" data-edge="eventlog&gt;outside" data-from="eventlog" data-to="outside" data-kinds="callback,interface"><title>eventlog → outside: callback, interface</title>
+<rect class="cell-bg" x="796" y="232" width="32" height="20" rx="3"/>
+<rect class="kind-callback" x="798.00" y="234" width="14.00" height="16" rx="1"/>
+<rect class="kind-interface" x="812.00" y="234" width="14.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="830" y="230" width="36" height="24"/>
+<rect class="grid" x="866" y="230" width="36" height="24"/>
+<rect class="grid" x="902" y="230" width="36" height="24"/>
+<rect class="grid" x="938" y="230" width="36" height="24"/>
+<g class="cell" data-edge="eventlog&gt;internal/causal" data-from="eventlog" data-to="internal/causal" data-kinds="call"><title>eventlog → internal/causal: call</title>
+<rect class="cell-bg" x="940" y="232" width="32" height="20" rx="3"/>
+<rect class="kind-call" x="942.00" y="234" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="290" y="254" width="36" height="24"/>
+<rect class="grid" x="326" y="254" width="36" height="24"/>
+<rect class="grid" x="362" y="254" width="36" height="24"/>
+<rect class="grid" x="398" y="254" width="36" height="24"/>
+<rect class="grid" x="434" y="254" width="36" height="24"/>
+<rect class="grid" x="470" y="254" width="36" height="24"/>
+<rect class="grid" x="506" y="254" width="36" height="24"/>
+<rect class="grid" x="542" y="254" width="36" height="24"/>
+<rect class="grid" x="578" y="254" width="36" height="24"/>
+<g class="cell" data-edge="internal/changeboard&gt;internal/firebase" data-from="internal/changeboard" data-to="internal/firebase" data-kinds="call"><title>internal/changeboard → internal/firebase: call</title>
+<rect class="cell-bg" x="580" y="256" width="32" height="20" rx="3"/>
+<rect class="kind-call" x="582.00" y="258" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="614" y="254" width="36" height="24"/>
+<rect class="grid" x="650" y="254" width="36" height="24"/>
+<rect class="grid" x="686" y="254" width="36" height="24"/>
+<g class="cell" data-edge="internal/changeboard&gt;internal/filesystem" data-from="internal/changeboard" data-to="internal/filesystem" data-kinds="call"><title>internal/changeboard → internal/filesystem: call</title>
+<rect class="cell-bg" x="688" y="256" width="32" height="20" rx="3"/>
+<rect class="kind-call" x="690.00" y="258" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="722" y="254" width="36" height="24"/>
+<rect class="grid" x="758" y="254" width="36" height="24"/>
+<rect class="grid" x="794" y="254" width="36" height="24"/>
+<g class="cell" data-edge="internal/changeboard&gt;outside" data-from="internal/changeboard" data-to="outside" data-kinds="callback"><title>internal/changeboard → outside: callback</title>
+<rect class="cell-bg" x="796" y="256" width="32" height="20" rx="3"/>
+<rect class="kind-callback" x="798.00" y="258" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="830" y="254" width="36" height="24"/>
+<rect class="grid" x="866" y="254" width="36" height="24"/>
+<rect class="grid" x="902" y="254" width="36" height="24"/>
+<rect class="grid" x="938" y="254" width="36" height="24"/>
+<rect class="grid" x="290" y="278" width="36" height="24"/>
+<rect class="grid" x="326" y="278" width="36" height="24"/>
+<rect class="grid" x="362" y="278" width="36" height="24"/>
+<rect class="grid" x="398" y="278" width="36" height="24"/>
+<rect class="grid" x="434" y="278" width="36" height="24"/>
+<rect class="grid" x="470" y="278" width="36" height="24"/>
+<rect class="grid" x="506" y="278" width="36" height="24"/>
+<rect class="grid" x="542" y="278" width="36" height="24"/>
+<rect class="grid" x="578" y="278" width="36" height="24"/>
+<rect class="grid" x="614" y="278" width="36" height="24"/>
+<g class="cell" data-edge="internal/drivebackend&gt;internal/drive" data-from="internal/drivebackend" data-to="internal/drive" data-kinds="call"><title>internal/drivebackend → internal/drive: call</title>
+<rect class="cell-bg" x="616" y="280" width="32" height="20" rx="3"/>
+<rect class="kind-call" x="618.00" y="282" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="650" y="278" width="36" height="24"/>
+<rect class="grid" x="686" y="278" width="36" height="24"/>
+<g class="cell" data-edge="internal/drivebackend&gt;internal/filesystem" data-from="internal/drivebackend" data-to="internal/filesystem" data-kinds="import"><title>internal/drivebackend → internal/filesystem: import</title>
+<rect class="cell-bg" x="688" y="280" width="32" height="20" rx="3"/>
+<rect class="kind-import" x="690.00" y="282" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="722" y="278" width="36" height="24"/>
+<rect class="grid" x="758" y="278" width="36" height="24"/>
+<rect class="grid" x="794" y="278" width="36" height="24"/>
+<rect class="grid" x="830" y="278" width="36" height="24"/>
+<g class="cell" data-edge="internal/drivebackend&gt;disk" data-from="internal/drivebackend" data-to="disk" data-kinds="disk"><title>internal/drivebackend → disk: disk</title>
+<rect class="cell-bg" x="832" y="280" width="32" height="20" rx="3"/>
+<rect class="kind-disk" x="834.00" y="282" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="866" y="278" width="36" height="24"/>
+<rect class="grid" x="902" y="278" width="36" height="24"/>
+<rect class="grid" x="938" y="278" width="36" height="24"/>
+<rect class="grid" x="290" y="302" width="36" height="24"/>
+<rect class="grid" x="326" y="302" width="36" height="24"/>
+<rect class="grid" x="362" y="302" width="36" height="24"/>
+<rect class="grid" x="398" y="302" width="36" height="24"/>
+<rect class="grid" x="434" y="302" width="36" height="24"/>
+<rect class="grid" x="470" y="302" width="36" height="24"/>
+<rect class="grid" x="506" y="302" width="36" height="24"/>
+<rect class="grid" x="542" y="302" width="36" height="24"/>
+<rect class="grid" x="578" y="302" width="36" height="24"/>
+<rect class="grid" x="614" y="302" width="36" height="24"/>
+<rect class="grid" x="650" y="302" width="36" height="24"/>
+<rect class="grid" x="686" y="302" width="36" height="24"/>
+<rect class="grid" x="722" y="302" width="36" height="24"/>
+<rect class="grid" x="758" y="302" width="36" height="24"/>
+<rect class="grid" x="794" y="302" width="36" height="24"/>
+<rect class="grid" x="830" y="302" width="36" height="24"/>
+<g class="cell" data-edge="internal/googleauth&gt;disk" data-from="internal/googleauth" data-to="disk" data-kinds="disk"><title>internal/googleauth → disk: disk</title>
+<rect class="cell-bg" x="832" y="304" width="32" height="20" rx="3"/>
+<rect class="kind-disk" x="834.00" y="306" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="866" y="302" width="36" height="24"/>
+<g class="cell" data-edge="internal/googleauth&gt;network" data-from="internal/googleauth" data-to="network" data-kinds="network"><title>internal/googleauth → network: network</title>
+<rect class="cell-bg" x="868" y="304" width="32" height="20" rx="3"/>
+<rect class="kind-network" x="870.00" y="306" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="902" y="302" width="36" height="24"/>
+<rect class="grid" x="938" y="302" width="36" height="24"/>
+<rect class="grid" x="290" y="326" width="36" height="24"/>
+<rect class="grid" x="326" y="326" width="36" height="24"/>
+<rect class="grid" x="362" y="326" width="36" height="24"/>
+<rect class="grid" x="398" y="326" width="36" height="24"/>
+<rect class="grid" x="434" y="326" width="36" height="24"/>
+<rect class="grid" x="470" y="326" width="36" height="24"/>
+<rect class="grid" x="506" y="326" width="36" height="24"/>
+<rect class="grid" x="542" y="326" width="36" height="24"/>
+<rect class="grid" x="578" y="326" width="36" height="24"/>
+<rect class="grid" x="614" y="326" width="36" height="24"/>
+<rect class="grid" x="650" y="326" width="36" height="24"/>
+<rect class="grid" x="686" y="326" width="36" height="24"/>
+<rect class="grid" x="722" y="326" width="36" height="24"/>
+<rect class="grid" x="758" y="326" width="36" height="24"/>
+<rect class="grid" x="794" y="326" width="36" height="24"/>
+<rect class="grid" x="830" y="326" width="36" height="24"/>
+<g class="cell" data-edge="internal/googletest&gt;disk" data-from="internal/googletest" data-to="disk" data-kinds="disk"><title>internal/googletest → disk: disk</title>
+<rect class="cell-bg" x="832" y="328" width="32" height="20" rx="3"/>
+<rect class="kind-disk" x="834.00" y="330" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="866" y="326" width="36" height="24"/>
+<g class="cell" data-edge="internal/googletest&gt;network" data-from="internal/googletest" data-to="network" data-kinds="network"><title>internal/googletest → network: network</title>
+<rect class="cell-bg" x="868" y="328" width="32" height="20" rx="3"/>
+<rect class="kind-network" x="870.00" y="330" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="902" y="326" width="36" height="24"/>
+<rect class="grid" x="938" y="326" width="36" height="24"/>
+<rect class="grid" x="290" y="350" width="36" height="24"/>
+<rect class="grid" x="326" y="350" width="36" height="24"/>
+<rect class="grid" x="362" y="350" width="36" height="24"/>
+<rect class="grid" x="398" y="350" width="36" height="24"/>
+<rect class="grid" x="434" y="350" width="36" height="24"/>
+<rect class="grid" x="470" y="350" width="36" height="24"/>
+<rect class="grid" x="506" y="350" width="36" height="24"/>
+<rect class="grid" x="542" y="350" width="36" height="24"/>
+<rect class="grid" x="578" y="350" width="36" height="24"/>
+<rect class="grid" x="614" y="350" width="36" height="24"/>
+<rect class="grid" x="650" y="350" width="36" height="24"/>
+<rect class="grid" x="686" y="350" width="36" height="24"/>
+<rect class="grid" x="722" y="350" width="36" height="24"/>
+<rect class="grid" x="758" y="350" width="36" height="24"/>
+<rect class="grid" x="794" y="350" width="36" height="24"/>
+<rect class="grid" x="830" y="350" width="36" height="24"/>
+<g class="cell" data-edge="scripts/checkcomments&gt;disk" data-from="scripts/checkcomments" data-to="disk" data-kinds="disk,program"><title>scripts/checkcomments → disk: disk, program</title>
+<rect class="cell-bg" x="832" y="352" width="32" height="20" rx="3"/>
+<rect class="kind-disk" x="834.00" y="354" width="14.00" height="16" rx="1"/>
+<rect class="kind-program" x="848.00" y="354" width="14.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="866" y="350" width="36" height="24"/>
+<rect class="grid" x="902" y="350" width="36" height="24"/>
+<rect class="grid" x="938" y="350" width="36" height="24"/>
+<rect class="grid" x="290" y="374" width="36" height="24"/>
+<rect class="grid" x="326" y="374" width="36" height="24"/>
+<rect class="grid" x="362" y="374" width="36" height="24"/>
+<rect class="grid" x="398" y="374" width="36" height="24"/>
+<rect class="grid" x="434" y="374" width="36" height="24"/>
+<rect class="grid" x="470" y="374" width="36" height="24"/>
+<rect class="grid" x="506" y="374" width="36" height="24"/>
+<rect class="grid" x="542" y="374" width="36" height="24"/>
+<rect class="grid" x="578" y="374" width="36" height="24"/>
+<rect class="grid" x="614" y="374" width="36" height="24"/>
+<rect class="grid" x="650" y="374" width="36" height="24"/>
+<rect class="grid" x="686" y="374" width="36" height="24"/>
+<rect class="grid" x="722" y="374" width="36" height="24"/>
+<rect class="grid" x="758" y="374" width="36" height="24"/>
+<rect class="grid" x="794" y="374" width="36" height="24"/>
+<rect class="grid" x="830" y="374" width="36" height="24"/>
+<g class="cell" data-edge="scripts/packagegraph&gt;disk" data-from="scripts/packagegraph" data-to="disk" data-kinds="disk,program"><title>scripts/packagegraph → disk: disk, program</title>
+<rect class="cell-bg" x="832" y="376" width="32" height="20" rx="3"/>
+<rect class="kind-disk" x="834.00" y="378" width="14.00" height="16" rx="1"/>
+<rect class="kind-program" x="848.00" y="378" width="14.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="866" y="374" width="36" height="24"/>
+<rect class="grid" x="902" y="374" width="36" height="24"/>
+<rect class="grid" x="938" y="374" width="36" height="24"/>
+<rect class="grid" x="290" y="398" width="36" height="24"/>
+<rect class="grid" x="326" y="398" width="36" height="24"/>
+<rect class="grid" x="362" y="398" width="36" height="24"/>
+<rect class="grid" x="398" y="398" width="36" height="24"/>
+<rect class="grid" x="434" y="398" width="36" height="24"/>
+<rect class="grid" x="470" y="398" width="36" height="24"/>
+<rect class="grid" x="506" y="398" width="36" height="24"/>
+<rect class="grid" x="542" y="398" width="36" height="24"/>
+<rect class="grid" x="578" y="398" width="36" height="24"/>
+<rect class="grid" x="614" y="398" width="36" height="24"/>
+<rect class="grid" x="650" y="398" width="36" height="24"/>
+<g class="cell" data-edge="internal/storage&gt;internal/fieldschema" data-from="internal/storage" data-to="internal/fieldschema" data-kinds="call"><title>internal/storage → internal/fieldschema: call</title>
+<rect class="cell-bg" x="652" y="400" width="32" height="20" rx="3"/>
+<rect class="kind-call" x="654.00" y="402" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="686" y="398" width="36" height="24"/>
+<g class="cell" data-edge="internal/storage&gt;internal/filesystem" data-from="internal/storage" data-to="internal/filesystem" data-kinds="call"><title>internal/storage → internal/filesystem: call</title>
+<rect class="cell-bg" x="688" y="400" width="32" height="20" rx="3"/>
+<rect class="kind-call" x="690.00" y="402" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="722" y="398" width="36" height="24"/>
+<g class="cell" data-edge="internal/storage&gt;internal/record" data-from="internal/storage" data-to="internal/record" data-kinds="call"><title>internal/storage → internal/record: call</title>
+<rect class="cell-bg" x="724" y="400" width="32" height="20" rx="3"/>
+<rect class="kind-call" x="726.00" y="402" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="758" y="398" width="36" height="24"/>
+<g class="cell" data-edge="internal/storage&gt;internal/identity" data-from="internal/storage" data-to="internal/identity" data-kinds="call"><title>internal/storage → internal/identity: call</title>
+<rect class="cell-bg" x="760" y="400" width="32" height="20" rx="3"/>
+<rect class="kind-call" x="762.00" y="402" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="794" y="398" width="36" height="24"/>
+<rect class="grid" x="830" y="398" width="36" height="24"/>
+<rect class="grid" x="866" y="398" width="36" height="24"/>
+<rect class="grid" x="902" y="398" width="36" height="24"/>
+<rect class="grid" x="938" y="398" width="36" height="24"/>
+<g class="cell" data-edge="internal/storage&gt;internal/causal" data-from="internal/storage" data-to="internal/causal" data-kinds="call"><title>internal/storage → internal/causal: call</title>
+<rect class="cell-bg" x="940" y="400" width="32" height="20" rx="3"/>
+<rect class="kind-call" x="942.00" y="402" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="290" y="422" width="36" height="24"/>
+<rect class="grid" x="326" y="422" width="36" height="24"/>
+<rect class="grid" x="362" y="422" width="36" height="24"/>
+<rect class="grid" x="398" y="422" width="36" height="24"/>
+<rect class="grid" x="434" y="422" width="36" height="24"/>
+<rect class="grid" x="470" y="422" width="36" height="24"/>
+<rect class="grid" x="506" y="422" width="36" height="24"/>
+<rect class="grid" x="542" y="422" width="36" height="24"/>
+<rect class="grid" x="578" y="422" width="36" height="24"/>
+<rect class="grid" x="614" y="422" width="36" height="24"/>
+<rect class="grid" x="650" y="422" width="36" height="24"/>
+<rect class="grid" x="686" y="422" width="36" height="24"/>
+<rect class="grid" x="722" y="422" width="36" height="24"/>
+<rect class="grid" x="758" y="422" width="36" height="24"/>
+<rect class="grid" x="794" y="422" width="36" height="24"/>
+<rect class="grid" x="830" y="422" width="36" height="24"/>
+<rect class="grid" x="866" y="422" width="36" height="24"/>
+<g class="cell" data-edge="internal/firebase&gt;network" data-from="internal/firebase" data-to="network" data-kinds="network"><title>internal/firebase → network: network</title>
+<rect class="cell-bg" x="868" y="424" width="32" height="20" rx="3"/>
+<rect class="kind-network" x="870.00" y="426" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="902" y="422" width="36" height="24"/>
+<rect class="grid" x="938" y="422" width="36" height="24"/>
+<rect class="grid" x="290" y="446" width="36" height="24"/>
+<rect class="grid" x="326" y="446" width="36" height="24"/>
+<rect class="grid" x="362" y="446" width="36" height="24"/>
+<rect class="grid" x="398" y="446" width="36" height="24"/>
+<rect class="grid" x="434" y="446" width="36" height="24"/>
+<rect class="grid" x="470" y="446" width="36" height="24"/>
+<rect class="grid" x="506" y="446" width="36" height="24"/>
+<rect class="grid" x="542" y="446" width="36" height="24"/>
+<rect class="grid" x="578" y="446" width="36" height="24"/>
+<rect class="grid" x="614" y="446" width="36" height="24"/>
+<rect class="grid" x="650" y="446" width="36" height="24"/>
+<rect class="grid" x="686" y="446" width="36" height="24"/>
+<rect class="grid" x="722" y="446" width="36" height="24"/>
+<rect class="grid" x="758" y="446" width="36" height="24"/>
+<rect class="grid" x="794" y="446" width="36" height="24"/>
+<g class="cell" data-edge="internal/drive&gt;outside" data-from="internal/drive" data-to="outside" data-kinds="callback"><title>internal/drive → outside: callback</title>
+<rect class="cell-bg" x="796" y="448" width="32" height="20" rx="3"/>
+<rect class="kind-callback" x="798.00" y="450" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="830" y="446" width="36" height="24"/>
+<rect class="grid" x="866" y="446" width="36" height="24"/>
+<g class="cell" data-edge="internal/drive&gt;network" data-from="internal/drive" data-to="network" data-kinds="network"><title>internal/drive → network: network</title>
+<rect class="cell-bg" x="868" y="448" width="32" height="20" rx="3"/>
+<rect class="kind-network" x="870.00" y="450" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="902" y="446" width="36" height="24"/>
+<rect class="grid" x="938" y="446" width="36" height="24"/>
+<rect class="grid" x="290" y="470" width="36" height="24"/>
+<rect class="grid" x="326" y="470" width="36" height="24"/>
+<rect class="grid" x="362" y="470" width="36" height="24"/>
+<rect class="grid" x="398" y="470" width="36" height="24"/>
+<rect class="grid" x="434" y="470" width="36" height="24"/>
+<rect class="grid" x="470" y="470" width="36" height="24"/>
+<rect class="grid" x="506" y="470" width="36" height="24"/>
+<rect class="grid" x="542" y="470" width="36" height="24"/>
+<rect class="grid" x="578" y="470" width="36" height="24"/>
+<rect class="grid" x="614" y="470" width="36" height="24"/>
+<rect class="grid" x="650" y="470" width="36" height="24"/>
+<rect class="grid" x="686" y="470" width="36" height="24"/>
+<rect class="grid" x="722" y="470" width="36" height="24"/>
+<rect class="grid" x="758" y="470" width="36" height="24"/>
+<g class="cell" data-edge="internal/fieldschema&gt;internal/identity" data-from="internal/fieldschema" data-to="internal/identity" data-kinds="call"><title>internal/fieldschema → internal/identity: call</title>
+<rect class="cell-bg" x="760" y="472" width="32" height="20" rx="3"/>
+<rect class="kind-call" x="762.00" y="474" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="794" y="470" width="36" height="24"/>
+<g class="cell" data-edge="internal/fieldschema&gt;outside" data-from="internal/fieldschema" data-to="outside" data-kinds="callback"><title>internal/fieldschema → outside: callback</title>
+<rect class="cell-bg" x="796" y="472" width="32" height="20" rx="3"/>
+<rect class="kind-callback" x="798.00" y="474" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="830" y="470" width="36" height="24"/>
+<rect class="grid" x="866" y="470" width="36" height="24"/>
+<rect class="grid" x="902" y="470" width="36" height="24"/>
+<rect class="grid" x="938" y="470" width="36" height="24"/>
+<rect class="grid" x="290" y="494" width="36" height="24"/>
+<rect class="grid" x="326" y="494" width="36" height="24"/>
+<rect class="grid" x="362" y="494" width="36" height="24"/>
+<rect class="grid" x="398" y="494" width="36" height="24"/>
+<rect class="grid" x="434" y="494" width="36" height="24"/>
+<rect class="grid" x="470" y="494" width="36" height="24"/>
+<rect class="grid" x="506" y="494" width="36" height="24"/>
+<rect class="grid" x="542" y="494" width="36" height="24"/>
+<rect class="grid" x="578" y="494" width="36" height="24"/>
+<rect class="grid" x="614" y="494" width="36" height="24"/>
+<rect class="grid" x="650" y="494" width="36" height="24"/>
+<rect class="grid" x="686" y="494" width="36" height="24"/>
+<rect class="grid" x="722" y="494" width="36" height="24"/>
+<rect class="grid" x="758" y="494" width="36" height="24"/>
+<rect class="grid" x="794" y="494" width="36" height="24"/>
+<g class="cell" data-edge="internal/filesystem&gt;outside" data-from="internal/filesystem" data-to="outside" data-kinds="interface"><title>internal/filesystem → outside: interface</title>
+<rect class="cell-bg" x="796" y="496" width="32" height="20" rx="3"/>
+<rect class="kind-interface" x="798.00" y="498" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="830" y="494" width="36" height="24"/>
+<g class="cell" data-edge="internal/filesystem&gt;disk" data-from="internal/filesystem" data-to="disk" data-kinds="disk"><title>internal/filesystem → disk: disk</title>
+<rect class="cell-bg" x="832" y="496" width="32" height="20" rx="3"/>
+<rect class="kind-disk" x="834.00" y="498" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="866" y="494" width="36" height="24"/>
+<g class="cell" data-edge="internal/filesystem&gt;network" data-from="internal/filesystem" data-to="network" data-kinds="network"><title>internal/filesystem → network: network</title>
+<rect class="cell-bg" x="868" y="496" width="32" height="20" rx="3"/>
+<rect class="kind-network" x="870.00" y="498" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="902" y="494" width="36" height="24"/>
+<rect class="grid" x="938" y="494" width="36" height="24"/>
+<rect class="grid" x="290" y="518" width="36" height="24"/>
+<rect class="grid" x="326" y="518" width="36" height="24"/>
+<rect class="grid" x="362" y="518" width="36" height="24"/>
+<rect class="grid" x="398" y="518" width="36" height="24"/>
+<rect class="grid" x="434" y="518" width="36" height="24"/>
+<rect class="grid" x="470" y="518" width="36" height="24"/>
+<rect class="grid" x="506" y="518" width="36" height="24"/>
+<rect class="grid" x="542" y="518" width="36" height="24"/>
+<rect class="grid" x="578" y="518" width="36" height="24"/>
+<rect class="grid" x="614" y="518" width="36" height="24"/>
+<rect class="grid" x="650" y="518" width="36" height="24"/>
+<rect class="grid" x="686" y="518" width="36" height="24"/>
+<rect class="grid" x="722" y="518" width="36" height="24"/>
+<rect class="grid" x="758" y="518" width="36" height="24"/>
+<rect class="grid" x="794" y="518" width="36" height="24"/>
+<rect class="grid" x="830" y="518" width="36" height="24"/>
+<rect class="grid" x="866" y="518" width="36" height="24"/>
+<rect class="grid" x="902" y="518" width="36" height="24"/>
+<g class="cell" data-edge="internal/record&gt;github.com/santhosh-tekuri/jsonschema/v6" data-from="internal/record" data-to="github.com/santhosh-tekuri/jsonschema/v6" data-kinds="call"><title>internal/record → github.com/santhosh-tekuri/jsonschema/v6: call</title>
+<rect class="cell-bg" x="904" y="520" width="32" height="20" rx="3"/>
+<rect class="kind-call" x="906.00" y="522" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="938" y="518" width="36" height="24"/>
+<g class="cell" data-edge="internal/record&gt;internal/causal" data-from="internal/record" data-to="internal/causal" data-kinds="import"><title>internal/record → internal/causal: import</title>
+<rect class="cell-bg" x="940" y="520" width="32" height="20" rx="3"/>
+<rect class="kind-import" x="942.00" y="522" width="28.00" height="16" rx="1"/>
+</g>
+<rect class="grid" x="290" y="542" width="36" height="24"/>
+<rect class="grid" x="326" y="542" width="36" height="24"/>
+<rect class="grid" x="362" y="542" width="36" height="24"/>
+<rect class="grid" x="398" y="542" width="36" height="24"/>
+<rect class="grid" x="434" y="542" width="36" height="24"/>
+<rect class="grid" x="470" y="542" width="36" height="24"/>
+<rect class="grid" x="506" y="542" width="36" height="24"/>
+<rect class="grid" x="542" y="542" width="36" height="24"/>
+<rect class="grid" x="578" y="542" width="36" height="24"/>
+<rect class="grid" x="614" y="542" width="36" height="24"/>
+<rect class="grid" x="650" y="542" width="36" height="24"/>
+<rect class="grid" x="686" y="542" width="36" height="24"/>
+<rect class="grid" x="722" y="542" width="36" height="24"/>
+<rect class="grid" x="758" y="542" width="36" height="24"/>
+<rect class="grid" x="794" y="542" width="36" height="24"/>
+<rect class="grid" x="830" y="542" width="36" height="24"/>
+<rect class="grid" x="866" y="542" width="36" height="24"/>
+<rect class="grid" x="902" y="542" width="36" height="24"/>
+<rect class="grid" x="938" y="542" width="36" height="24"/>
+<rect class="grid" x="290" y="566" width="36" height="24"/>
+<rect class="grid" x="326" y="566" width="36" height="24"/>
+<rect class="grid" x="362" y="566" width="36" height="24"/>
+<rect class="grid" x="398" y="566" width="36" height="24"/>
+<rect class="grid" x="434" y="566" width="36" height="24"/>
+<rect class="grid" x="470" y="566" width="36" height="24"/>
+<rect class="grid" x="506" y="566" width="36" height="24"/>
+<rect class="grid" x="542" y="566" width="36" height="24"/>
+<rect class="grid" x="578" y="566" width="36" height="24"/>
+<rect class="grid" x="614" y="566" width="36" height="24"/>
+<rect class="grid" x="650" y="566" width="36" height="24"/>
+<rect class="grid" x="686" y="566" width="36" height="24"/>
+<rect class="grid" x="722" y="566" width="36" height="24"/>
+<rect class="grid" x="758" y="566" width="36" height="24"/>
+<rect class="grid" x="794" y="566" width="36" height="24"/>
+<rect class="grid" x="830" y="566" width="36" height="24"/>
+<rect class="grid" x="866" y="566" width="36" height="24"/>
+<rect class="grid" x="902" y="566" width="36" height="24"/>
+<rect class="grid" x="938" y="566" width="36" height="24"/>
+<rect class="grid" x="290" y="590" width="36" height="24"/>
+<rect class="grid" x="326" y="590" width="36" height="24"/>
+<rect class="grid" x="362" y="590" width="36" height="24"/>
+<rect class="grid" x="398" y="590" width="36" height="24"/>
+<rect class="grid" x="434" y="590" width="36" height="24"/>
+<rect class="grid" x="470" y="590" width="36" height="24"/>
+<rect class="grid" x="506" y="590" width="36" height="24"/>
+<rect class="grid" x="542" y="590" width="36" height="24"/>
+<rect class="grid" x="578" y="590" width="36" height="24"/>
+<rect class="grid" x="614" y="590" width="36" height="24"/>
+<rect class="grid" x="650" y="590" width="36" height="24"/>
+<rect class="grid" x="686" y="590" width="36" height="24"/>
+<rect class="grid" x="722" y="590" width="36" height="24"/>
+<rect class="grid" x="758" y="590" width="36" height="24"/>
+<rect class="grid" x="794" y="590" width="36" height="24"/>
+<rect class="grid" x="830" y="590" width="36" height="24"/>
+<rect class="grid" x="866" y="590" width="36" height="24"/>
+<rect class="grid" x="902" y="590" width="36" height="24"/>
+<rect class="grid" x="938" y="590" width="36" height="24"/>
+<rect class="grid" x="290" y="614" width="36" height="24"/>
+<rect class="grid" x="326" y="614" width="36" height="24"/>
+<rect class="grid" x="362" y="614" width="36" height="24"/>
+<rect class="grid" x="398" y="614" width="36" height="24"/>
+<rect class="grid" x="434" y="614" width="36" height="24"/>
+<rect class="grid" x="470" y="614" width="36" height="24"/>
+<rect class="grid" x="506" y="614" width="36" height="24"/>
+<rect class="grid" x="542" y="614" width="36" height="24"/>
+<rect class="grid" x="578" y="614" width="36" height="24"/>
+<rect class="grid" x="614" y="614" width="36" height="24"/>
+<rect class="grid" x="650" y="614" width="36" height="24"/>
+<rect class="grid" x="686" y="614" width="36" height="24"/>
+<rect class="grid" x="722" y="614" width="36" height="24"/>
+<rect class="grid" x="758" y="614" width="36" height="24"/>
+<rect class="grid" x="794" y="614" width="36" height="24"/>
+<rect class="grid" x="830" y="614" width="36" height="24"/>
+<rect class="grid" x="866" y="614" width="36" height="24"/>
+<rect class="grid" x="902" y="614" width="36" height="24"/>
+<rect class="grid" x="938" y="614" width="36" height="24"/>
+<rect class="grid" x="290" y="638" width="36" height="24"/>
+<rect class="grid" x="326" y="638" width="36" height="24"/>
+<rect class="grid" x="362" y="638" width="36" height="24"/>
+<rect class="grid" x="398" y="638" width="36" height="24"/>
+<rect class="grid" x="434" y="638" width="36" height="24"/>
+<rect class="grid" x="470" y="638" width="36" height="24"/>
+<rect class="grid" x="506" y="638" width="36" height="24"/>
+<rect class="grid" x="542" y="638" width="36" height="24"/>
+<rect class="grid" x="578" y="638" width="36" height="24"/>
+<rect class="grid" x="614" y="638" width="36" height="24"/>
+<rect class="grid" x="650" y="638" width="36" height="24"/>
+<rect class="grid" x="686" y="638" width="36" height="24"/>
+<rect class="grid" x="722" y="638" width="36" height="24"/>
+<rect class="grid" x="758" y="638" width="36" height="24"/>
+<rect class="grid" x="794" y="638" width="36" height="24"/>
+<rect class="grid" x="830" y="638" width="36" height="24"/>
+<rect class="grid" x="866" y="638" width="36" height="24"/>
+<rect class="grid" x="902" y="638" width="36" height="24"/>
+<rect class="grid" x="938" y="638" width="36" height="24"/>
+<rect class="grid" x="290" y="662" width="36" height="24"/>
+<rect class="grid" x="326" y="662" width="36" height="24"/>
+<rect class="grid" x="362" y="662" width="36" height="24"/>
+<rect class="grid" x="398" y="662" width="36" height="24"/>
+<rect class="grid" x="434" y="662" width="36" height="24"/>
+<rect class="grid" x="470" y="662" width="36" height="24"/>
+<rect class="grid" x="506" y="662" width="36" height="24"/>
+<rect class="grid" x="542" y="662" width="36" height="24"/>
+<rect class="grid" x="578" y="662" width="36" height="24"/>
+<rect class="grid" x="614" y="662" width="36" height="24"/>
+<rect class="grid" x="650" y="662" width="36" height="24"/>
+<rect class="grid" x="686" y="662" width="36" height="24"/>
+<rect class="grid" x="722" y="662" width="36" height="24"/>
+<rect class="grid" x="758" y="662" width="36" height="24"/>
+<rect class="grid" x="794" y="662" width="36" height="24"/>
+<rect class="grid" x="830" y="662" width="36" height="24"/>
+<rect class="grid" x="866" y="662" width="36" height="24"/>
+<rect class="grid" x="902" y="662" width="36" height="24"/>
+<rect class="grid" x="938" y="662" width="36" height="24"/>
 </svg>
