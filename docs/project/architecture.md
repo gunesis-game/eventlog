@@ -1,5 +1,7 @@
 ## Package layout
 
+The architecture favors concrete dependencies. Interfaces represent actual variation between implementations and are introduced only when at least two concrete production implementations exist for the contract. Test doubles, dependency injection, and hypothetical future implementations do not justify an interface on their own. This keeps abstraction aligned with demonstrated design needs rather than speculative extensibility.
+
 The module is one public package plus internal packages that consumers cannot import (D-053). The public
 API is defined only in the root package `eventlog`; internal packages never define public types.
 
