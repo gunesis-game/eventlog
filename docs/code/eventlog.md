@@ -186,7 +186,7 @@ Option is one configuration setting passed to Config.
 
 ### `Storage`
 
-Storage selects where the log is stored. Local is the only storage implemented.
+Storage selects where the log is stored. Local is implemented; Web records the approved provider-neutral web-storage settings, but its runtime backend is not yet initialized.
 
 ### `Local`
 
@@ -199,6 +199,30 @@ WithStorage sets the required storage.
 ### `Config`
 
 Config sets the process-wide eventlog configuration exactly once. It validates every option before publishing; a failed Config may be retried.
+
+## web.go
+
+### `Web`
+
+Web selects web storage with a JSON settings file and a per-device state directory. Both paths are resolved against the working directory and lexically cleaned during Config. The settings file is reserved for the web backend; Config does not read it or create either path. Until web runtime initialization is implemented, PrepareLog fails explicitly rather than opening the device state directory as local storage.
+
+### `(*Web).resolve`
+
+resolve validates and normalizes the settings-file and device-state paths, returning the device-state directory for the configuration's storage location.
+
+### `(*Web).settingsFilePath`
+
+settingsFilePath returns the normalized settings-file path.
+
+### `resolveWebPath`
+
+resolveWebPath rejects empty and NUL-containing paths, resolves relative paths against the working directory, and cleans the result.
+
+## web_test.go
+
+### `TestWebStorageDescriptor`
+
+Web configuration accepts and normalizes both paths without creating them. Invalid and duplicate storage settings are rejected, and runtime initialization refuses Web rather than falling back to local storage.
 
 ## declaredschema.go
 
@@ -306,7 +330,7 @@ close stops every worker and releases storage. It is test-only; eventlog exposes
 
 ### `sharedLogRuntime`
 
-sharedLogRuntime returns the process runtime, starting initialization at most once at a time. Concurrent callers share the same attempt and each honors only its own Context; a failed attempt may be retried later.
+sharedLogRuntime returns the process runtime, starting initialization at most once at a time. Concurrent callers share the same attempt and each honors only its own Context; a failed attempt may be retried later. Web storage is refused until its backend is wired in, so its device state directory can never be mistaken for a local log.
 
 ## multidevice_test.go
 

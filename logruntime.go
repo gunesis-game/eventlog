@@ -114,6 +114,9 @@ type runtimeInitialization struct {
 }
 
 func sharedLogRuntime(ctx context.Context, settings *configSettings) (*logRuntime, error) {
+	if settings.webStorage {
+		return nil, errors.New("eventlog: web storage backend is not initialized")
+	}
 	processLog.mu.Lock()
 	if rt := processLog.runtime; rt != nil {
 		processLog.mu.Unlock()

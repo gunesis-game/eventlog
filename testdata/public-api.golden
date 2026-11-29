@@ -66,6 +66,11 @@ type Storage interface {
 	// contains filtered or unexported methods
 }
 
+type Web struct {
+	SettingsFile         string
+	DeviceStateDirectory string
+}
+
 var (
 	ErrConfigAlreadySet	= errors.New("eventlog: configuration already set")
 	ErrConfigNotInitialized	= errors.New("eventlog: configuration not initialized")

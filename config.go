@@ -61,6 +61,9 @@ func (o storageOption) applyTo(settings *configSettings) error {
 	if o.storage == nil {
 		return errors.New("eventlog: storage is nil")
 	}
+	if web, ok := o.storage.(*Web); ok && web == nil {
+		return errors.New("eventlog: web storage is nil")
+	}
 	directory, err := o.storage.resolve()
 	if err != nil {
 		return err

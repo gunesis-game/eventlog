@@ -75,7 +75,7 @@ This section is the project format that the Testing Standard's [traceability rul
 | Core Event/Channel behavior (L-*) | `internal/identity/*_test.go`, `internal/fieldschema/*_test.go`, `internal/storage/store_test.go`, `runtime_test.go`, `declaredschema_test.go` |
 | Channel and Reader (R-*) | `runtime_test.go` |
 | Notification delivery (N-*) | `runtime_test.go`, `process_test.go` |
-| Runtime lifecycle (RT-*) | `runtime_test.go`, `process_test.go` (subprocess Config contract and process termination) |
+| Runtime lifecycle (RT-*) | `runtime_test.go`, `process_test.go` (subprocess Config contract and process termination), `web_test.go` (Web descriptor validation and fail-closed routing) |
 | Public API and integration (API-*) | `example_test.go` (external consumer compile check), `publicapi_test.go` (the exported surface against the approved `testdata/public-api.golden`), `process_test.go`, `runtime_test.go` |
 | Multi-device and refused writes (MD-*, WP-*) | `multidevice_test.go`, `permission_test.go`, `internal/causal/hlc_test.go`, `internal/storage/{causal,delivered,layout,otherdevices,permission}_test.go` |
 | Web storage (WS-*): service clients, emulator, change board source, and Drive backend | `internal/drivebackend/backend_test.go` (the file contract, folder discovery, duplicate names, handover, trash, and a Viewer on Drive), `internal/drivebackend/storage_test.go` (the store with its log on Drive), `internal/changeboard/source_test.go` (WS-15, WS-16, through the file-system server and client), `internal/googleauth/googleauth_test.go`, `internal/drive/drive_test.go`, `internal/firebase/firebase_test.go`, `internal/googletest/*_test.go` |

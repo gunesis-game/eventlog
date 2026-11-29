@@ -143,7 +143,7 @@ Tests verify process-lifetime runtime ownership, initialization, concurrent use,
 | ID | Scenario | Pass condition | Tests |
 |---|---|---|---|
 | RT-01 | Runtime initialization | Runtime initializes successfully and establishes the required resources. | `TestProcessConfigContract` |
-| RT-02 | Configuration validation | Invalid configuration is rejected without leaving partially initialized runtime state. | `TestPreparationRejectsInvalidArguments`, `TestProcessConfigContract` |
+| RT-02 | Configuration validation | Invalid configuration is rejected without leaving partially initialized runtime state. | `TestPreparationRejectsInvalidArguments`, `TestProcessConfigContract`, `TestWebStorageDescriptor` |
 | RT-03 | Repeated configuration | Configuration calls follow the approved configuration contract. | `TestProcessConfigContract` |
 | RT-04 | Concurrent preparation | Concurrent `PrepareLog` calls safely obtain the appropriate runtime instances. | `TestPreparationReusesLiveInstances`, `TestSchemaConflict`, `TestSchemaSameShape` |
 | RT-05 | Preparation cancellation | Cancelling a caller's Context stops that caller's preparation or wait without cancelling shared runtime workers. | `TestCallerContextDoesNotOwnRuntime` |
