@@ -22,6 +22,8 @@ type Option interface {
 type configSettings struct {
 	storageDirectory string
 	storageSet       bool
+	webStorage       bool
+	webSettingsFile  string
 }
 
 type Storage interface {
@@ -69,6 +71,17 @@ func (o storageOption) applyTo(settings *configSettings) error {
 		return err
 	}
 	settings.storageDirectory = directory
+	switch web := o.storage.(type) {
+	case Web:
+		settings.webStorage = true
+		settings.webSettingsFile, err = web.settingsFilePath()
+	case *Web:
+		settings.webStorage = true
+		settings.webSettingsFile, err = web.settingsFilePath()
+	}
+	if err != nil {
+		return err
+	}
 	settings.storageSet = true
 	return nil
 }
