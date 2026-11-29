@@ -191,7 +191,6 @@ func renderDiagram(g *graph) []byte {
 	fmt.Fprintf(&b, "<text class=\"axis\" x=\"%d\" y=\"%d\">DEPENDS ON →</text>\n", matrixLeft, matrixTop-10)
 	b.WriteString("<text class=\"axis\" x=\"20\" y=\"215\">PACKAGE ↓</text>\n")
 
-	// Mark rank boundaries on both axes. Ranks and package order come entirely from the graph.
 	for i, name := range names {
 		p := layout.positions[name]
 		rank := edgeRank(p, layout)
