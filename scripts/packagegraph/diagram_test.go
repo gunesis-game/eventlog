@@ -9,7 +9,7 @@ import (
 )
 
 // RC-06
-func TestDiagramUsesOrthogonalEdges(t *testing.T) {
+func TestDiagramRendersDependencyMatrix(t *testing.T) {
 	g := &graph{
 		packages: map[string]bool{"source": true, "middle": true, "target": true, "last": true},
 		edges:    map[edgeKey]map[string]bool{},
@@ -24,15 +24,10 @@ func TestDiagramUsesOrthogonalEdges(t *testing.T) {
 	if !strings.Contains(svg, `width="100%"`) {
 		t.Fatal("diagram does not scale to its display width")
 	}
-	if strings.Contains(svg, " C") {
-		t.Fatal("diagram still contains curved edge segments")
+	if !strings.Contains(svg, "DEPENDS ON") || !strings.Contains(svg, "PACKAGE") {
+		t.Fatal("dependency matrix axes are missing")
 	}
-	for _, command := range []string{" H", " V"} {
-		if !strings.Contains(svg, command) {
-			t.Fatalf("orthogonal edge routing is missing %q segments", command)
-		}
-	}
-	for _, pair := range []string{"source>middle", "source>last", "middle>target", "middle>source"} {
+	for _, pair := range []string{"source>middle", "source>last", "middle>target", "middle>source", "target>last"} {
 		if !strings.Contains(svg, "data-edge=\""+html.EscapeString(pair)+"\"") {
 			t.Errorf("orthogonal rendering omitted dependency %s", pair)
 		}

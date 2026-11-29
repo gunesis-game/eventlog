@@ -86,185 +86,159 @@ func compareDiagram(computedNodes map[string]bool, computed map[string][]string,
 	return problems
 }
 
-type routedEdge struct {
-	pair      string
-	from, to  string
-	fromPoint graphPoint
-	toPoint   graphPoint
-	track     int
-	long      bool
-}
-
 func edgeRank(point graphPoint, layout graphLayout) int {
 	return (point.x - 58) / (layout.nodeWidth + layout.gapX)
 }
 
-func portOffset(index, count, span int) int {
-	if count <= 1 {
-		return span / 2
+func edgeKindClass(kind string) string {
+	switch kind {
+	case "call", "import", "interface", "callback", "disk", "network", "program":
+		return "kind-" + kind
+	default:
+		return "kind-other"
 	}
-	return 5 + index*(span-10)/(count-1)
 }
 
-func routeEdges(g *graph, layout graphLayout, pairs map[string][]string) []routedEdge {
-	byGap := map[int][]string{}
-	var longPairs []string
-	for pair := range pairs {
-		from, to, _ := strings.Cut(pair, ">")
-		a, b := layout.positions[from], layout.positions[to]
-		if edgeRank(b, layout)-edgeRank(a, layout) != 1 {
-			longPairs = append(longPairs, pair)
-		} else {
-			byGap[edgeRank(a, layout)] = append(byGap[edgeRank(a, layout)], pair)
-		}
+func compactPackageNames(names []string) map[string]string {
+	labels := make(map[string]string, len(names))
+	parts := make(map[string][]string, len(names))
+	for _, name := range names {
+		parts[name] = strings.Split(name, "/")
 	}
-	var routed []routedEdge
-	for _, keys := range byGap {
-		sort.Slice(keys, func(i, j int) bool {
-			a1, b1, _ := strings.Cut(keys[i], ">")
-			a2, b2, _ := strings.Cut(keys[j], ">")
-			p1, q1 := layout.positions[a1], layout.positions[b1]
-			p2, q2 := layout.positions[a2], layout.positions[b2]
-			if p1.y != p2.y {
-				return p1.y < p2.y
+	for _, name := range names {
+		p := parts[name]
+		labels[name] = p[len(p)-1]
+	}
+	for {
+		owners := map[string][]string{}
+		for name, label := range labels {
+			owners[label] = append(owners[label], name)
+		}
+		changed := false
+		for label, names := range owners {
+			if len(names) < 2 {
+				continue
 			}
-			if q1.y != q2.y {
-				return q1.y < q2.y
+			for _, name := range names {
+				p := parts[name]
+				current := len(strings.Split(labels[name], "/"))
+				if current < len(p) {
+					labels[name] = strings.Join(p[len(p)-current-1:], "/")
+					changed = true
+				}
 			}
-			return keys[i] < keys[j]
-		})
-		outgoing, incoming := map[string][]string{}, map[string][]string{}
-		for _, pair := range keys {
-			from, to, _ := strings.Cut(pair, ">")
-			outgoing[from] = append(outgoing[from], pair)
-			incoming[to] = append(incoming[to], pair)
+			_ = label
 		}
-		for name := range outgoing {
-			sort.Slice(outgoing[name], func(i, j int) bool {
-				_, a, _ := strings.Cut(outgoing[name][i], ">")
-				_, b, _ := strings.Cut(outgoing[name][j], ">")
-				pa, pb := layout.positions[a], layout.positions[b]
-				if pa.y != pb.y {
-					return pa.y < pb.y
-				}
-				return a < b
-			})
-		}
-		for name := range incoming {
-			sort.Slice(incoming[name], func(i, j int) bool {
-				a, _, _ := strings.Cut(incoming[name][i], ">")
-				b, _, _ := strings.Cut(incoming[name][j], ">")
-				pa, pb := layout.positions[a], layout.positions[b]
-				if pa.y != pb.y {
-					return pa.y < pb.y
-				}
-				return a < b
-			})
-		}
-		for lane, pair := range keys {
-			from, to, _ := strings.Cut(pair, ">")
-			a, b := layout.positions[from], layout.positions[to]
-			sourceIndex, targetIndex := slices.Index(outgoing[from], pair), slices.Index(incoming[to], pair)
-			sx := a.x + layout.nodeWidth
-			tx := b.x
-			sy := a.y + portOffset(sourceIndex, len(outgoing[from]), layout.nodeHeight)
-			ty := b.y + portOffset(targetIndex, len(incoming[to]), layout.nodeHeight)
-			trackX := a.x + layout.nodeWidth + (lane+1)*layout.gapX/(len(keys)+1)
-			routed = append(routed, routedEdge{pair: pair, from: from, to: to, fromPoint: graphPoint{sx, sy}, toPoint: graphPoint{tx, ty}, track: trackX})
+		if !changed {
+			break
 		}
 	}
-	sort.Slice(longPairs, func(i, j int) bool {
-		a, b, _ := strings.Cut(longPairs[i], ">")
-		c, d, _ := strings.Cut(longPairs[j], ">")
-		pa, pb := layout.positions[a], layout.positions[c]
-		if pa.y != pb.y {
-			return pa.y < pb.y
-		}
-		qa, qb := layout.positions[b], layout.positions[d]
-		if qa.y != qb.y {
-			return qa.y < qb.y
-		}
-		return longPairs[i] < longPairs[j]
-	})
-	longOut, longIn := map[string][]string{}, map[string][]string{}
-	for _, pair := range longPairs {
-		from, to, _ := strings.Cut(pair, ">")
-		longOut[from] = append(longOut[from], pair)
-		longIn[to] = append(longIn[to], pair)
-	}
-	for name := range longOut {
-		sort.Slice(longOut[name], func(i, j int) bool {
-			_, a, _ := strings.Cut(longOut[name][i], ">")
-			_, b, _ := strings.Cut(longOut[name][j], ">")
-			return layout.positions[a].y < layout.positions[b].y
-		})
-	}
-	for name := range longIn {
-		sort.Slice(longIn[name], func(i, j int) bool {
-			a, _, _ := strings.Cut(longIn[name][i], ">")
-			b, _, _ := strings.Cut(longIn[name][j], ">")
-			return layout.positions[a].y < layout.positions[b].y
-		})
-	}
-	for lane, pair := range longPairs {
-		from, to, _ := strings.Cut(pair, ">")
-		a, b := layout.positions[from], layout.positions[to]
-		sourceIndex, targetIndex := slices.Index(longOut[from], pair), slices.Index(longIn[to], pair)
-		sx := a.x + portOffset(sourceIndex, len(longOut[from]), layout.nodeWidth)
-		tx := b.x + portOffset(targetIndex, len(longIn[to]), layout.nodeWidth)
-		routed = append(routed, routedEdge{
-			pair:      pair,
-			from:      from,
-			to:        to,
-			fromPoint: graphPoint{sx, a.y},
-			toPoint:   graphPoint{tx, b.y},
-			track:     64 + lane*10,
-			long:      true,
-		})
-	}
-	sort.Slice(routed, func(i, j int) bool { return routed[i].pair < routed[j].pair })
-	return routed
+	return labels
 }
 
 func renderDiagram(g *graph) []byte {
 	pairs := g.pairs()
-	names := sortedKeys(g.nodes())
 	layout := layoutGraph(g)
+	names := sortedKeys(g.nodes())
+	sort.Slice(names, func(i, j int) bool {
+		a, b := layout.positions[names[i]], layout.positions[names[j]]
+		ra, rb := edgeRank(a, layout), edgeRank(b, layout)
+		if ra != rb {
+			return ra < rb
+		}
+		if a.y != b.y {
+			return a.y < b.y
+		}
+		return names[i] < names[j]
+	})
+
+	const (
+		labelWidth = 270
+		cellWidth  = 36
+		cellHeight = 24
+		matrixTop = 230
+		left      = 20
+	)
+	matrixLeft := left + labelWidth
+	width := matrixLeft + len(names)*cellWidth + 24
+	height := matrixTop + len(names)*cellHeight + 34
+	labels := compactPackageNames(names)
+
+	kindsPresent := map[string]bool{}
+	for _, kinds := range pairs {
+		for _, kind := range kinds {
+			kindsPresent[kind] = true
+		}
+	}
+	kindOrder := []string{"call", "import", "interface", "callback", "disk", "network", "program"}
+	kindColors := map[string]string{
+		"call": "#4779a8", "import": "#8795a5", "interface": "#8a68a8",
+		"callback": "#b17a3d", "disk": "#4c9272", "network": "#398f9c", "program": "#b45d55",
+	}
+
 	var b strings.Builder
-	fmt.Fprintf(&b, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%%\" height=\"auto\" viewBox=\"0 0 %d %d\">\n", layout.width, layout.height)
-	b.WriteString("<title>Package dependency graph generated from source</title><defs><marker id=\"arrow\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\"><path d=\"M0 0 L8 4 L0 8 z\" fill=\"#777\"/></marker></defs>\n")
-	b.WriteString("<style>svg{max-width:100%;height:auto}text{font-family:system-ui,sans-serif;fill:#242424}.node{fill:#f3f1ec;stroke:#777;stroke-width:1.2}.node.cyclic{stroke:#c65b48;stroke-width:2.4}.edge{fill:none;stroke:#777;stroke-width:1;opacity:.16;marker-end:url(#arrow);stroke-linejoin:round;transition:opacity .12s,stroke-width .12s}.edge:hover{opacity:.95;stroke-width:2.2}.rank{font-size:11px;fill:#888}.name{font-size:13px;font-weight:600}@media(prefers-color-scheme:dark){text{fill:#eee}.node{fill:#353432;stroke:#aaa}.node.cyclic{stroke:#ff927d}.edge{stroke:#aaa}.rank{fill:#aaa}}</style>\n")
-	b.WriteString("<text x=\"20\" y=\"28\" font-size=\"18\" font-weight=\"bold\">Package dependency hierarchy</text>\n")
-	maxRank := 0
-	for _, p := range layout.positions {
-		rank := edgeRank(p, layout)
-		if rank > maxRank {
-			maxRank = rank
+	fmt.Fprintf(&b, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%%\" height=\"auto\" viewBox=\"0 0 %d %d\">\n", width, height)
+	b.WriteString("<title>Package dependency matrix generated from source</title>\n")
+	b.WriteString("<style>svg{max-width:100%;height:auto}text{font-family:system-ui,sans-serif;fill:#242424}.title{font-size:18px;font-weight:700}.subtitle{font-size:12px;fill:#666}.axis{font-size:11px;fill:#444}.column{font-size:10px;fill:#666}.depth{font-size:10px;fill:#888}.row-label{font-size:12px;font-weight:600}.grid{fill:#f6f6f4;stroke:#e1e1de;stroke-width:.7}.cell{cursor:help}.cell-bg{fill:#fff;stroke:#d2d2ce;stroke-width:.8}.kind-call{fill:#4779a8}.kind-import{fill:#8795a5}.kind-interface{fill:#8a68a8}.kind-callback{fill:#b17a3d}.kind-disk{fill:#4c9272}.kind-network{fill:#398f9c}.kind-program{fill:#b45d55}.kind-other{fill:#777}.separator{stroke:#999;stroke-width:1.2;stroke-dasharray:3 3}.legend-text{font-size:10px;fill:#555}.cell:hover .cell-bg{stroke:#222;stroke-width:1.8}.cell:hover{filter:brightness(.92)}@media(prefers-color-scheme:dark){text{fill:#eee}.subtitle,.axis,.column,.depth,.legend-text{fill:#bbb}.grid{fill:#292929;stroke:#444}.cell-bg{fill:#383838;stroke:#666}.separator{stroke:#aaa}.cell:hover .cell-bg{stroke:#fff}}</style>\n")
+	b.WriteString("<text class=\"title\" x=\"20\" y=\"28\">Package dependencies</text>\n")
+	b.WriteString("<text class=\"subtitle\" x=\"20\" y=\"48\">Rows depend on columns. Each filled cell is a direct dependency; hover for its exact relationship.</text>\n")
+
+	legendX := 20
+	for _, kind := range kindOrder {
+		if !kindsPresent[kind] {
+			continue
 		}
+		fmt.Fprintf(&b, "<rect class=\"%s\" x=\"%d\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><text class=\"legend-text\" x=\"%d\" y=\"75\">%s</text>\n",
+			edgeKindClass(kind), legendX, legendX+14, html.EscapeString(kind))
+		legendX += 24 + len(kind)*7
 	}
-	for rank := 0; rank <= maxRank; rank++ {
-		x := 58 + rank*(layout.nodeWidth+layout.gapX)
-		fmt.Fprintf(&b, "<text class=\"rank\" x=\"%d\" y=\"48\">DEPTH %d</text>\n", x, rank)
-	}
-	for _, edge := range routeEdges(g, layout, pairs) {
-		var path string
-		if edge.long {
-			path = fmt.Sprintf("M%d %d V%d H%d V%d", edge.fromPoint.x, edge.fromPoint.y, edge.track, edge.toPoint.x, edge.toPoint.y)
-		} else {
-			path = fmt.Sprintf("M%d %d H%d V%d H%d", edge.fromPoint.x, edge.fromPoint.y, edge.track, edge.toPoint.y, edge.toPoint.x)
-		}
-		from, to, _ := strings.Cut(edge.pair, ">")
-		description := from + " → " + to + ": " + strings.Join(pairs[edge.pair], ", ")
-		fmt.Fprintf(&b, "<path class=\"edge\" data-edge=\"%s\" data-from=\"%s\" data-to=\"%s\" data-kinds=\"%s\" d=\"%s\"><title>%s</title></path>\n", html.EscapeString(edge.pair), html.EscapeString(from), html.EscapeString(to), strings.Join(pairs[edge.pair], ","), path, html.EscapeString(description))
-	}
-	for _, name := range names {
+
+	fmt.Fprintf(&b, "<text class=\"axis\" x=\"%d\" y=\"%d\">DEPENDS ON →</text>\n", matrixLeft, matrixTop-10)
+	b.WriteString("<text class=\"axis\" x=\"20\" y=\"215\">PACKAGE ↓</text>\n")
+
+	// Mark rank boundaries on both axes. Ranks and package order come entirely from the graph.
+	for i, name := range names {
 		p := layout.positions[name]
-		class := "node"
-		if layout.cyclic[name] {
-			class += " cyclic"
+		rank := edgeRank(p, layout)
+		x := matrixLeft + i*cellWidth
+		y := matrixTop + i*cellHeight
+		if i == 0 || rank != edgeRank(layout.positions[names[i-1]], layout) {
+			fmt.Fprintf(&b, "<text class=\"depth\" x=\"%d\" y=\"%d\">D%d</text>\n", x+2, 105, rank)
+			if i > 0 {
+				fmt.Fprintf(&b, "<path class=\"separator\" d=\"M%d %d V%d M%d %d H%d\"/>\n",
+					x, matrixTop-4, height-24, left, y, width-24)
+			}
 		}
-		fmt.Fprintf(&b, "<rect class=\"%s\" data-package=\"%s\" x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" rx=\"7\"><title>%s</title></rect>\n", class, html.EscapeString(name), p.x, p.y, layout.nodeWidth, layout.nodeHeight, html.EscapeString(name))
-		fmt.Fprintf(&b, "<text class=\"name\" x=\"%d\" y=\"%d\">%s</text>\n", p.x+12, p.y+26, html.EscapeString(name))
+		fmt.Fprintf(&b, "<text class=\"column\" transform=\"translate(%d %d) rotate(-55)\" text-anchor=\"start\"><title>%s</title>%s</text>\n",
+			x+cellWidth/2, matrixTop-8, html.EscapeString(name), html.EscapeString(labels[name]))
+		fmt.Fprintf(&b, "<text class=\"row-label\" x=\"%d\" y=\"%d\" text-anchor=\"end\">%s</text>\n",
+			matrixLeft-12, y+16, html.EscapeString(name))
+	}
+
+	for fromIndex, from := range names {
+		for toIndex, to := range names {
+			x := matrixLeft + toIndex*cellWidth
+			y := matrixTop + fromIndex*cellHeight
+			fmt.Fprintf(&b, "<rect class=\"grid\" x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\"/>\n", x, y, cellWidth, cellHeight)
+			kinds := pairs[from+">"+to]
+			if len(kinds) == 0 {
+				continue
+			}
+			pair := from + ">" + to
+			fmt.Fprintf(&b, "<g class=\"cell\" data-edge=\"%s\" data-from=\"%s\" data-to=\"%s\" data-kinds=\"%s\"><title>%s → %s: %s</title>\n",
+				html.EscapeString(pair), html.EscapeString(from), html.EscapeString(to),
+				html.EscapeString(strings.Join(kinds, ",")),
+				html.EscapeString(from), html.EscapeString(to), html.EscapeString(strings.Join(kinds, ", ")))
+			fmt.Fprintf(&b, "<rect class=\"cell-bg\" x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" rx=\"3\"/>\n",
+				x+2, y+2, cellWidth-4, cellHeight-4)
+			innerWidth := float64(cellWidth-8) / float64(len(kinds))
+			for index, kind := range kinds {
+				segmentX := float64(x+4) + float64(index)*innerWidth
+				fmt.Fprintf(&b, "<rect class=\"%s\" x=\"%.2f\" y=\"%d\" width=\"%.2f\" height=\"%d\" rx=\"1\"/>\n",
+					edgeKindClass(kind), segmentX, y+4, innerWidth, cellHeight-8)
+			}
+			b.WriteString("</g>\n")
+		}
 	}
 	b.WriteString("</svg>\n")
 	return []byte(b.String())
