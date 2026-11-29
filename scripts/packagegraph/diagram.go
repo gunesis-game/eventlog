@@ -174,7 +174,7 @@ func renderDiagram(g *graph) []byte {
 	var b strings.Builder
 	fmt.Fprintf(&b, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%%\" height=\"auto\" viewBox=\"0 0 %d %d\">\n", width, height)
 	b.WriteString("<title>Package dependency matrix generated from source</title>\n")
-	b.WriteString("<style>svg{max-width:100%;height:auto}text{font-family:system-ui,sans-serif;fill:#242424}.title{font-size:18px;font-weight:700}.subtitle{font-size:12px;fill:#666}.axis{font-size:11px;fill:#444}.column{font-size:10px;fill:#666}.depth{font-size:10px;fill:#888}.row-label{font-size:12px;font-weight:600}.grid{fill:#f6f6f4;stroke:#e1e1de;stroke-width:.7}.cell{cursor:help}.cell-bg{fill:#fff;stroke:#d2d2ce;stroke-width:.8}.kind-call{fill:#4779a8}.kind-import{fill:#8795a5}.kind-interface{fill:#8a68a8}.kind-callback{fill:#b17a3d}.kind-disk{fill:#4c9272}.kind-network{fill:#398f9c}.kind-program{fill:#b45d55}.kind-other{fill:#777}.separator{stroke:#999;stroke-width:1.2;stroke-dasharray:3 3}.legend-text{font-size:10px;fill:#555}.cell:hover .cell-bg{stroke:#222;stroke-width:1.8}.cell:hover{filter:brightness(.92)}@media(prefers-color-scheme:dark){text{fill:#eee}.subtitle,.axis,.column,.depth,.legend-text{fill:#bbb}.grid{fill:#292929;stroke:#444}.cell-bg{fill:#383838;stroke:#666}.separator{stroke:#aaa}.cell:hover .cell-bg{stroke:#fff}}</style>\n")
+	b.WriteString("<style>svg{max-width:100%;height:auto}text{font-family:system-ui,sans-serif;fill:#242424}.title{font-size:18px;font-weight:700}.subtitle{font-size:12px;fill:#666}.axis{font-size:11px;fill:#444}.column{font-size:10px;fill:#666}.depth{font-size:10px;fill:#888}.row-label{font-size:12px;font-weight:600}.row-marker{fill:#777}.grid{fill:#f6f6f4;stroke:#e1e1de;stroke-width:.7}.cell{cursor:help}.cell-bg{fill:#fff;stroke:#d2d2ce;stroke-width:.8}.kind-call{fill:#4779a8}.kind-import{fill:#8795a5}.kind-interface{fill:#8a68a8}.kind-callback{fill:#b17a3d}.kind-disk{fill:#4c9272}.kind-network{fill:#398f9c}.kind-program{fill:#b45d55}.kind-other{fill:#777}.separator{stroke:#999;stroke-width:1.2;stroke-dasharray:3 3}.legend-text{font-size:10px;fill:#555}.cell:hover .cell-bg{stroke:#222;stroke-width:1.8}.cell:hover{filter:brightness(.92)}@media(prefers-color-scheme:dark){text{fill:#eee}.subtitle,.axis,.column,.depth,.legend-text{fill:#bbb}.grid{fill:#292929;stroke:#444}.cell-bg{fill:#383838;stroke:#666}.separator{stroke:#aaa}.cell:hover .cell-bg{stroke:#fff}}</style>\n")
 	b.WriteString("<text class=\"title\" x=\"20\" y=\"28\">Package dependencies</text>\n")
 	b.WriteString("<text class=\"subtitle\" x=\"20\" y=\"48\">Rows depend on columns. Each filled cell is a direct dependency; hover for its exact relationship.</text>\n")
 
@@ -206,6 +206,8 @@ func renderDiagram(g *graph) []byte {
 		}
 		fmt.Fprintf(&b, "<text class=\"column\" transform=\"translate(%d %d) rotate(-55)\" text-anchor=\"start\"><title>%s</title>%s</text>\n",
 			x+cellWidth/2, matrixTop-8, html.EscapeString(name), html.EscapeString(labels[name]))
+		fmt.Fprintf(&b, "<rect class=\"row-marker\" data-package=\"%s\" x=\"%d\" y=\"%d\" width=\"5\" height=\"5\" rx=\"1\"/>\n",
+			html.EscapeString(name), matrixLeft-7, y+9)
 		fmt.Fprintf(&b, "<text class=\"row-label\" x=\"%d\" y=\"%d\" text-anchor=\"end\">%s</text>\n",
 			matrixLeft-12, y+16, html.EscapeString(name))
 	}
