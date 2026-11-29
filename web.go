@@ -3,7 +3,6 @@
 package eventlog
 
 import (
-	"errors"
 	"fmt"
 	"path/filepath"
 	"strings"

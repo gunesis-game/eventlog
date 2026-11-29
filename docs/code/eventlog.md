@@ -206,11 +206,11 @@ Config sets the process-wide eventlog configuration exactly once. It validates e
 
 Web selects web storage with a JSON settings file and a per-device state directory. Both paths are resolved against the working directory and lexically cleaned during Config. The settings file is reserved for the web backend; Config does not read it or create either path. Until web runtime initialization is implemented, PrepareLog fails explicitly rather than opening the device state directory as local storage.
 
-### `(*Web).resolve`
+### `Web.resolve`
 
 resolve validates and normalizes the settings-file and device-state paths, returning the device-state directory for the configuration's storage location.
 
-### `(*Web).settingsFilePath`
+### `Web.settingsFilePath`
 
 settingsFilePath returns the normalized settings-file path.
 

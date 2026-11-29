@@ -32,7 +32,7 @@ func TestWebStorageDescriptor(t *testing.T) {
 		t.Fatalf("web configuration = %+v", settings)
 	}
 	if _, err := os.Stat(wantSettings); !errors.Is(err, os.ErrNotExist) {
-		t.Fatalf("Config unexpectedly created or accepted an existing settings file: %v", err)
+		t.Fatalf("Config created the settings file: %v", err)
 	}
 	if _, err := os.Stat(wantState); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("Config created the device state directory: %v", err)
