@@ -157,7 +157,7 @@ func renderDiagram(g *graph) []byte {
 		cellWidth  = 36
 		cellHeight = 24
 		matrixTop  = 230
-		left      = 20
+		left       = 20
 	)
 	matrixLeft := left + labelWidth
 	width := matrixLeft + len(names)*cellWidth + 24
