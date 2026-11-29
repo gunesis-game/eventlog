@@ -171,11 +171,6 @@ func renderDiagram(g *graph) []byte {
 		}
 	}
 	kindOrder := []string{"call", "import", "interface", "callback", "disk", "network", "program"}
-	kindColors := map[string]string{
-		"call": "#4779a8", "import": "#8795a5", "interface": "#8a68a8",
-		"callback": "#b17a3d", "disk": "#4c9272", "network": "#398f9c", "program": "#b45d55",
-	}
-
 	var b strings.Builder
 	fmt.Fprintf(&b, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%%\" height=\"auto\" viewBox=\"0 0 %d %d\">\n", width, height)
 	b.WriteString("<title>Package dependency matrix generated from source</title>\n")
